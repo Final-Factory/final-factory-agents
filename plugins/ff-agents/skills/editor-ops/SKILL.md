@@ -810,6 +810,9 @@ them, and a launch warns on a path no rule names. Any listener you start (w1742,
 windows firewall") binds 127.0.0.1, and node runs from PATH (the root's `tools\node`), never a copy unpacked into
 `$TMPDIR` ([lesson](../evidence-gate/lessons/clean-up-after-yourself.md#a-listener-binds-127001-or-runs-from-a-stable-path-never-from-tmpdir-w1742)).
 More: the game repo's `specs/075-nightly-e2e-regression/quickstart.md`.
+With the players broker on (`FF_PLAYER_BROKER=1`, shared lock warn or on), the daemon starts the player, so `kill -0 <pid>`
+from a fenced worker fails at once and a wait loop on it ends as if the player had quit (w5615, biscuit, 2026-11-28).
+Wait on `/proc/<pid>` on Linux (`until [ ! -d /proc/<pid> ]; do sleep 5; done`), or the lease in the daemon's `players/status`.
 
 **`ffnightly.py` records no clip** (w4975, 2026-11-21): its scenario steps are `assert`, `do`, `launch`, `sleep`,
 `heartbeats`, `snapshot`, `screenshot`, `waitPlaying`, `mark`, `agree`, `poll`, `skipUntil`, `place`, `relaunch`,
