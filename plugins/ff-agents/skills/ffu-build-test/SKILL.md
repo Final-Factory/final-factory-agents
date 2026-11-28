@@ -937,8 +937,23 @@ never rewritten (`tools/check_snapshot_compat.sh BASE_REF` holds it in CI). No t
 - Push your branch, `gh pr create -R Final-Factory/ffu --base main --title ... --body-file ...`, with
   `Request: wNNN` (or `Part of: wNNN`) in the body.
 - CI runs on ffu's own runners, one job at a time each: `ffu-linux` (biscuit's four and FFBox's ffu containers),
-  `ffu-linux-biscuit` (biscuit alone: check, lint), `ffu-ffbox` (FFBox alone: the fuzz nightly), `ffu-windows` (BEAST,
-  LothDesktop), `ffu-macos` (the M3). A job waits while its machine is off; a queue of several minutes is normal.
+  `ffu-linux-biscuit` (biscuit alone), `ffu-gpu` (any machine with a real GPU: `check` asks for `[self-hosted, ffu-gpu,
+  X64]` since ffu #1290, w6781, so it runs on biscuit, LothDesktop or BEAST, whichever is free), `ffu-ffbox` (FFBox
+  alone: the fuzz nightly), `ffu-windows` (BEAST, LothDesktop), `ffu-macos` (the M3). A job waits while its machine is
+  off; a queue of several minutes is normal. Which runner carries which label: `docs/ci-runners.md`.
+- **Moving an ffu CI job to a new OS or runner: run each step's exact command line from ci.yml there, wrappers
+  included** (w6781, ffu #1290). w6781 measured `check`'s tests, goldens and Postgres ledger on LothDesktop (Windows)
+  as bare commands, without the step's `tools/ci-runners/build_gate.sh --need 6` prefix. The first CI run on BEAST then
+  failed within a second: on Windows `build_gate.sh` handed the command to `build_gate.ps1`, whose `Process.Start` runs
+  only Windows executables ("not a valid application for this OS platform" on `./tools/check_temp_leaks.sh`). Copy the
+  `run:` line whole, with the step's `env:`, into Git Bash (or the target shell) before you call a leg measured.
+- **Adding or removing a runner label needs repo Administration; a worker cannot do it** (w6781/w6786). The vault's
+  fine-grained GitHub token gets HTTP 403 on `POST repos/Final-Factory/ffu/actions/runners/<id>/labels`, and with
+  `GH_TOKEN` unset the worker's gh is not logged in (the machine's own login is not visible to it). Hand the exact
+  `gh api -X POST ... -f 'labels[]=<label>'` lines, the check (`gh api repos/Final-Factory/ffu/actions/runners --jq
+  '.runners[]|"\(.id) \(.name) \([.labels[].name]|join(","))"'`) and the undo (`-X DELETE .../labels/<label>`) to a
+  person with Administration (lothsahn did it for w6786), and keep the PR that needs the label from merging until the
+  list shows it.
 - **A pull request runs no macOS job; the Mac legs and `crosscompare` run after the merge** (lothsahn, w4923: "Run
   crosscompare and the mac-only checks after merge, reverting on red"; ffu #921). On a push to main (or a dispatch)
   ci.yml's `macos` job runs Mac clippy, tests and hashcheck, then `crosscompare`; when either is red, the `culprit`
