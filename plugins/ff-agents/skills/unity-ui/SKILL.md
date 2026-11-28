@@ -81,6 +81,32 @@ the tooltip delay: wait about 5 s after moving the pointer (`unity-bridge.py wai
 `UI.Panels.DebugInfoPanel._parent` inactive by reflection. After play, EditMode tests can fail on stale play-mode state
 (`ControllerPromptsTests`, escape vs b glyph): `unity-bridge.py reload-and-wait` first (34/34 passed after it).
 
+**A Deck tour started by hand in editor play mode (w6793, w6808).** w6808 (FinalFactory #4491) fixed the first two traps
+on master. On pre-1.0 (0.50) and older builds, use the workaround for each.
+- *`click` steps log "right_trigger on ..." and no button reacts.* The Input System is not the cause:
+  `backgroundBehavior` and `editorInputBehaviorInPlayMode` change nothing. A tour click goes `DeckTour.Click` →
+  `ScriptedSteamInput` → `SteamInputBridge` → `AutomationPointer` → `AutomationPointerInput`, with no input device.
+  Steam is valid in the editor, so `SteamInputBridge` had already latched the real `SteamInputLive` (connected=false)
+  before `DeckTour.Start`. The bridge read `SourceOverride` only while `_live == null`. In a player this never happens,
+  because `DeckTour.Arm` sets the override before the bridge exists.
+  - Fix: a late override replaces the live source (`SteamInputBridge._liveIsOverride`). Test:
+    `SteamInputFeedTests.AnOverrideSetAfterSteamInputStartedReplacesIt`.
+  - Workaround: set the bridge's `_live` to null by reflection right after `DeckTour.Start` (measured: the next click
+    fired). It replaces the old EventSystem.RaycastAll plus ExecuteEvents hook.
+- *A second tour does nothing.* `DeckTour.Active` stayed true after a tour ended. w6808 clears it in `Finish`.
+  Workaround: set `DeckTour.Active` to false by reflection.
+- *The census throws "The variable m_Sprite of Image has not been assigned".* The C# pattern
+  `Image { sprite: not null }` lets a destroyed or fake-null sprite through.
+  - Master uses Unity's `!= null` (w3181, w3310), tested in `DeckTourShapeFieldsTests`. pre-1.0 still throws.
+  - Workaround on pre-1.0: set `Image.m_Sprite` to a real null by reflection. The `sprite` setter does nothing on a
+    fake null.
+  - Rule for new census code: read Unity objects with `!= null`, never `is`.
+- *pre-1.0 only: lobby rows.* No automation hook feeds lobby rows. By reflection, call
+  `UpdateState(MultiplayerSetupState.BrowseLobbies)` on `MultiplayerSetupController`, then
+  `LobbyBrowser.ShowRows(rows)` (internal) on its `_lobbyBrowserPanel`.
+- *pre-1.0 only: KNN package.* In a Low-integrity sandbox the KNN git package cannot resolve. For the editor or a build,
+  embed it as `Packages/com.akb.knn` at `375be6b9`, the manifest's pin. Never commit the embed.
+
 ## 4. Verify in a built player, with full content
 
 The game repo's Deck tour (`Assets/Scripts/Diagnostics/DeckTour.cs`; `docs/UI-Architecture.md`
