@@ -56,7 +56,8 @@ numbers are.
   `force: true` removes the stale lock; killing Unity by hand is blocked. See also
   [the stale lockfile](stale-unity-lockfile-after-sandbox-editor-stop.md).
 - `mcp__machine__switch_branch` pushes the branch you leave if it has unpushed commits; a temporary branch you switch
-  away from ends up on origin, and deleting a remote branch is blocked in a sandbox.
+  away from ends up on origin; delete it there yourself when done (`git push origin --delete <branch>`: feature branches
+  may be deleted from a sandbox since w6815, master, main and release branches never).
 - `ui_layout.py check` needs the layout census JSON (the `census:<path>` tour step, or the editor snippet) of a base
   build and of yours, taken the same way; `pr_evidence.py` wants its `Overlaps:`, `Alignment:` and `Style:` lines
   verbatim, the word "flicker" in the value of the `Clips:` or `Flicker:` line, and refuses to PASS an old plugin version:

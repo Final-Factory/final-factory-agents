@@ -1105,7 +1105,8 @@ never rewritten (`tools/check_snapshot_compat.sh BASE_REF` holds it in CI). No t
   crosscheck trace still fails `crosscompare`, which names the machine. To plant an upload network failure in a probe,
   set the step's `https_proxy` to a host that can't resolve. The runner overrides a step's `ACTIONS_RESULTS_URL`: run
   42399250233 uploaded anyway. Put probe workflows on a `probe/*` branch triggered on push, so `ci.yml` doesn't run.
-  A sandbox can't delete a remote branch, so hand the probe branch's deletion up.
+  Delete the probe branch yourself when it is done (`git push origin --delete probe/<name>`; feature branches may be
+  deleted from a sandbox since w6815, master, main and release branches never).
 - **CI time on biscuit is compiling, not testing** (w3152, measured): the old single Linux `check` job took 11.8 min
   alone and 32.3 min with 4 copies at once, because every compile step slowed about 4x on the 16 cores while the tests
   barely moved. So Linux runs `lint`, `check` and `check-release` as separate jobs on separate runners (ffu #286). A
@@ -1788,7 +1789,8 @@ never rewritten (`tools/check_snapshot_compat.sh BASE_REF` holds it in CI). No t
   Close the probe PR without merging it.
   - The same probe loops on Linux (`runs-on: [self-hosted, ffu-linux]`). Give each matrix leg its own branch through
     `actions/checkout` `ref:`, so RED (main + the plant), GREEN (the fix + the plant) and the fix alone run in one
-    probe PR (w3167, ffu #299). A sandbox cannot delete remote branches, so the probe branches stay after it closes.
+    probe PR (w3167, ffu #299). Delete the probe branches yourself once it closes
+    (`git push origin --delete <branch>`, w6815).
   - The lothdesktop runners carry the same labels as BEAST's (`self-hosted, Windows, X64, ffu-windows`), so 20 copies
     can all land on BEAST's five runners. Use 40 copies to get lothdesktop runs (w3104: 40 copies gave lothdesktop 2 or
     3 of them per round).
