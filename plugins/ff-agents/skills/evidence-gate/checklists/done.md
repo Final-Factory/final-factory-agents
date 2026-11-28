@@ -38,7 +38,10 @@ holds, or the report says what is left instead of DONE.
    Every delete you did run was strictly inside the machine's worker install folder (`$FF_WORKER_ROOT`); what lies outside it you measured and
    reported with sizes, plus the list of what makes FF Factory write there, and did not delete, whatever the brief said. On Windows you
    read, measured and deleted nothing off the install folder's drive, C: above all, and the report says you did not look there
-   ([lesson](../lessons/clean-up-after-yourself.md#windows-disk-work-stays-on-the-install-drive-never-c-w1755), w1755)
+   ([lesson](../lessons/clean-up-after-yourself.md#windows-disk-work-stays-on-the-install-drive-never-c-w1755), w1755).
+   Nothing you did wrote on C:; a step that needed something there called a helper the installer and updater install
+   (`C:\ProgramData\ffsb-helpers`, directly or through its link or broker) and changed none of it
+   ([lesson](../lessons/clean-up-after-yourself.md#c-helpers-the-installer-installs-them-workers-call-them-nobody-else-writes-them-w6598), w6598)
    ([the delete checklist](delete.md), [delete only inside the worker root](../lessons/clean-up-after-yourself.md#delete-only-inside-the-workers-install-folder-outside-it-measure-and-report-w896), w896).
    A clean-up request: every folder of another worker you deleted was a DELETE row of `ff-leftovers folders`, and the report lists the KEEP rows with
    their request ([the rule](../lessons/clean-up-after-yourself.md#a-clean-up-never-takes-the-folders-of-a-request-that-has-not-closed-w1379), w1379).
@@ -118,6 +121,10 @@ holds, or the report says what is left instead of DONE.
    and build that carry it, or the bump that will, in a `Ships in:` line, and whether the pre-1.0 line needs a
    cherry-pick in a `pre-1.0:` line (`cherry-pick needed (<wNNN or PR>)`, `#<PR>` for one you opened, or `not needed:
    <why>`): master is the 1.0 build on `development`, pre-1.0 the line default-branch players get until 1.0 ships.
+   **Is this a hang, crash or desync fix, or did the request name 0.50? If neither, no pre-1.0 port** (`pre-1.0: not
+   needed: not a hang, crash or desync, and the request did not name 0.50`); a hang, crash or desync fix whose port is
+   high risk says so instead of porting ([port to pre-1.0 only hangs, crashes, desyncs or what was
+   asked](../lessons/whats-in-a-players-build-is-checked-by-running-it.md#port-to-pre-10-only-hangs-crashes-desyncs-or-what-the-request-names-w6507-2026-11-27), w6507).
    Every "is in", "has", "contains", "missing" or "not in" beside a build number, version or Steam branch in the report
    rests on a run of that build or its exact commit with the feature opened (what you ran, what you saw), or says guess
    and names the build to run; a grep, `git merge-base` or a past report is not a run. `python "$FF_SKILLS/evidence-gate/build_claim_check.py"

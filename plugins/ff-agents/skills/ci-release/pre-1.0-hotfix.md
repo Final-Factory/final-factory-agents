@@ -9,15 +9,24 @@ beta for development branch we will want to bump the version to 1.0.0.0 too". Th
 | Line | Git branch | Version | Toggles in a release player | ffbox on a bump | Steam |
 |---|---|---|---|---|---|
 | 1.0 | `master` | 1.0.0.R (first bump after the cut: 1.0.0.0) | every 1.0 toggle on (`FeatureToggles.OnByDefault`) | builds, uploads, sets main live on development | development |
-| production | `pre-1.0` | 0.50.0.R, R going on from the cut | every toggle off | builds, uploads, sets **nothing** live (`release_lane.UPLOAD_ONLY_BRANCHES`) | default, set by Ben or Lothsahn by hand |
+| production | `pre-1.0` | 0.50.0.R, R going on from the cut | every toggle off | builds, uploads, sets main live on `pre-release`, a 0.50.x version only (`SETLIVE`, `SETLIVE_VERSIONS`; w6522) | pre-release; default, set by Ben or Lothsahn by hand |
 
 ## The route
 
 1. **The fix lands on master first**, as any fix, through its own PR. FFBox's own fix runs keep branching from
    master too.
-2. **Essential?** A crash, a desync, a save that will not load or loses work, a progression blocker, or a regression
-   players hit on the production build. Anything else waits for 1.0. The request's person decides when unsure.
-3. **Cherry-pick PR into `pre-1.0`**: a branch off `origin/pre-1.0` (`mcp__machine__switch_branch` in a sandbox),
+2. **Does it go to `pre-1.0` at all?** lothsahn, 2026-11-27 (w6507): "Stop putting fixes in .50! You should only merge
+   things to .50 if I specifically request them! .50 is for hangs, crashes, and desyncs and specifically requested
+   features and fixes". So:
+   - **A hang, crash or desync fix** is ported by default, unless the port is high risk (a large or conflicting pick,
+     a save or simulation change pre-1.0's code does not share): then say so in the report (`pre-1.0: not ported: high
+     risk, <why>`) and leave the call to the request's person.
+   - **Anything else** (a save that will not load, a progression blocker, a regression, a cosmetic, UI or balance fix,
+     a feature) goes to `pre-1.0` only when the request names 0.50 or pre-1.0.
+   - **Otherwise it stays on master only, with no cherry-pick** (`pre-1.0: not needed: not a hang, crash or desync,
+     and the request did not name 0.50`). Do not ask the person whether to port it; do not port it because it applies
+     cleanly. Lesson: evidence-gate `lessons/whats-in-a-players-build-is-checked-by-running-it.md#port-to-pre-10-only-hangs-crashes-desyncs-or-what-the-request-names-w6507-2026-11-27`.
+3. **Cherry-pick PR into `pre-1.0`** (only for a fix step 2 lets through): a branch off `origin/pre-1.0` (`mcp__machine__switch_branch` in a sandbox),
    `git cherry-pick -x -m 1 <the master PR's merge commit>`, then `gh pr create --base pre-1.0`, title
    `[pre-1.0] <the master PR's title>`. Its body carries `Cherry-pick of #<n>`, **every `Discord:` and `Report:` line
    of the master PR, copied exactly** (FFBox reads every merged PR, whatever its base, and tells each named thread
@@ -25,16 +34,19 @@ beta for development branch we will want to bump the version to 1.0.0.0 too". Th
    section for a player-visible change. Same CI gate as master; merge on green.
 4. **The hotfix release**: `scripts/trigger-ci-release.sh pre-1.0 --notes Temp/release-notes-0.50.0.<R>.md`, then
    merge its PR into `pre-1.0` (`gh pr merge <n> --merge`). The script refuses a version of 1.0 or above there.
-5. **Follow it**: `python scripts/release-status.py 0.50.0.<R>` (or `--branch pre-1.0`). The verdict is BUILT with
-   nothing set live; the BuildIDs are in FFBox's notice in #release-build-announce ("Release 0.50.0.R: main uploaded
-   to Steam, nothing set live: BuildID N"; anonymous steamcmd cannot see a build that sits on no branch).
-6. **Report the main app's BuildID; the branch is theirs.** Ben or Lothsahn set it live on default (and pre-release, if
-   they want it there) on the partner site, in their own time. Agents never do it, never ask for it, and never send a
+5. **Follow it**: `python scripts/release-status.py 0.50.0.<R>` (or `--branch pre-1.0`). FFBox sets the main app live
+   on `pre-release` as it uploads (ffbox e42c3c7, w6522, 2026-11-27; lothsahn: "Can it set that whenever a .50 release
+   is made?"), so the verdict is BUILDING, WAITING, then LANDED on pre-release, as a master release on development; its
+   notice in #release-build-announce reads "Release 0.50.0.R: main uploaded to Steam, set live on pre-release (BuildID
+   N)". A failed or skipped upload leaves pre-release where it was, and the notice says so ("pre-release left where it
+   was"); a version that is not 0.50.x is set live nowhere. An urgent-lane hotfix sets pre-release the same way since w6534 (`urgent-release.md`).
+6. **Report the main app's BuildID on pre-release; default is theirs.** Ben or Lothsahn set it live on default on the
+   partner site, in their own time. Agents never do it, never ask for it, and never send a
    card about it: FF Factory's `waiting_on_person` refuses a Steam branch question (w2444).
-7. **Post the notes as Max once it is uploaded** (`release-status.py` says BUILT, main GOOD on Steam): this lane sets
-   nothing live, so the upload is its landing. Don't wait for default (w2444; lothsahn, 2026-10-28, on Build 113: "Add the
+7. **Post the notes as Max once it is live on pre-release** (`release-status.py` says LANDED, from either lane; a hotfix
+   bumped before w6522 or, from the urgent lane, before w6534, sets nothing live: once it says BUILT, main GOOD on Steam). Don't wait for default (w2444; lothsahn, 2026-10-28, on Build 113: "Add the
    patch notes now. I'll update it later. Close the workitem"). The title says **Build R**, the restart line names the
-   default branch, where Ben or Lothsahn put it. The first check (crash, desync and hang signatures) counts from the upload.
+   default branch, where Ben or Lothsahn put it. The first check (crash, desync and hang signatures) counts from that landing.
 
 ## Protecting a new release branch is not a sandbox step
 

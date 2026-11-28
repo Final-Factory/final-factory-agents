@@ -20,5 +20,6 @@ git show --stat HEAD     # only your files, or stop
 ```
 
 **Recovery without force-push.** `git reset --soft <true base>`, commit, rebase, and push to a NEW
-branch name. Sandboxes cannot delete remote branches, so say which leftover branch must be deleted.
+branch name, then delete the leftover branch yourself (`git push origin --delete <old branch>`; a sandbox may delete
+feature branches since w6815, never master, main or a release branch).
 Related: [[sandbox-branch-after-rebase-without-force]].

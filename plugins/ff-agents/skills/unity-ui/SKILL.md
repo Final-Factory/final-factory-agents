@@ -73,6 +73,40 @@ the same frame; and check the census's `screen` equals the PNG's size before `co
 census of another size (exit 2, naming both sizes). `manage_camera screenshot` without a camera returns a 256x256 world
 render with no UI overlay: use `ScreenCapture.CaptureScreenshot` into `$TMPDIR` for a UI still.
 
+**Editor stills of a world card (w6567, m5).** `SetCustomRenderingResolution` drops the MCP bridge like a domain reload:
+called before the new game started, the game never started. Call it once in game, then `scripts/unity-bridge.py
+wait-ready`; at the Game view's own size (1728x917 on m5) the PNG and census matched. A world hover card shows only after
+the tooltip delay: wait about 5 s after moving the pointer (`unity-bridge.py wait-for --match <text that never appears>
+--timeout 5`) or the still has no card. The Debug Info panel covers cards and CleanCapture is read only in `Awake`: set
+`UI.Panels.DebugInfoPanel._parent` inactive by reflection. After play, EditMode tests can fail on stale play-mode state
+(`ControllerPromptsTests`, escape vs b glyph): `unity-bridge.py reload-and-wait` first (34/34 passed after it).
+
+**A Deck tour started by hand in editor play mode (w6793, w6808).** w6808 (FinalFactory #4491) fixed the first two traps
+on master. On pre-1.0 (0.50) and older builds, use the workaround for each.
+- *`click` steps log "right_trigger on ..." and no button reacts.* The Input System is not the cause:
+  `backgroundBehavior` and `editorInputBehaviorInPlayMode` change nothing. A tour click goes `DeckTour.Click` →
+  `ScriptedSteamInput` → `SteamInputBridge` → `AutomationPointer` → `AutomationPointerInput`, with no input device.
+  Steam is valid in the editor, so `SteamInputBridge` had already latched the real `SteamInputLive` (connected=false)
+  before `DeckTour.Start`. The bridge read `SourceOverride` only while `_live == null`. In a player this never happens,
+  because `DeckTour.Arm` sets the override before the bridge exists.
+  - Fix: a late override replaces the live source (`SteamInputBridge._liveIsOverride`). Test:
+    `SteamInputFeedTests.AnOverrideSetAfterSteamInputStartedReplacesIt`.
+  - Workaround: set the bridge's `_live` to null by reflection right after `DeckTour.Start` (measured: the next click
+    fired). It replaces the old EventSystem.RaycastAll plus ExecuteEvents hook.
+- *A second tour does nothing.* `DeckTour.Active` stayed true after a tour ended. w6808 clears it in `Finish`.
+  Workaround: set `DeckTour.Active` to false by reflection.
+- *The census throws "The variable m_Sprite of Image has not been assigned".* The C# pattern
+  `Image { sprite: not null }` lets a destroyed or fake-null sprite through.
+  - Master uses Unity's `!= null` (w3181, w3310), tested in `DeckTourShapeFieldsTests`. pre-1.0 still throws.
+  - Workaround on pre-1.0: set `Image.m_Sprite` to a real null by reflection. The `sprite` setter does nothing on a
+    fake null.
+  - Rule for new census code: read Unity objects with `!= null`, never `is`.
+- *pre-1.0 only: lobby rows.* No automation hook feeds lobby rows. By reflection, call
+  `UpdateState(MultiplayerSetupState.BrowseLobbies)` on `MultiplayerSetupController`, then
+  `LobbyBrowser.ShowRows(rows)` (internal) on its `_lobbyBrowserPanel`.
+- *pre-1.0 only: KNN package.* In a Low-integrity sandbox the KNN git package cannot resolve. For the editor or a build,
+  embed it as `Packages/com.akb.knn` at `375be6b9`, the manifest's pin. Never commit the embed.
+
 ## 4. Verify in a built player, with full content
 
 The game repo's Deck tour (`Assets/Scripts/Diagnostics/DeckTour.cs`; `docs/UI-Architecture.md`
@@ -170,6 +204,26 @@ census (`<shot>.json`: small, clipped, off-screen and overlapping text, covered 
   `Style:` has no delta E: take a twin on the base build (a notification toast: `ffauto:ui.notify|info|<Messages
   constant>`) and pass `--ref <its path> --ref-census <base census> --ref-shot <base still>` (the toast: delta E 1.0).
   One Escape on a whole-station selection narrows it to its Station Core, still a building; two clear it.
+- **Deck tour traps for a keybinding change (w6651).** The tour's `key` steps never complete a composite rebind in a
+  built player: clicking the Move row in Settings > Keybindings (`KeyboardShortcut.PerformInteractiveRebinding`) shows
+  "Press a key to bind to Move: up" and waits on through every injected key (the w1784 single-key rebind used
+  `StartCapture`, which does read them). Cancel it and set the binding with `ffauto:input.rebind|Move|up|<Keyboard>/upArrow`;
+  that writes the live `GameInput` but fires no `OnKeybindsChanged`, so click a no-op `Reset` on another row
+  (`text:Reset#3`, `UpdateKeybindsFromGameInput`) to fire it as a finished rebind would, and say in the report that the
+  keys were set by command. A HUD element hidden under the pause menu (the tutorial card, `ObjectiveItem`) unsubscribes
+  in `OnDisable` and misses an event raised while the menu is open: shoot it after the menu closes, then again after a
+  forced redraw (`prompts:deck`, then `prompts:keyboardmouse`), which tells a stale draw (w6651: still [W] [A] [S] [D]
+  until the redraw, then [Up] [Q] [S] [D]) from wrong labels.
+- **Style against a classic panel when the touched element has a twin (w6701).** `ui_layout.py check --touched X`
+  compares each touched element that has a twin in the before (or `--ref-census`) census with that twin, never with
+  `--ref` (`style()`: `own`/`twin`), and a fragment like `ObjectiveItem` also takes in the tutorial card's animated
+  `RedAlertFrame/AlertDash` (delta E 21-36 from the dash's phase). To measure against the classic look, pass `--after` a
+  census that holds both the touched panel and the classic one (a station still with `MiniInventory` open), `--before` a
+  census without the classic panel, and `--ref MiniInventory --ref-shot <that same still>`: the reference then comes from
+  the after census and every touched element is compared with it (w6701: the card's body against the Player Inventory,
+  delta E 1.8 at 1920x1080 and 5.4 at 1280x800, alpha 1.00). Read only that run's `Style:` line. For a station still in
+  a HandHoldy solo new game, place Cargo Holds: the Assembler is not researched there, so `blueprint.place` drops it
+  ("1 part of this blueprint is not researched yet") and Station Info stays "not shown".
 - **Fix-pack traps (w3827, fixed or recorded by w3846; checklists/ui.md item 41).** A census from a player built before
   w3846 counts slots in rows a RectMask2D hides (InventoryGridFit's view) as clipped, overlapping and unreachable (w3827's
   core-open at 1280x720: 30, 4 and 4, all masked); the census skips them now (`DeckTourChecks.MaskedOut`). `ui_layout.py
@@ -191,6 +245,17 @@ census (`<shot>.json`: small, clipped, off-screen and overlapping text, covered 
 - **A window with no classic twin in the census** (a new window, w5048: UpgradeTool) leaves `ui_layout.py check`'s
   Style line saying the reference panel is missing (it said "nothing checked" before 1.35.13). Pass
   `--touched <window> --ref <window>`: each touched element is measured against its own look in the before census.
+- **A new control copied from a sibling has no twin either (w6563).** `--touched X --ref Y` pairs each touched element
+  only with the same path in the ref census, so PR #4440's StorageOnlyToggle/Switch, a copy of
+  SortButton/AutoSortCheckbox/Switch, printed "new, no twin before, not measured" whatever `--ref` named. Measure it
+  against the control it copies in the same after still with ui_layout's own `fills()` and `fill_distance()` on both
+  rects (import `ui_layout` from `$FF_SKILLS/unity-ui`), and write that on the `Style:` line: "X (touched) vs Y: delta E
+  0.0 (on screen), alpha 1.00 vs 1.00, same art". pr_evidence accepts it.
+- **A foreground launch can be refused while the players broker is on (w6563, LothDesktop 2026-11-28).** With the
+  daemon's shared lock on (`FF_PLAYER_BROKER=1`) a foreground `player_slots.py launch <build> -- ...` failed with "the
+  slot pool failed: PermissionError(13, 'Permission denied')" and started nothing. `launch --detach` goes through the
+  broker and works: read the `pid` from the JSON it prints, wait until that pid is gone (`tasklist //FI "PID eq <pid>"`),
+  then read `tour.log`. Name the build's `player` folder (`<cache>/<sha>-win/player`), not the cache entry's name.
 - **Tour traps from w4120.** (1) A `record` clip's frames (`<out>/clip-<name>/NNNNN.jpg`, where `<name>` is the step's name with each run of characters outside `A-Za-z0-9_-` turned into one `_`, so a path `a/b.c` gives `clip-a_b_c`: `DeckTour.Record`, `Safe`) are stored upside down: `ui_check.py
   flicker` reads them as they are, but a reviewable mp4 needs `ffmpeg -framerate 60 -i <clip>/%05d.jpg -vf vflip ...`,
   and you look at one frame before you publish (w4120 published two flipped mp4s first). (2) The player's seeded world

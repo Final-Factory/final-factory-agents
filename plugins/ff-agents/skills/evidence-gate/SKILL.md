@@ -172,6 +172,9 @@ carried over ([lesson](lessons/research-the-decision-not-the-topic.md#name-the-p
   `ffbox_activity show config` / `show signatures`) and quote the key and value, or say unknown.
   For what FF Factory itself did (a deploy, a clean-up, an update, a restart), read the portal's own logs with
   `mcp__machine__portal_logs` (w920) and name the source and window; never infer it from the code.
+- **A hold or "not on X" is read live, never copied from a brief** ([lesson](lessons/check-the-other-systems-live-config.md#a-hold-a-ban-or-a-not-on-x-is-read-live-never-copied-from-a-brief-w6687-2026-11-28)).
+  Before a brief, request_pair `avoid`, decide_work `needs` or `pin` keeps work off a machine, read the live lists
+  (the capacity block's `Crash holds now` line and HELD tags, `clear_crash_hold`, config `placement`) and cite what you read.
 - **What is in a player's build comes from running it** ([lesson](lessons/whats-in-a-players-build-is-checked-by-running-it.md)).
   "X is in Build N", "players on development have it", "it's not in pre-1.0": run that build (or a player of its exact
   commit) and open X, and say what you ran; from a grep, git ancestry or a past report it is a guess that names the
@@ -179,6 +182,9 @@ carried over ([lesson](lessons/research-the-decision-not-the-topic.md#name-the-p
   it in the same turn. A player-facing fix's DONE names the Steam branch and build that carry it (`Ships in:`) and
   whether pre-1.0 needs a cherry-pick (`pre-1.0:`); `python "$FF_SKILLS/evidence-gate/build_claim_check.py" <report> [--done]` checks both
   (w1770: Ben, "so you're lying to me, or you didn't actually check").
+- **Port to pre-1.0 only hangs, crashes, desyncs or what was asked** ([lesson](lessons/whats-in-a-players-build-is-checked-by-running-it.md#port-to-pre-10-only-hangs-crashes-desyncs-or-what-the-request-names-w6507-2026-11-27)):
+  is this a hang, crash or desync fix, or did the request name 0.50? If neither, no pre-1.0 port; master only
+  (lothsahn, 2026-11-27, w6507: "Stop putting fixes in .50!").
 - **List environment variables by name, never their values** ([lesson](../project-memory/memories/list-env-by-name-never-values.md)).
   `env | cut -d= -f1 | grep -i <word>`, or `printenv NAME | wc -c` to see a value is set; never `env | grep` and a sed
   that redacts what you thought of (w1664: a filter on TOKEN printed the vault's FFSTEAM_PASSWORD into a transcript).
@@ -332,7 +338,8 @@ carried over ([lesson](lessons/research-the-decision-not-the-topic.md#name-the-p
   `pre-1.0:` lines, every build claim from a run (`build_claim_check.py --done`, w1770).
 - [Delete](checklists/delete.md) (w896): before any remove on a machine's disk, a clean-up above all: every path strictly inside
   the worker install folder (`$FF_WORKER_ROOT`); outside it you measure and report sizes and list what writes there, whatever
-  the brief says. On Windows (w1755) you read, measure and delete only on the install folder's drive, never C:.
+  the brief says. On Windows (w1755) you read, measure and delete only on the install folder's drive, never C:. Helpers on C: (w6598) are the
+  installer's: you call them, directly or through its link or broker, and never write them ([lesson](lessons/clean-up-after-yourself.md#c-helpers-the-installer-installs-them-workers-call-them-nobody-else-writes-them-w6598)).
 - [Visual changes](checklists/visual.md)
 - [UI changes](checklists/ui.md): screens, panels, tabs, HUD, layouts: a late-game save, every
   sub-view, the whole content, the classic look side by side, a real-rate clip, one written line
@@ -379,6 +386,10 @@ carried over ([lesson](lessons/research-the-decision-not-the-topic.md#name-the-p
 
 One file each under `lessons/`: the rule, why (the incident, dated), how to apply.
 
+- [C: helpers are installed by the installer, called by workers, written by nobody else](lessons/clean-up-after-yourself.md#c-helpers-the-installer-installs-them-workers-call-them-nobody-else-writes-them-w6598) (lothsahn,
+  2026-11-27, w6598): the C: rule stops data leaving the system drive and changes to it, not running a helper; workers
+  write only inside ffw, read no data off C:, and call the installer's helpers (`C:\ProgramData\ffsb-helpers`, or its
+  link or broker) without modifying them. A fix that needs C: is such a helper, never a hand-write and never "can't".
 - [A failed call changes its form before it runs again](lessons/settle-your-own-guesses.md#a-failed-call-changes-its-form-before-it-runs-again-w4501-2026-11-17):
   lothsahn, 2026-11-17 (w4501): read the error, name its cause, change the call; an identical retry only for a transient
   you can name. 8 hours of transcripts held about 49 unintended Bash exits, about 36 Unity calls sent before the bridge
@@ -443,12 +454,16 @@ One file each under `lessons/`: the rule, why (the incident, dated), how to appl
 - [No merge before the review](lessons/merge-your-own-pr.md#no-merge-before-the-review-913-2026-10-02): "pending" is not done.
 - [Merge your own pull request](lessons/merge-your-own-pr.md): verified and green means merge;
   hold only for exceptional risk or a timing reason, and say which and when. A save version bump with its old-save load test green is not a risk (Ben, 2026-10-23, w1826: backwards compatibility is the gate). mechanics: check `git branch --show-current` after a wait, gate `gh pr merge` on a passing check: in an FF Factory worker `ff-pr merge`, one call (w1478; its vault token cannot read checks and the guard refuses `gh pr checks`, w2015); elsewhere `gh pr checks N && gh pr merge N --match-head-commit <sha>` (exit 8 is pending; w864), post the verdict only from the newest ff-agents (w807); a red check that is not your change, and `not our ref` at checkout ([section](lessons/merge-your-own-pr.md#a-red-check-that-is-not-your-change-read-the-failing-test-then-the-cause-w1337-2026-10-15), w1337).
+- [Port to pre-1.0 only hangs, crashes, desyncs or what was asked](lessons/whats-in-a-players-build-is-checked-by-running-it.md#port-to-pre-10-only-hangs-crashes-desyncs-or-what-the-request-names-w6507-2026-11-27):
+  a hang, crash or desync fix is cherry-picked to `pre-1.0` by default (a high-risk port says so instead); anything
+  else only when the request names 0.50 or pre-1.0; otherwise master only, no cherry-pick, and no asking whether
+  (w6507, lothsahn 2026-11-27).
 - [What is in a player's build is checked by running it](lessons/whats-in-a-players-build-is-checked-by-running-it.md):
   "X is (not) in Build N / on branch Z" rests on running that build or its exact commit and opening X, never a grep or
   git ancestry (else: guess, naming the build to run); asked to investigate, run the check (an orchestrator files it in
   the same turn); a player-facing fix's DONE says `Ships in:` and `pre-1.0:` (`build_claim_check.py`; w1770, after
   #1760's tabs were called in Build 111 from git and players had none). Where a release lands: a master bump on
-  `development`, nothing sets `pre-release` or the default; run `release-status.py`, never recall it
+  `development`, a 0.50.x pre-1.0 bump on `pre-release` (w6522), nothing sets the default; run `release-status.py`, never recall it
   ([section](lessons/whats-in-a-players-build-is-checked-by-running-it.md#where-a-release-lands-is-read-not-recalled-2026-10-03)). A tech reward or tech-gated content reaches players only when its tech is in the shipped tree
   (`TechTree.cs:19` drops `_disabled` and toggled-off techs); check it and see the path fire on a live load before you call
   a bug player-facing ([section](lessons/whats-in-a-players-build-is-checked-by-running-it.md#a-tech-reward-reaches-players-only-if-its-tech-is-in-the-shipped-tree-w4435-2026-11-16), w4435).
@@ -655,6 +670,11 @@ One file each under `lessons/`: the rule, why (the incident, dated), how to appl
   the game's AppData `Never Games` folders alone may be read, never modified: "Let's let it scan the never games folder, but
   not the rest of C.  And it shouldn't modify it.";
   [lesson](lessons/clean-up-after-yourself.md#windows-disk-work-stays-on-the-install-drive-never-c-w1755), [checklist](checklists/delete.md) item 1a).
+  The C: rule stops data leaving the system drive and changes to it, not running a helper (lothsahn, 2026-11-27, w6598):
+  privileged helper scripts on C: (`C:\ProgramData\ffsb-helpers`) are installed and updated only by FF Factory's installer
+  and updater; workers call them, directly or through a link or broker the installer provides, and never modify them. A fix
+  that needs something on C: is such a helper, never a worker writing C: by hand and never a reason to say it can't be done
+  ([lesson](lessons/clean-up-after-yourself.md#c-helpers-the-installer-installs-them-workers-call-them-nobody-else-writes-them-w6598)).
   And (w1379): a clean-up deletes only what `ff-leftovers folders` marks DELETE (closed requests, orphans); the temp, build and review
   folders of a worker whose request is open, stalled or paused stay, running or not, and a brief's list of live workers is not the ledger
   (w1374 deleted stopped worker a735f37c's builds and clips while its request w1332 was stalled; [the rule](lessons/clean-up-after-yourself.md#a-clean-up-never-takes-the-folders-of-a-request-that-has-not-closed-w1379)).
