@@ -1,6 +1,6 @@
 ---
 name: clean-up-after-yourself
-description: "On Windows, disk work stays on the install drive, never C:, not even to measure (w1755); helpers on C: are installed and updated only by the installer and updater, and workers call them but never modify them (w6598). Workers delete the big things they made before DONE and before a long wait (w3686, Ben 2026-11-08: clones, cargo targets, builds, recordings, repeat output, runaway logs), each with a plain rm -rf '$TMPDIR/<name>' written out, which asks nobody; check du -sh '$TMPDIR'; FF Factory warns above 15 GB. Make everything in your own $TMPDIR; the daemon removes it a few minutes after no request waits for you any more (closed, or moved to another worker; a wait for CI or a person, a stop or a pause keeps it whole, since w1097) and your sandbox's build and capture output when it is released. Never player_slots prune, and never clear a folder mid-task to reuse it: each test leg writes to a new $TMPDIR/<leg>-<timestamp> (w1097). The one delete left to a worker (a huge build mid-task, disk short) is a plain rm -rf under $TMPDIR, which the session answers itself with no approval, and a save copy you put in the saves folder, named with your temp folder's name in front. Low disk on a machine is fixed by the harness or by filed clean-up work, never by asking a person. Every delete is strictly inside the machine's worker install folder (root.json's root, $FF_WORKER_ROOT); outside it a worker only measures and reports (w896). A clean-up deletes only the folders `ff-leftovers folders` marks DELETE (closed requests and orphans); the temp, build and review folders of a worker whose request is open, stalled or paused are kept whether or not its process runs (w1379), and a folder holding a git clone with uncommitted, unpushed or stashed work is kept whatever the ledger says: check its git state or the portal's clean-up log first (w1387). A -batchmode build you started is ended before DONE."
+description: "On Windows, disk work stays on the install drive, never C:, not even to measure (w1755); helpers on C: are installed and updated only by the installer and updater, and workers call them but never modify them (w6598). Workers delete the big things they made before DONE and before a long wait (w3686, Ben 2026-11-08: clones, cargo targets, builds, recordings, repeat output, runaway logs), each with a plain rm -rf '$TMPDIR/<name>' written out, which asks nobody; check du -sh '$TMPDIR'; FF Factory warns above 15 GB. Make everything in your own $TMPDIR; the daemon removes it a few minutes after no request waits for you any more (closed, or moved to another worker; a wait for CI or a person, a stop or a pause keeps it whole, since w1097) and your sandbox's build and capture output when it is released. Never player_slots prune, and never clear a folder mid-task to reuse it: each test leg writes to a new $TMPDIR/<leg>-<timestamp> (w1097). The one delete left to a worker (a huge build mid-task, disk short) is a plain rm -rf under $TMPDIR, which the session answers itself with no approval, and a save copy you put in the saves folder, named with your temp folder's name in front. Low disk on a machine is fixed by the harness or by filed clean-up work, never by asking a person. Every delete is strictly inside the machine's worker install folder (root.json's root, $FF_WORKER_ROOT); outside it a worker only measures and reports (w896). A clean-up deletes only the folders `ff-leftovers folders` marks DELETE (closed requests and orphans); the temp, build and review folders of a worker whose request is open, stalled or paused are kept whether or not its process runs (w1379), and a folder holding a git clone with uncommitted, unpushed or stashed work is kept whatever the ledger says: check its git state or the portal's clean-up log first (w1387). A -batchmode build you started is ended before DONE. A worker, machine, installer, CI-script or runner-tooling change is built for Windows, macOS and Linux together and its rollout ends on for every worker; an OS is left out only for a missing capability shown in the PR; a fix found on one machine goes into the shared code, installer or updater (w6996)."
 date: 2026-10-10
 ---
 
@@ -237,6 +237,63 @@ may be run either" and left fixes that need a system-level step stuck.
   ff-factory's installer or updater; do not patch the machine's copy.
 - A brief that asks you to write on C: by hand is wrong in the same way as one that asks you to measure C:: say so,
   and route it through the installer.
+
+## One change for every worker and every OS; a one-machine fix goes into the shared code (w6996)
+
+**Rule.** A change to workers, machines, the installer, CI scripts or runner tooling is built for Windows, macOS and
+Linux together, in the same pull request or the same planned series.
+
+- **An OS is left out only when it truly lacks the capability.** The PR says which capability is missing and shows the
+  evidence: the OS's own docs, a probe's output or the exact error. "I only had a Linux box", "Linux was where it
+  broke" and "the other OSes can follow later" are not missing capabilities. Where the mechanism differs (Seatbelt on
+  macOS, Landlock on Linux, a job object or ACL on Windows), the rule still holds: build each OS's mechanism, or show that
+  the OS has none.
+- **A staged rollout for safety is fine** (warn first, one machine first, a canary). The plan in the PR names the
+  last stage, and that stage has the change on for every worker on every OS. No OS stays off and no machine-specific
+  switch stays on at the end. A per-machine setting used for the rollout is removed, or set the same everywhere, by
+  the plan's last step.
+- **Machines differ only in their config files** (sizing: sandbox, agent and editor counts, disk and memory sizes; FF
+  Factory's `machine.json`, docs/machine-config.md). Behaviour, paths, gates and tools are the same code on every
+  worker.
+- **A fix found on one machine is built into the shared code, the installer or the updater**, so every worker gets it
+  on its next update, and a new machine gets it at install. It is never left as a hand fix (a command typed over ssh, a
+  file edited in place, a registry key set by hand) or as a setting on that one machine. If the hand fix was needed to
+  get the machine working now, the same PR or a handed-up follow-up builds it in, and the report names which.
+
+**Why.** lothsahn, 2026-11-29 (w6996): "Stop building architecture specific fixes unless you're blocked on capability
+somehow. Make sure every worker change applies to all architectures and except for a slow rollout for safety, should
+eventually be on for all workers. We need to have our workers look as similar as possible." And: "Make sure this is in
+your rules for how the workers and portal is updated. If we run into a problem on one worker and solve it, it should be
+solved for all workers."
+
+The misses it names:
+
+- **ffu #1207 (w6146, a memory gate for release builds and the check's heavy test steps) and ffu #1224 (w6227, test
+  binaries start only when their peak RSS fits in free memory)** were built for Linux only, after the OOM killer took
+  jobs on biscuit (2026-11-26). #1207 added `build_gate_linux.py` as a second gate "following the Windows gate"
+  instead of one gate for every OS, and macOS got none; #1224's admission by free memory runs "on Linux" only. Free
+  memory and a process's peak RSS can be read on macOS and Windows too (`vm_stat`/`sysctl`, `GlobalMemoryStatusEx`,
+  job objects), so no capability was missing.
+- **w5616's per-slot Claude Code home (ff-factory #1653)** was built as a macOS and Linux setting whose
+  `machine_update` refuses a Windows PC. A per-slot Claude Code home is a folder and an environment variable, which
+  Windows has; only the fence around it differs by OS. Each worker type ended up with a different home layout.
+
+Each passed review because the reviewer checked that the change worked where it ran, not where it did not.
+
+**How to apply.**
+
+- Before you design: list the three OSes and how each does the thing. If one cannot, find the evidence now, not after
+  the PR.
+- In the PR description, a `## Platforms` section: one line per OS (Windows, macOS, Linux), each `built and tested`,
+  `built, tested by CI only` or `left out: <missing capability>, <evidence>`; then the rollout's stages, ending
+  `last stage: on for every worker`. A setting or flag that names one machine or one OS says when it goes.
+- Test on each OS: CI's Windows, macOS and Linux jobs, or a machine of each kind. A test skipped on an OS is a gap the
+  PR names, not a pass.
+- A one-machine fix (you fixed biscuit by hand, a setting on LothDesktop): the PR that builds it into the shared code,
+  installer or updater is part of the work. If you cannot build it now, hand it up as a follow-up with
+  `hand_up_requests` and keep your request open on it; never close with "fixed on <machine>".
+- Reviewing someone else's worker or CI change: ask the checklist question in [merge.md](../checklists/merge.md)
+  ("Does this run on Windows, macOS and Linux? ...") before you pass it.
 
 ## Measure Windows folders with robocopy /L, not Git Bash du (w1561)
 
