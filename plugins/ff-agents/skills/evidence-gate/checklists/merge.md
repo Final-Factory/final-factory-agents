@@ -19,6 +19,8 @@ never `pr_evidence.py ... | tail && ff-pr merge`, whose exit is tail's (w4145: #
 failure was "a newer checker is released", so no harm). Take the newest installed checker
 (`ls -d <plugin cache>/ff-agents/* | sort -V | tail -1`) when `$FF_SKILLS` names an older one.
 
+**A worker, machine, installer, CI-script or runner-tooling change answers, in its PR: "Does this run on Windows, macOS and Linux? If not, what capability is missing? Does the rollout end on for all? Is a one-machine fix built into the shared code or installer?"** (lothsahn, w6996, 2026-11-29; ffu #1207 and #1224, memory gates on Linux only; w5616, a per-slot Claude Code home on macOS and Linux only). Write a `## Platforms` section: one line per OS, built and tested, or left out with the missing capability and its evidence; the rollout's stages ending on for every worker, with no OS left off and no machine-specific switch left on; and, for a fix found on one machine, the shared code, installer or updater change that gives it to every worker. Machines differ only in their config files (sizing). Without those answers, it does not merge ([lesson](../lessons/clean-up-after-yourself.md#one-change-for-every-worker-and-every-os-a-one-machine-fix-goes-into-the-shared-code-w6996)).
+
 **A PR that turns off, skips or removes a CI or build safeguard is a person's decision, not yours to merge** (w4817,
 w5025, 2026-11-21). Read your workflow, build-script and test-runner diff for anything it narrows: a check or job
 deleted or made conditional, a folder taken out of a cache purge or clean, a compile mode turned off

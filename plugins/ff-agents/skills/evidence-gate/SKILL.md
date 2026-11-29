@@ -352,7 +352,10 @@ carried over ([lesson](lessons/research-the-decision-not-the-topic.md#name-the-p
 - [Steam Deck changes](checklists/deck.md) (w770): glyphs, Steam Input, launch resolution, Deck UI, touch: what a Deck
   tour cannot show, the cheap stand-ins, the real-Deck request to write for your orchestrator (first step: the Deck's
   Steam client and SteamOS are up to date), and the `Real Deck:` line in the PR.
-- [Merges](checklists/merge.md), with `pr_evidence.py` for the pull request's `## Evidence` section
+- [Merges](checklists/merge.md), with `pr_evidence.py` for the pull request's `## Evidence` section; a worker, machine, installer,
+  CI-script or runner-tooling change also answers its `## Platforms` question: Windows, macOS and Linux, the missing
+  capability if one is left out, a rollout that ends on for all, and a one-machine fix built into the shared code or
+  installer (w6996, [lesson](lessons/clean-up-after-yourself.md#one-change-for-every-worker-and-every-os-a-one-machine-fix-goes-into-the-shared-code-w6996))
 - [Balance changes](checklists/balance.md) (w1440): enemy, combat, spawn, economy or research numbers: the game repo's
   `BAL-*` stages on players of the base and the branch, `balance_lane.py compare` in a `## Balance` section (`Stages:`,
   the table, `Flags:`, `Baseline:`), or `No curve change: <why>`; `pr_evidence.py` fails an enemy, combat or spawn change
@@ -386,6 +389,7 @@ carried over ([lesson](lessons/research-the-decision-not-the-topic.md#name-the-p
 
 One file each under `lessons/`: the rule, why (the incident, dated), how to apply.
 
+- [One change for every worker and every OS](lessons/clean-up-after-yourself.md#one-change-for-every-worker-and-every-os-a-one-machine-fix-goes-into-the-shared-code-w6996) (lothsahn, 2026-11-29, w6996): a worker, machine, installer, CI-script or runner-tooling change is built for Windows, macOS and Linux together; an OS is left out only for a missing capability shown in the PR; a staged rollout ends on for every worker and OS; machines differ only in their config files; a fix found on one machine goes into the shared code, installer or updater, never stays a hand fix there (ffu #1207 and #1224, w5616).
 - [C: helpers are installed by the installer, called by workers, written by nobody else](lessons/clean-up-after-yourself.md#c-helpers-the-installer-installs-them-workers-call-them-nobody-else-writes-them-w6598) (lothsahn,
   2026-11-27, w6598): the C: rule stops data leaving the system drive and changes to it, not running a helper; workers
   write only inside ffw, read no data off C:, and call the installer's helpers (`C:\ProgramData\ffsb-helpers`, or its
