@@ -219,6 +219,19 @@ whole verification. The repo's own `CLAUDE.md` is binding and longer; this skill
   outside its own files. When a local check fails in a crate your diff does not touch, build `origin/main` alone. If it
   fails there, find the fix (`gh pr list -R Final-Factory/ffu --search "<symbol>"`), apply its diff locally to check
   your own work (uncommitted, then `git checkout --` it), and `blocked_on` that PR instead of pushing a red merge.
+- **ffu-agent's discover schema is one `json!` call: two rows that each add an op can push it past the macro
+  recursion limit with no text conflict** (w6705, ffu #1285). M6.12f added `portal_pickup` and `portal_place`, and
+  M6.12b added `oracle` to the same op enum. Each row was green alone. After main was merged in, ffu-agent stopped
+  compiling with `error: recursion limit reached while expanding $crate::json_internal!` at `lib.rs`'s schema, which
+  failed lint, check, check-oracle and check-release. The fix is `#![recursion_limit = "256"]` at the top of
+  `crates/ffu-agent/src/lib.rs`. After a main merge that brings in new agent ops, build ffu-agent before you push.
+- **A `Decode(BadValue { what: "snapshot section", value: N })` from a fixture: turn N back into its section name**
+  (w6705, ffu #1254 and #1302). A hashed tag is `0x4000 | fold14(fnv1a32(name))`, where
+  `fold14(h) = (h ^ (h >> 16)) & 0x3fff`. List every `hashed("...")` name at the fixture's commit and at HEAD
+  (`git grep -h -o 'hashed("[^"]*")' <rev> -- crates/ffu-sim/src`), and see which one hashes to N. That names the
+  section a revert removed. Here, 19076 (0x4a84) was "turret power", which #1254 removed, so
+  `station_doze_barges`'s fixture stopped decoding. Then check main's own CI: when it is red the same way, wait on
+  the fix request (`blocked_on`) instead of re-pinning in your PR.
 - **On LothDesktop's WARP (`FFU_FALLBACK_ADAPTER=1`) `combat::tests::the_fight_capture_matches_its_golden_image`
   fails on main's own code** (w5259, ffu #1034): Diff over 1039, max 226, while main's CI passes it on all three
   runners. Before you re-bless a golden for this one, put main's copies of your changed files back (`git show
