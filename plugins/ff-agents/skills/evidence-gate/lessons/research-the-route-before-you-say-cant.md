@@ -200,3 +200,47 @@ turn ends or the route deploys.
 still reaches a person, and so does a vague one ("needed it"), but either one wastes that person's time and files a
 route request nobody can build. Give the reason a reviewer could act on: "No other route: unity-slot run needs a
 second editor for the peer run and no MCP tool starts one".
+
+## Call a tool by the name your tool list has (w7018, 2026-11-29)
+
+**The rule.**
+- Call an MCP tool by its full name: `mcp__sandboxes__list_work` for an orchestrator, `mcp__machine__read_work` for a
+  worker. Briefs, memory files and compaction summaries name tools bare for short.
+- A built-in never takes a prefix, and its name is case-sensitive: `Read`, `ToolSearch` and `Bash`, never
+  `mcp__sandboxes__Read` or `bash`.
+- A deferred tool, Claude Code's own `Monitor` and `TaskStop` included, is loaded with ToolSearch (`select:Monitor`)
+  before its first call.
+- `Grep` and `Glob` are missing from some Claude Code builds. When your tool list lacks them, search with `grep` and
+  `find` in the shell.
+
+**Why.** lothsahn asked for w7018: "Also considering fixing the tools to make them easier to use or to fix an issue
+that they might have." One week of transcripts, 2026-11-22..29, measured with search_transcripts:
+- 53 orchestrator calls and 4 worker calls of a portal tool by its bare name failed with "No such tool available".
+  The commonest were update_work, message_agent, list_work, request_work and decide_work. Most came right after a
+  compaction, whose summary wrote the names bare.
+- 16 calls were a built-in called with the portal prefix (`mcp__sandboxes__ToolSearch`, `mcp__sandboxes__Read`).
+- 19 calls were lowercase `bash`.
+- 17 calls were Monitor or TaskStop without ToolSearch. Claude Code's "Blocked: sleep" message suggests Monitor.
+
+The harness now adds the rule to every brief's deferred-tools line and to every automatic compaction's focus
+(ff-factory `server/toolManifest.ts` toolNamesRule, `server/autoCompact.ts` withToolNames).
+
+**How to apply.** After a compaction, take a tool's name from your tool list, not from the summary. When a call answers
+"No such tool available", look up the exact name (`ToolSearch` with `select:` or a keyword) before you try again. Never
+retry the same name.
+
+## Edit: copy old_string from a fresh Read (w7018, 2026-11-29)
+
+**The rule.**
+- Take `old_string` from a Read of those exact lines in this turn. Never retype it from memory or from a diff.
+- Pick an anchor without backslashes. A Windows path or a regex in `old_string` loses its backslashes on the way
+  through JSON unless each one is doubled: `V:\ffw` arrived as `V:fw`.
+- Tabs and CRLF line endings must match the file's own.
+- When an Edit fails, Read the lines again and copy them. Don't guess a variant.
+
+**Why.** In the same week (w7018), 47 worker Edits failed with "String to replace not found". Most had a Windows path
+or a regex that lost its backslashes, and most of the rest had tabs or CRLF endings the old_string did not have. Each
+failure cost a retry, and some cost several.
+
+**How to apply.** For a span full of backslashes, anchor on a nearby line without any and replace the block around it.
+Or make the change with a short script written by Write.

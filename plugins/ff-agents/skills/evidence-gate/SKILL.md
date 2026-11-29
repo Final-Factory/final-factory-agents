@@ -204,6 +204,13 @@ carried over ([lesson](lessons/research-the-decision-not-the-topic.md#name-the-p
   Prefer Read, Grep, Glob, Edit, Write and `mcp__machine__*` to the shell. Denied with `[FF Factory, w5914: no person was
   asked yet]`: take the route that needs no approval; only with none, run it again described `No other route: <the
   concrete reason>`; once the harness names a new route, use it (lothsahn, w5914).
+- **Call a tool by the name your tool list has** ([lesson](lessons/research-the-route-before-you-say-cant.md#call-a-tool-by-the-name-your-tool-list-has-w7018-2026-11-29)).
+  An MCP tool by its full name (`mcp__sandboxes__list_work`, `mcp__machine__read_work`), never bare as summaries write it;
+  a built-in never prefixed and case-sensitive (`Read`, `Bash`); a deferred one, `Monitor` and `TaskStop` included,
+  through ToolSearch first. A week of these cost 109 failed calls (w7018).
+- **Edit: copy old_string from a fresh Read** ([lesson](lessons/research-the-route-before-you-say-cant.md#edit-copy-old_string-from-a-fresh-read-w7018-2026-11-29)).
+  No backslash spans (they arrive halved), the file's own tabs and line endings, a failed Edit read again and never
+  guessed (47 failed in a week, w7018).
 - **Drive only the windows you opened** ([lesson](lessons/research-the-route-before-you-say-cant.md#drive-only-the-windows-you-opened-w1287-2026-10-14)). Before any
   computer-use click or key on a person's computer, name the app and the window id you opened in this request and pass
   that window to every call; never click, type or scroll in a window they had open (their Claude desktop app, chat,
@@ -340,6 +347,9 @@ carried over ([lesson](lessons/research-the-decision-not-the-topic.md#name-the-p
   the worker install folder (`$FF_WORKER_ROOT`); outside it you measure and report sizes and list what writes there, whatever
   the brief says. On Windows (w1755) you read, measure and delete only on the install folder's drive, never C:. Helpers on C: (w6598) are the
   installer's: you call them, directly or through its link or broker, and never write them ([lesson](lessons/clean-up-after-yourself.md#c-helpers-the-installer-installs-them-workers-call-them-nobody-else-writes-them-w6598)).
+- [Tool calls](checklists/tool-calls.md) (w7018): after a compaction and after a failed call: the full `mcp__…` name from
+  your tool list, ToolSearch before a deferred tool (Monitor, TaskStop), no prefix on a built-in, an Edit's old_string
+  copied from a fresh Read, a schema error's field fixed to its stated limit.
 - [Visual changes](checklists/visual.md)
 - [UI changes](checklists/ui.md): screens, panels, tabs, HUD, layouts: a late-game save, every
   sub-view, the whole content, the classic look side by side, a real-rate clip, one written line
