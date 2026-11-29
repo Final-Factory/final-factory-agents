@@ -223,6 +223,13 @@ Recording notes:
   beside `build_player.sh` the CPU sat at 100%, the slot mirror took 17 min and `CLIP-W6241-route-line` failed step 0
   on `invariant ups` (4.3 fps, 2.7 heartbeats/s). Run alone after the build, both sides passed 39/39 and captured
   58-60 fps at 1280 wide with `-ffFeelFps 60` (not the ~30 cap measured in w1067).
+  **A long frames scenario at 1x: split its waits, and unlock what its commands need** (w6982, BEAST, 2026-11-29). An
+  ffnightly `heartbeats` step fails past 120 s of wall time ("did not advance N heartbeats within 120 s"), so a
+  6000-heartbeat wait at 20 UPS failed; use steps of 2000 heartbeats or fewer. In a fresh game the host refuses
+  `ffauto:circuit.calc.set` ("Payload validation failed for kind CircuitCalculationConfig") until Circuit Arithmetic
+  is learned: send `ffauto:console.run|learnTech "Circuit Arithmetic"`, then `ffauto:console.close` (the console stays
+  open in every frame otherwise), and dismiss the tech popup with
+  `ffauto:ui.click|hud|TechUnlockedPanel/MainPanel/Content/DismissButton` before the recording starts.
 - **A Deck tour's `record` step** (`{"record": name, "seconds": n}`, the game repo's `DeckTour.cs`; w1488, m3, 2026-10-19)
   writes `clip-<name>/NNNNN.jpg`, `times.txt` and `frames.txt`, upside down on Mac and Windows (vflip). Build a constant
   60 fps MP4 from `times.txt` (each 1/60 s slot holds the newest frame captured by then: an image2 symlink sequence at
@@ -398,6 +405,10 @@ table still shows their pacing (median shot 1.4-2.2 s), motion and loudness.
   seconds (`observe.state`) and build a contact sheet; quote the model's review, and say where the
   frames and the samples contradict it. For "this text must never flash", scan every frame's crop
   of the label for the text's colour (ffmpeg `crop` to raw rgb24) rather than asking the model.
+- **It misses an on/off flash** (w6982, BEAST, 2026-11-29): reviewing blind at 10 fps, it called the world overheat
+  icons "solid, never flash" while every frame showed the designed 0.75 s on, 0.75 s off flash
+  (`WarningIconIndicatorSystem.FlashTimer`). For "does it blink, and how often", count the icon region's pixels in
+  every frame (on/off edges and span lengths) and look at a 0.25 s strip of crops yourself.
 - **Re-run it on a crop before giving up on it** (w195, w196): on a 2x to 6x crop of the region the same
   model got a tooltip count and "did the barge come back" right after getting both wrong on the full frame.
   Keep both reports in the PR, and say which the samples support.
