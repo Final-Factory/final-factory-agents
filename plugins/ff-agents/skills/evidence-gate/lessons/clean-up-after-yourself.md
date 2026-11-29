@@ -155,6 +155,11 @@ the drive of `$FF_WORKER_ROOT` (the `root` of the machine's `root.json`), `V:` o
 drive from the root, never assume a letter. If the install folder itself is on C:, look only inside it and say so in your
 report.
 
+**The ops worker reads C: always, and never writes there** (lothsahn, 2026-11-29, w7015: "allow ops workers to always read. The C drive ... This is just for reads"). This rule binds sandbox workers; the portal's ops worker,
+over ssh, may read C: on every machine (listings, logs, config files, scheduled tasks) and never writes, modifies or
+deletes there. A C: read your work needs goes in your report or `hand_up_requests`: your orchestrator hands it to the ops
+worker. Never read it yourself.
+
 **The one exception on C: is the game's data folders under AppData, read-only** (lothsahn, 2026-10-22: "Let's let it scan
 the never games folder, but not the rest of C.  And it shouldn't modify it.", then "By never games I mean in appdata"):
 `AppData\LocalLow\Never Games`, and a `Never Games` folder in `AppData\Local` or `AppData\Roaming`, of any profile. You may

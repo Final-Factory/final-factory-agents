@@ -674,6 +674,9 @@ One file each under `lessons/`: the rule, why (the incident, dated), how to appl
   the game's AppData `Never Games` folders alone may be read, never modified: "Let's let it scan the never games folder, but
   not the rest of C.  And it shouldn't modify it.";
   [lesson](lessons/clean-up-after-yourself.md#windows-disk-work-stays-on-the-install-drive-never-c-w1755), [checklist](checklists/delete.md) item 1a).
+  The ops worker is the exception (lothsahn, 2026-11-29, w7015: "allow ops workers to always read. The C drive ... This is just for reads"): it may always read C: on every machine over ssh (listings, logs, config, scheduled
+  tasks), never write, modify or delete there. A C: read your work needs goes to it through your orchestrator (your report
+  or `hand_up_requests`), never your own read.
   The C: rule stops data leaving the system drive and changes to it, not running a helper (lothsahn, 2026-11-27, w6598):
   privileged helper scripts on C: (`C:\ProgramData\ffsb-helpers`) are installed and updated only by FF Factory's installer
   and updater; workers call them, directly or through a link or broker the installer provides, and never modify them. A fix

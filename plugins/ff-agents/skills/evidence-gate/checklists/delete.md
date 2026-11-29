@@ -19,6 +19,8 @@ For any `rm`, `Remove-Item`, `del`, `rd`, `git clean`, `shutil.rmtree` or clean-
    An install folder on C: allows only that folder. The one exception: the game's `Never Games` folders under AppData
    (`LocalLow`, `Local`, `Roaming`) may be read and measured, and are never deleted, moved or written (lothsahn: "Let's let
    it scan the never games folder, but not the rest of C.  And it shouldn't modify it.").
+   A C: read your work needs (a listing, a log, a config file, a scheduled task) is the ops worker's: it may always read
+   C: on every machine and never writes there (lothsahn, 2026-11-29, w7015: "allow ops workers to always read. The C drive ... This is just for reads"); name it in your report or `hand_up_requests`.
    **A fix that needs something on C: is a helper the installer and updater install, which workers call but never
    write** (w6598): the C: rule stops data leaving the system drive and changes to it, not running a helper. Privileged
    helper scripts on C: (`C:\ProgramData\ffsb-helpers`) are installed and updated only by FF Factory's installer and
