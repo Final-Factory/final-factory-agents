@@ -369,3 +369,21 @@ second took the m3 down. Ben, after the first: "m3 crashed yet again, i just log
   (`clear_crash_hold`); a worker that ran on through the drop (a network blip) loses its hold with its gate. The hold
   does not see a crash that leaves the machine online (a GPU restart it recovered from, a player that hung): that one is
   yours to stop.
+
+## Several questions are a card each, answered one by one (w6925, 2026-11-28)
+
+**Rule.** A `waiting_on_person` (or the dispatcher's `decide_work ask`) with several questions shows on the person's
+Waiting tab as one card per question, each with its own buttons and its own "Question n of m on this request" line. Ask
+one question per decision, each a whole sentence that stands on its own card: the person may answer card 2 before card 1,
+and the next card does not show what the one before said. You resume once the last card is answered, with every answer.
+
+**Why.** lothsahn, on a card that stepped through its questions one at a time: "Those don't appear easily as options. Do
+one option per card, for all my cards please".
+
+**How to apply.**
+- Orchestrator: an answer from one card arrives as "Answer on wN ... to question n of m"; record it with `update_work`
+  (note: their words, `answers_question: n`). Without the number a short answer ("Yes", "No") quotes no answer label of 8
+  or more characters, so FF Factory reads it as answering the whole wait. The request stays Waiting on input until the last
+  card is answered; a second answer for a card already answered changes nothing and says so.
+- The `[needs you]` relay lists them as `Card n of m`, the answered ones marked; never copy a card with `ask_person`
+  (w6813 refuses it).
