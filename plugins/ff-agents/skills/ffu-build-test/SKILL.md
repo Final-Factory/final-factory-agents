@@ -41,6 +41,11 @@ whole verification. The repo's own `CLAUDE.md` is binding and longer; this skill
   worker that needs one. Your work is never lost: your next `take` says `your slot slotN went to another worker ...;
   your work there is on branch rescue/ffu-slot/...` (pushed to origin). Take a slot again and merge that branch, or
   check it out. Release your slot with `ffu-slot release` as soon as your work is pushed and you wait on CI.
+- **Commit in your ffu slot before any wait, as a WIP commit** (lothsahn, w7295): before a `wake_me`, a `blocked_on` or the
+  end of a turn, `git add -A && git commit -m "WIP: <what>"` in `$FFU_DIR` (amend or squash it later). On biscuit,
+  2026-11-30, a sweep freed w7254's slot3 during its 90 min check-in, and the docs it then wrote there uncommitted were
+  moved to `rescue/ffu-slot/slot3-dfb35944-20dbcdf2` and the tree reset to origin/main by its own retake. A commit stays on
+  your branch whatever happens to the slot.
 - **`eval "$(ffu-slot where)"` resets `TMPDIR` to `/tmp` in Git Bash** (w5259): re-export your own temp folder after it
   (`export TMPDIR=/v/ffw/tmp/ffa-<session>`), or stills, logs and scratch land in `/tmp`, which is not yours.
 - **Never `cd` into a slot path you remember; take it from `ffu-slot where`** (w2895, 2026-11-25): after a context
