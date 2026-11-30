@@ -756,6 +756,17 @@ ff-factory#1035): the wait and the run go on in a process of their own and it pr
 `unity-slot wait <id>` in a background task follows the log and exits with the command's code, and is simply run again
 if that task is cut off. The job keeps your session, so `ff-leftovers end` still ends it.
 
+**A build that dies with broken pipes was stopped for a bench turn, not flaky** (w7251, LothDesktop, 2026-11-30). A
+`build_player.sh` run whose shared ticket had ended went on without one. When another worker's exclusive timed run
+took the machine, FF Factory killed the build (w1860). Its log then read like a crash:
+`Unexpected transport error from import worker ... code=10054`, `Backend did not emit BuildFinishedMessage`,
+`Pipe is broken`, `Verification player build failed`, `build-failed`. I called it an infrastructure flake before the
+orchestrator's `[bench turn]` message said otherwise. Read that message and `python scripts/bench/bench_queue.py
+status` before you call a build flaky. Delete the leftover `Temp/UnityLockfile` once `mcp__machine__unity status` shows
+no editor on the project, then run the build again under `unity-slot`.
+**A visual PR's `pr_evidence` needs clips from a built player, so start the player build of the PR head as soon as it is
+committed.** On w7251 the bench queue held that build about 3 h behind a timed run, after CI was already green.
+
 **Stopping a background task does not stop what it started** (w3198, lothdesktop 2026-11-06). Claude Code's
 `TaskStop` on a `run_in_background` Bash task that runs a looping script (a sweep launching one player per leg under
 `timeout ... player_slots.py launch`) left the loop and its players running: after two restarts three sweeps drove one
