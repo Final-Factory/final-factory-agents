@@ -813,6 +813,19 @@ More: the game repo's `specs/075-nightly-e2e-regression/quickstart.md`.
 With the players broker on (`FF_PLAYER_BROKER=1`, shared lock warn or on), the daemon starts the player, so `kill -0 <pid>`
 from a fenced worker fails at once and a wait loop on it ends as if the player had quit (w5615, biscuit, 2026-11-28).
 Wait on `/proc/<pid>` on Linux (`until [ ! -d /proc/<pid> ]; do sleep 5; done`), or the lease in the daemon's `players/status`.
+**On a branch cut before the players broker** (w6699; w7175, lothsahn, lothdesktop/slot1, 2026-11-30: a repro branch on
+1641631948), that branch's `player_slots.py` ignores `FF_PLAYER_BROKER=1`, and a fenced (Low integrity) worker's `launch`
+fails with "the slot pool failed: PermissionError(13, 'Permission denied')" (w7162, w6875, w6535, w6645, w6690). Run
+origin/master's copy from your temp folder, in that layout, because it imports `../bench/daemon_rpc`:
+```sh
+mkdir -p "$TMPDIR/ps/nightly" "$TMPDIR/ps/bench"
+git show origin/master:scripts/nightly/player_slots.py > "$TMPDIR/ps/nightly/player_slots.py"
+git show origin/master:scripts/bench/daemon_rpc.py > "$TMPDIR/ps/bench/daemon_rpc.py"
+python "$TMPDIR/ps/nightly/player_slots.py" launch --detach --sha <label> <build folder> -- <args>
+```
+The daemon then copies the build into your slot (slotK-0). FF Factory's player refusals say the same (ff-factory#1739).
+A wait loop that greps player.log for `Crash` also matches the normal `[CrashReport]` line every player writes at
+startup, so it stops at once: match the crash itself (a stack trace, `Crash!!!`, the player's exit), not that word.
 
 **`ffnightly.py` records no clip** (w4975, 2026-11-21): its scenario steps are `assert`, `do`, `launch`, `sleep`,
 `heartbeats`, `snapshot`, `screenshot`, `waitPlaying`, `mark`, `agree`, `poll`, `skipUntil`, `place`, `relaunch`,
