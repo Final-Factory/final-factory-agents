@@ -267,9 +267,20 @@ Steam description is only the version: prefer the command line).
 from any FinalFactory clone, on any branch, with any uncommitted work. The script builds the commit
 on origin/master's tip without touching your checkout, pushes it on a branch `release/<version>`, opens
 a pull request into master and prints the merge command. Wait for that PR's checks (an FF Factory
-worker: `blocked_on` with `prs: ["ci:Final-Factory/FinalFactory#<n>"]`), then merge it: in an FF Factory worker
-`ff-pr merge <n>` (a vault token cannot read checks, and the guard refuses `gh pr checks`, w2015); with a token that
-can, the printed `gh pr checks <n> && gh pr merge <n> --merge --match-head-commit <sha>`. **The merge commit on master is
+worker: `blocked_on` with `prs: ["ci:Final-Factory/FinalFactory#<n>"]`), then merge it. **In an FF Factory worker,
+not with `ff-pr merge`**: it merges only the PR of the checkout's own branch, and the bump's branch is
+`release/<version>`, so it refuses (w7404, 1.0.0.70: "is not this branch's pull request: its head branch is
+release/1.0.0.70, and this checkout is on sandbox/slot1-w7404. ff-pr merge merges only your own (w5549)"). A vault token
+cannot read checks and the guard refuses `gh pr checks` (w2015), so merge in two steps:
+1. `gh run list -R Final-Factory/FinalFactory -b release/<version> -L 3 --json headSha,conclusion,name,status`: the
+   newest Test Runner run is `completed`/`success` and its `headSha` is the PR's head
+   (`gh pr view <n> -R Final-Factory/FinalFactory --json headRefOid -q .headRefOid`);
+2. `gh pr merge <n> -R Final-Factory/FinalFactory --merge --match-head-commit <that head>` (a push after the run
+   moves the head, and the merge then refuses instead of shipping an untested commit).
+
+The `Request:` line and `## Evidence` section below still go on the bump PR first: the ledger links the PR to
+the request by that line, and the section is the PR's record (`pr_evidence.py` checks it; run it yourself before step 2). With a token that can read checks
+(a dev machine), the printed `gh pr checks <n> && gh pr merge <n> --merge --match-head-commit <sha>` does the same. **The merge commit on master is
 the release** (it changes `FFVersion.cs` against its first parent), so the build starts when the PR
 merges, not when the branch is pushed.
 
@@ -303,7 +314,7 @@ parent, the green commit plus the bump, not master's tip. **Merge a B bump with 
 squash or rebase it, never merge master into it (versionBump then fails and nothing is built). `release-status.py`
 prints `Built from: <sha>` for it. The game repo's `Documentation/Release-Lanes.md`, "A or B".
 
-**Before `ff-pr merge`, give the bump PR a `Request:` line and an `## Evidence` section** (w3047, 1.0.0.38, PR #3188):
+**Before the merge, give the bump PR a `Request:` line and an `## Evidence` section** (w3047, 1.0.0.38, PR #3188):
 `ff-pr merge` runs `pr_evidence.py` on every FinalFactory PR since w3088 and refused the bump three times, first for no
 `## Evidence`, then for no `Kind:` and no `Not verified:` line, and because `FFVersion.cs` counts as simulation code.
 `trigger-ci-release.sh --request wNNN` did not write a `Request:` line into the body either. Append this to the body
@@ -538,6 +549,16 @@ beast answers "no bot token"), FFBox's posts in `#desync-and-crash-analysis` (ch
 `read <id> --limit 5`) and the newest `#bug-reports` threads (`threads 1069745561672106015 --limit 8`, then
 `thread <id>`) are a proxy: say so, and read-only, never post in either channel. Developer-machine reports
 (`/Users/benryding/...`, player-slot paths) are not players'.
+
+**FFBox's go-live pass is the orchestrator's to read: a worker has no `ffbox_activity` tool** (w7404, 1.0.0.70: the
+brief asked the worker to confirm from FFBox's ffwatch log that the go-live pass archives fixed threads without a
+second "fixed" message, w7368's change, and no worker tool reads that log). The worker checks what its tools show:
+`list_ffbox_files` with `what: "threads"`, `since` the previous build's landing, lists the threads and their fix PRs,
+and the `Discord:` lines of the PRs in this build say the same from the other side. It reports whether any thread
+waited on this build, naming each; if one did, its LANDED report asks the orchestrator to read the ffwatch log with
+`ffbox_activity` for that pass. **An orchestrator writing a release brief** keeps the ffwatch-log check on its own
+list and gives the worker only the thread check, in words like: "Say from `list_ffbox_files` threads whether any bug
+thread waited on this build and name them; the ffwatch log of FFBox's go-live pass is mine to read."
 
 **A build that changes what is on by default (the first 1.0 build) gets a no-args toggle check, and a worker on
 beast does it itself** (w1436, 2026-10-18: the earlier worker asked Ben for a Player.log; Ben: "Have a worker with
