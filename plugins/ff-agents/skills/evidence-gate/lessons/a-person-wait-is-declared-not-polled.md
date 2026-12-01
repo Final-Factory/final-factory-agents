@@ -102,6 +102,28 @@ answered: "i already said it looks good and asked for the fog to be a blueish no
   them workers' `waiting_on_person` (w4359, w4431) and four orchestrators' `ask_person` (w4334, w4431, w2895 twice). On
   w4431 the worker and then its orchestrator were refused on the same note of Ben's.
 
+## Never file or propose what a person decided against (w7316)
+
+**Rule.** Before you file work (`request_work`, `hand_up_requests`) or propose it in a report or a question, search the
+request's notes and log and those of its predecessors (the requests it names, a parent's dropped follow-ups) for an
+earlier decision against it, and read the "Decided against earlier" lines `read_work` shows. An orchestrator that hears
+its person decline something in chat ("don't file that", an `ask_person` answer of "don't do X") records it with
+`record_decline` (what, the request it came from, open or closed, and their words). `request_work` refuses a filing whose
+title matches the person's decline and shows their words and date; file it only when their own words in this turn ask
+for it, with `override_decline` quoting them.
+
+**Why.** On 2026-11-30 at about 17:15 UTC lothsahn decided not to file w6780's leftover follow-up ("move one big flying
+station's buildings in parallel"). w6780 was closed, so no `file_follow_ups` drop recorded it; seven hours later the
+orchestrator filed the same idea as w7302 from a new profile's ranking, and the overlap check named w6780 only as
+"related". lothsahn: "I thought we decided not to do w7302. Doesn't that add a lot of complexity?" Earlier, on w6599, a
+worker proposed what an earlier decision had settled: "we already said we wanted the saves not to use the default save
+location for workers, I thought?"
+
+**How to apply.** A ranking, a profile or a new worker's idea is not a new decision: an idea a person dropped stays
+dropped until they say otherwise. When a hold names a decline that is really different work, say how in the title or
+ask the person; never pass `override_decline` with your own words. FF Factory records drops, cancels with a note and
+declined intake requests by itself (ff-factory #1775, docs/orchestrators.md "Declined work is kept").
+
 ## A decided UI change gets no look OK (w2084)
 
 **Rule.** Before you raise any question for Ben (or any person), read every note of theirs on the request and on its

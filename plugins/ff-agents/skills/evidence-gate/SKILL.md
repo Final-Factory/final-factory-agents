@@ -232,6 +232,14 @@ carried over ([lesson](lessons/research-the-decision-not-the-topic.md#name-the-p
   you asking me in the waiting on input for this still"). FF Factory refuses an ask the person's notes may settle
   (w2756): read the note it names; if it leaves something open, call again with `decided_override`, never the same call
   (six refusals in 8 h, w4495). A design pick puts each option's own stills in that option (w2664).
+- **Never file or propose what a person decided against** ([lesson](lessons/a-person-wait-is-declared-not-polled.md#never-file-or-propose-what-a-person-decided-against-w7316)).
+  Before you file (`request_work`, `hand_up_requests`) or propose work, search the request's notes and log and those of
+  its predecessors (the requests it names, its parent's dropped follow-ups) for an earlier decision against it, and read
+  the "Decided against earlier" lines in `read_work` (an orchestrator: `record_decline` with no arguments lists its
+  person's). A decline heard in chat is recorded with `record_decline`; `request_work` holds a matching filing until
+  `override_decline` quotes the person's own words in this turn (w7316: lothsahn declined w6780's flying-station
+  follow-up and it was filed as w7302 seven hours later, "I thought we decided not to do w7302"; w6599: "we already said
+  we wanted the saves not to use the default save location for workers, I thought?").
 - **A decided UI change gets no look OK** ([lesson](lessons/a-person-wait-is-declared-not-polled.md#a-decided-ui-change-gets-no-look-ok-w2084)).
   Before any question for Ben, read every note of his on the request and its related requests, from the start. His
   wording or behaviour added as plain text in an existing component, nothing else moved, merges on green with his words
@@ -722,6 +730,9 @@ One file each under `lessons/`: the rule, why (the incident, dated), how to appl
 - [Never ask a person what they already answered](lessons/a-person-wait-is-declared-not-polled.md#never-ask-a-person-what-they-already-answered-w1812):
   read the request's notes and its worker's other requests before you ask; one question on several requests is asked once
   (w1812: Ben answered c28c5061's questions on w1767 and was asked them again on w1768; w1182 re-asked an answered fog look).
+- [Never file or propose what a person decided against](lessons/a-person-wait-is-declared-not-polled.md#never-file-or-propose-what-a-person-decided-against-w7316):
+  search the request's and its predecessors' notes, and read_work's "Decided against earlier", before filing or
+  proposing work; record a chat decline with `record_decline` (w7316, w7302 refiled w6780's declined follow-up; w6599).
 - [A decided UI change gets no look OK](lessons/a-person-wait-is-declared-not-polled.md#a-decided-ui-change-gets-no-look-ok-w2084):
   read every note on the request and its related requests before asking; content the person decided, as plain text in an
   existing component, merges on green (w2084: a fresh session asked Ben to OK the low-ore tooltip line he had written).
