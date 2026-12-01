@@ -221,6 +221,9 @@ carried over ([lesson](lessons/research-the-decision-not-the-topic.md#name-the-p
   Input, screenshots and clips go to the pid your `player_slots.py launch --detach` printed, through that pid's own
   session file (`player_slots.py mine --one`), never the newest file in `AgentControl/` or the newest FinalFactory
   process: every worker's player writes there (w1856: a worker drove another worker's player on BEAST).
+- **A decision card stands on its own** ([lesson](lessons/a-person-wait-is-declared-not-polled.md#a-card-stands-on-its-own-what-the-request-is-why-you-ask-now-what-each-answer-does-w7369-2026-12-01); [checklist](checklists/card.md)):
+  `about` says what the request is and why you ask now in plain words, never an id or a title alone; each answer says
+  what happens if picked (w7369, lothsahn: "What is this question about?").
 - **A visual question shows its stills in the card** ([lesson](lessons/a-person-wait-is-declared-not-polled.md#a-visual-question-shows-its-stills-in-the-card-and-a-gate-reads-the-field-its-brief-names-w2478-2026-10-28)).
   A question about a look, clip or layout inlines the still or clip in the question or its option as `![what](<path>)`;
   FF Factory refuses one on a request with review media that shows none (w2478; Ben: "i need to see previews"). A gate
@@ -358,6 +361,8 @@ carried over ([lesson](lessons/research-the-decision-not-the-topic.md#name-the-p
 - [Tool calls](checklists/tool-calls.md) (w7018): after a compaction and after a failed call: the full `mcp__…` name from
   your tool list, ToolSearch before a deferred tool (Monitor, TaskStop), no prefix on a built-in, an Edit's old_string
   copied from a fresh Read, a schema error's field fixed to its stated limit.
+- [Decision cards](checklists/card.md) (w7369): before `ask_person`, `waiting_on_person` or a relayed `[needs you]`: what
+  the request is and why now, in plain words in `about`; what each answer does; readable from the card alone.
 - [Visual changes](checklists/visual.md)
 - [UI changes](checklists/ui.md): screens, panels, tabs, HUD, layouts: a late-game save, every
   sub-view, the whole content, the classic look side by side, a real-rate clip, one written line
