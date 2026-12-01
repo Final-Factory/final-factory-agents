@@ -94,6 +94,14 @@ whole verification. The repo's own `CLAUDE.md` is binding and longer; this skill
   the refused ref move, nor a merge's merged files (run `git merge --abort`), so keep the checklist. A refusal means
   you are in someone else's checkout: leave it, `take --branch <yours>`, and never work around it.
 - `rust-toolchain.toml` pins Rust 1.94.0 with clippy and rustfmt; `cargo` picks it up by itself.
+- Under worker isolation (`FF_WORKER_ISOLATION` has `home`) `RUSTUP_HOME` is the installer's pinned Rust in the root
+  (`<root>\tools\rust\rustup`, or `<root>/daemon/rust-1.94.0/rustup`), which workers can read but not write (w7393). So
+  `rustup run nightly`, `rustup target add`, `rustup component add rust-src` or a `+toolchain` fails at once with
+  "Access is denied" on Windows, "Permission denied" or "Operation not permitted" on a Mac or Linux (or "could not
+  create temp root ...\rustup\tmp"). For an install, `unset RUSTUP_HOME`: rustup then uses your own worker home in the
+  root (`<root>\home\workers\<you>\.rustup`, measured on LothDesktop, w7464) and downloads what it needs there.
+  Never point it at the person's `~/.rustup` (`$FF_RUSTUP_HOME_BEFORE`) to install: that writes outside the root
+  (lothsahn's rule, w5297), and a Low-integrity Windows worker is refused there anyway.
 - When `cargo` is not on PATH, look for the machine's shared toolchain before installing one. On lothdesktop it is
   under `V:/ffw/tools` (measured, w2895):
 
