@@ -23,7 +23,7 @@ load, including after each domain reload. Fix it at the source, with the editor 
 **Driving it without MCP** (sandbox worker agents lacked Unity MCP; the M5 driver drove it itself):
 `C:\Users\rydin\AppData\Local\Unity\bin\unity.exe --no-banner command --project-path F:/ffsb/<name>
 --timeout N eval_file F:/ffsb/<name>/Builds/<leg>/x.cs` runs arbitrary C# (`return "...";`). Pass the
-path positionally: `file=<path>` is taken literally as the path. scp the `.cs` into `Builds/` first.
+path positionally: `file=<path>` is taken literally as the path. Put the `.cs` into `Builds/` first (it was scp; since w7344 `publish_attachment` + `fetch_attachment`).
 Every call has a hard 30 s server-side limit, so keep each eval short and poll.
 - Other verbs: `recompile`, `recompile_status` (`{"status":"completed","failed":false,"errors":[]}`),
   `run_tests --mode EditMode --filter FFEditorTests --filter_type assembly --async_tests true` then
@@ -32,7 +32,7 @@ Every call has a hard 30 s server-side limit, so keep each eval short and poll.
   play; calling `TitleScreenManager.StartNewGame` on top makes a SECOND `MePlayer` and strands the
   boot at "Generating map…" (`PlayersManager.Me` throws "there are 2").
 - Screenshots: focus the GameView, `ScreenCapture.CaptureScreenshot("F:/ffsb/<name>/Builds/<leg>/shot.png")`,
-  wait a few seconds, scp it back, crop with `sips`. The sandbox GameView is 3840×2160.
+  wait a few seconds, bring it back (it was scp; since w7344 `publish_attachment` + `fetch_attachment`), crop with `sips`. The sandbox GameView is 3840×2160.
 - The editor's fps counter is useless for GPU cost (CPU-bound at 4K). Use
   `PlayerSettings.enableFrameTimingStats = true` + `FrameTimingManager.CaptureFrameTimings()` /
   `GetLatestTimings` for `gpuFrameTime`, and set it back to false (it is a ProjectSettings change).
@@ -42,4 +42,9 @@ Every call has a hard 30 s server-side limit, so keep each eval short and poll.
 **Getting the work out** (the sandbox has no GitHub credentials, see
 [[feedback-beast-work-goes-through-a-sandbox]]): in the sandbox `git add <files>` then
 `git diff --cached --binary > Builds/<leg>/x.patch` (autocrlf-normalised to LF), scp it to M5,
-`git apply` in a clean M5 worktree off the target branch, then commit and push from M5.
+`git apply` in a clean M5 worktree off the target branch, then commit and push from M5. Since w7344 a worker in
+the sandbox pushes over https itself (an https `origin`, `git remote set-url origin
+https://github.com/<owner>/<repo>.git`, with the gh shim's credential); a patch, if still needed, moves with
+`publish_attachment` + `fetch_attachment`, not scp.
+
+Since w7344 (2026-11-30) a worker's ssh is refused, so M5 no longer drives this editor over ssh: the `unity.exe command` calls run on BEAST (a worker in the sandbox, `mcp__machine__timed_run`, or handed up for the ops worker).

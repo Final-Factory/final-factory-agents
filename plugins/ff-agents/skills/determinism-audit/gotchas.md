@@ -445,7 +445,8 @@ diagnostics differed and their normalized non-float state had zero differences
 no remote-MCP reach); the rolling report window evicts early heartbeats on long busy runs
 (shorten `DURATION_S` to keep a burst in-window). The `.110` checkout can fail to fetch over its
 non-interactive SSH session; fast-forward it with the exact command in
-`Documentation/Two-Machine-LAN-Dev-Pair.md:34-48` when the pre-flight hashes differ.
+`Documentation/Two-Machine-LAN-Dev-Pair.md:34-48` when the pre-flight hashes differ (since w7344 a worker's
+ssh is refused: hand that step up for the ops worker).
 
 **Cross-machine earlygame legs**, four traps: (1) the M3 editor launched over SSH
 had Burst DISABLED (the one-way automation-launcher switch, see
@@ -1293,7 +1294,9 @@ the host flies rings of 400 to 1600 tiles. What it took:
   tiles, identical on both peers.
 - **ffnightly deletes the local peers' saves when the scenario ends.** `unstage_save` (`scripts/nightly/ffnightly.py`,
   ~783) removes the names the scenario's `game.save` steps wrote from this machine's `UserData/saves`. A remote-win
-  peer's saves stay in `C:/Users/<user>/AppData/LocalLow/Never Games/finalfactory/UserData/saves`, for `scp`. Copy the
+  peer's saves stay in `C:/Users/<user>/AppData/LocalLow/Never Games/finalfactory/UserData/saves`; the worker on that
+  machine publishes them with `publish_attachment` and you `fetch_attachment` them (no scp, w7344: workers' ssh is
+  refused). Copy the
   local ones out while the run goes: start a background loop that copies `UserData/saves/<name>*.zip` into `$TMPDIR`
   once each file's size has held steady for 5 s.
 - **Size "N minutes after the join" in heartbeats at 16 UPS, not from goto timeouts.** `movement.goto` with

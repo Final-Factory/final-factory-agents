@@ -63,9 +63,13 @@ Agents also SEE the game: every peer runs windowed and screenshots regularly (st
 ## Machines and lab
 
 `E=/Users/benryding/nevergames/ff-audit-artifacts/074-20260921` (override with `FF_COOP_LAB`).
-M5 = host (this Mac, windowed since h4). M3 = client, `ssh m3`, windowed, same `$E` paths.
-BEAST = Windows client, `ssh -o Hostname=10.0.0.158 beast`, Git bash `"C:\Program Files\Git\bin\bash.exe" -lc`
-(cannot carry `|` — scp a script and run it). **BEAST work runs inside an ffsb sandbox** (Ben 2026-09-23;
+M5 = host (this Mac, windowed since h4). M3 = client, windowed, same `$E` paths.
+BEAST = Windows client, Git bash `"C:\Program Files\Git\bin\bash.exe" -lc` (cannot carry `|`: run a script file).
+**No ssh from a worker** (w7344, 2026-11-30: workers' ssh is refused). The sittings up to h8 drove M3 and BEAST
+from M5 over ssh; now every M3 or BEAST step runs on that machine: `mcp__machine__request_pair` (host + client at
+once), `mcp__machine__timed_run` / `timed_place` (a run on a chosen machine), files moved with
+`mcp__machine__publish_attachment` + `fetch_attachment`, the paired worker reached with `message_pair`; anything
+else is handed up to the orchestrator for the ops worker. **BEAST work runs inside an ffsb sandbox** (Ben 2026-09-23;
 project-memory `feedback-beast-work-goes-through-a-sandbox`): `mcp__ffsb__create_sandbox`, then build and run the
 player from `F:/ffsb/<name>/Builds/<leg>/`. `C:/Users/rydin/ff-worker` is the legacy lab — don't add to it. Clients join the host's
 Tailscale address `100.80.111.95`. Matching built players on all three (Mac `.app` on M5 and M3,
@@ -81,12 +85,13 @@ Windows build on BEAST) at the same source sha.
    still ships only `scene_info.bin` (2026-09-23 MP beta build, first attempt); Windows via Git-bundle
    sync + `build-win-<tag>.sh`. Verify: `.entityheader` + `.0.entities` present on both, and
    `python3 <skill>/scripts/symcheck.py <FFSpaghetti.dll> <new symbol>` equal on both. Mirror the
-   Mac player to M3 with `rsync -ac --link-dest=<prev player>/ --rsync-path='ulimit -n 8192; rsync'`
-   and check file-count parity.
+   Mac player to M3 with `publish_attachment` + `fetch_attachment` on M3 (an ops worker copying with rsync uses
+   `rsync -ac --link-dest=<prev player>/ --rsync-path='ulimit -n 8192; rsync'`) and check file-count parity.
 2. **Configs.** `python3 <skill>/scripts/derive-sitting.py <prev-leg> <new-leg> <sha40> <mac-player-dir>
    <beast-build-dir> <seed-save> <seed-sha256> <port>` in `$E` (refuses to overwrite and refuses a
    non-honest config). Stage `m3-<leg>.sh`, `client-config-<leg>-m3.json`, `release-<leg>.py` on M3
-   and `beast-client-<leg>.sh`, `client-config-<leg>-beast.json`, `beast-release-<leg>.sh` on BEAST.
+   and `beast-client-<leg>.sh`, `client-config-<leg>-beast.json`, `beast-release-<leg>.sh` on BEAST
+   (`publish_attachment` here, `fetch_attachment` there).
    The seed save must be in the HOST's Saves folder.
 3. **Launch, in order — every peer WINDOWED** so agents can screenshot (from h4). Exception: when M5's session is
    LOCKED (nights), a windowed host gets no frames and hangs at `waiting-title-menu` — run it `-batchmode -nographics`
@@ -103,19 +108,23 @@ Windows build on BEAST) at the same source sha.
    with no desktop): copy `$E/beast-launch-h4-desktop.cmd` to `beast-launch-<leg>-desktop.cmd` with the
    leg renamed (it runs `schtasks /create … /it /f` + `schtasks /run` on `beast-client-<leg>.sh`, then
    `schtasks /delete /tn <task> /f` — a `/sc once /st 23:59` task left behind RE-FIRES at 23:59 BEAST time and
-   launches a second client that reclaims the slot, h8 2026-09-26), scp it to
-   `C:\Users\rydin\ff-worker\`, run it over ssh, and confirm `tasklist /V` shows the player in session
-   `Console` (needs rydin logged in on BEAST: `query user`). Then `ssh m3 "bash $E/m3-<leg>.sh"`.
+   launches a second client that reclaims the slot, h8 2026-09-26), and run it on BEAST (the pair's BEAST worker,
+   `timed_run`, or the ops worker; not your own ssh, w7344), and confirm `tasklist /V` shows the player in session
+   `Console` (needs rydin logged in on BEAST: `query user`). Then run `bash $E/m3-<leg>.sh` on M3 the same way.
    Wait for `host-peers-connected: connectedClients=3` and `waiting-audit-dwell-release`
    (dwell timeout 0 = unlimited). Check `honest-play-armed` on all three.
 4. **Bridge.** Deploy `scripts/ahttp.py` to `$E/` (M5, M3) and `C:\Users\rydin\ff-worker\ahttp.py`
    (BEAST); copy `scripts/peer.sh` to `$E/`; write the three player pids to `$E/peer-pid-{host,m3,beast}`.
-   `peer.sh <peer> GET hello` must report `"tier":"honest"` for all three.
+   `peer.sh <peer> GET hello` must report `"tier":"honest"` for all three. `peer.sh m3|beast` reaches the
+   peer over ssh, so from a worker it refuses (exit 3, w7344); the M3 and BEAST checks run on those machines
+   as `python3 $E/ahttp.py <pid> GET hello`.
 5. **Board.** Start `$E/coop-board.md` from `references/coop-board-template.md`, carrying over the
    previous board's still-valid claims, requests and team goal.
 6. **Agents — three, one per machine** (direct children, general-purpose on `opus`, background):
    fill `references/brief-host.md`, `brief-m3.md`, `brief-beast.md` (`<LEG>`, `<HOURS>`, `$E`) and spawn
-   them together. The driver does not play; it watches, adjudicates findings and owns fixes.
+   them together. The driver does not play; it watches, adjudicates findings and owns fixes. Since w7344 the
+   M3 and BEAST agents cannot be children here driving their peer through `peer.sh` over ssh: they run as
+   workers on their own machine (`request_pair`), call `ahttp.py` locally and talk through `message_pair`.
 7. **Watch.** One Monitor on `$E/host-terminal-<leg>.log` for `divergedSurfaces|DesyncRecovery|kicked|status error|won the game`
    plus a 10-minute progress line (objectives via `peer.sh host GET snapshot/objectives`); re-arm
    every 30 minutes. A desync stops all three agents: diagnose it (determinism-audit skill; the
@@ -125,7 +134,8 @@ Windows build on BEAST) at the same source sha.
    runs `save-meta.py` → checkpoint ALL THREE before stopping anything (`scripts/checkpoint.py <pid>
    <host|client> <label>` from `$E` on M5 and on M3 — it needs `agent_http.py` beside it;
    `python scripts/beast-checkpoint.py <pid> <label>` in `C:\Users\rydin\ff-worker` on BEAST — it needs
-   `agent_http_win.py` beside it; scp the printed report path back with forward slashes) → release
+   `agent_http_win.py` beside it; the BEAST side publishes the printed report with `publish_attachment` and you
+   `fetch_attachment` it) → release
    (`release-<leg>.py` on M5 and M3, `beast-release-<leg>.sh` on BEAST) → wait for `report-written`
    → copy finals + SHA256SUMS → stop each player by verified pid (`ps` / `taskkill`) → remove
    `.ff-local-automation.json` and the release gates → `python3 scripts/fingerprint-compare.py <dir>` per epoch (the strict

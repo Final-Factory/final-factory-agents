@@ -51,3 +51,5 @@ Checkpoint pairs: `checkpoint.py` on the host, `ffauto:audit.write|<label>` on t
 derive the shared (epoch, simulationTimeRaw) window and run `scripts/continuous_determinism_verdict.py
 --start E:RAW --end E:RAW --players 2` (`scripts/audit/compare_determinism_reports.sh` cannot read
 verification-profile reports). Companion: [[cross-platform-leg-staging-and-the-movers-position-residual]].
+
+Since w7344 (2026-11-30) a worker's ssh is refused: the ssh, scp and rsync steps above are history, or the ops worker's. A worker runs a step on BEAST or the M3 with `mcp__machine__timed_run` / `timed_place` (`request_pair` for host + client at once), moves builds, scripts and reports with `publish_attachment` + `fetch_attachment`, and hands anything else up to the orchestrator for the ops worker.

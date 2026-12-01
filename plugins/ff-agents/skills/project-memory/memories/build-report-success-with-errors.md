@@ -16,7 +16,8 @@ fresh owned output with `-batchmode -force-d3d11` (without `-nographics`) report
 zero errors, and 113 warnings. This records the observed build outcomes, not a universal cause claim.
 
 A successful log is insufficient. The serialized Windows `Library/LastBuild.buildreport` may be
-copied to a Mac with `scp` and inspected read-only in Unity through
+moved to a Mac (`publish_attachment` + `fetch_attachment`; a worker's scp is refused since
+w7344) and inspected read-only in Unity through
 `UnityEditorInternal.InternalEditorUtility.LoadSerializedFileAndForget`, cast to `BuildReport`; inspect
 the summary and every step/message with `Error` or `Exception` severity before accepting the artifact.
 

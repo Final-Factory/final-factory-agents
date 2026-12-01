@@ -13,3 +13,5 @@ description: "A blanket `rm -rf /private/tmp/ff-*` over ssh on the M3 is refused
 - Rule: enumerate, choose by feature number / build sha against the plan's "live now" list, delete by name,
   print what you deleted. Same for the M5 and BEAST roots.
 - Related: [[three-peer-lane-recipe-and-traps]], [[built-client-relaunch-and-evidence-traps]].
+
+Since w7344 (2026-11-30) a worker's ssh is refused: a clean-up on another machine is done by a worker on that machine or handed up to the orchestrator for the ops worker. The delete-by-name rule still holds for both.

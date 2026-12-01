@@ -237,7 +237,7 @@ path-verified editor process and use the prevention recipe below on relaunch.
 
 Two adjacent traps:
 
-- **`open -n` double-instance:** launching over ssh with `open -n … -projectPath X` while an
+- **`open -n` double-instance:** launching with `open -n … -projectPath X` while an
   editor already runs on X silently spawns a SECOND instance that wedges on the
   "project already open" / "another Unity instance is running" dialog and poisons probes for
   both. The race that keeps causing it: relaunching right after QUEUEING a quit (delayCall
@@ -302,8 +302,9 @@ There is **no second channel any more**: when the MCP bridge is down, the main t
 or a native modal is up, `unity-bridge.py` is down too. Recovery is therefore the editor's own
 lifecycle: identify the modal (the sections above), then restart the path-verified editor (in an
 FF Factory sandbox, the machine `unity` tool's `restart`, `force: true` for a frozen one), wait
-for the bridge, re-pin. Use `unity-bridge.py` for a remote editor over SSH or a shell script that
-has no MCP tools, always with `--project-path <abs>` (it hard-fails rather than guessing when the
+for the bridge, re-pin. Use `unity-bridge.py` from a shell script that has no MCP tools, run on the editor's own machine (a
+worker's ssh to another machine is refused since w7344: use `mcp__machine__timed_run` or hand it up
+for the ops worker), always with `--project-path <abs>` (it hard-fails rather than guessing when the
 project has no bridge). Verified on a real editor 2026-10-07 (lothdesktop/slot4): `ping` →
 pong, `status` → ready, `eval` returned the value; a wrong project path exited 3 in 0.07 s.
 

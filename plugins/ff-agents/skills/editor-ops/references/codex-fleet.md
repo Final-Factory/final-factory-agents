@@ -1,8 +1,11 @@
 # Codex fleet operations
 
 The main Codex task owns design, the queue, final verdicts, commits and pushes. Local native
-children own bounded implementation or lookup legs. SSH runs commands on the other machines;
-a native child is not a remote worker merely because its prompt names M3 or BEAST.
+children own bounded implementation or lookup legs. A worker cannot ssh to the other machines
+(w7344: workers' ssh is refused); a step on another machine goes to the orchestrator for the ops
+worker (say it in the report, or `mcp__machine__hand_up_requests`), or through the portal's scoped
+operations (`timed_run` / `timed_place`, `request_pair`, `publish_attachment` + `fetch_attachment`).
+A native child is not a remote worker merely because its prompt names M3 or BEAST.
 
 **Required at lane start:** apply [Ben’s all-machines orchestration requirement](../../project-memory/memories/feedback-prove-over-live-networked-machines.md). Inventory the fleet, assign useful work across available machines, and plan real built-player acceptance on all of them before calling a gameplay/MP fix proven.
 
@@ -32,15 +35,14 @@ launching. Only the driver commits or pushes.
 
 ## The fleet
 
-| Machine | SSH route from M5 | Checkout | Use |
+| Machine | Route from a worker | Checkout | Use |
 |---|---|---|---|
 | M5 | local | `/Users/benryding/nevergames/FinalFactory` | driver; editor verification when idle |
-| M3 | `ssh m3` (user benryding) | `/Users/benryding/nevergames/FinalFactory` | macOS peer and bounded workers |
-| BEAST | `ssh beast` (user rydin) | `C:/Users/rydin/nevergames/FinalFactory` | Windows player builds and audit sweeps |
+| M3 | portal operations or the ops worker | `/Users/benryding/nevergames/FinalFactory` | macOS peer and bounded workers |
+| BEAST | portal operations or the ops worker | `C:/Users/rydin/nevergames/FinalFactory` | Windows player builds and audit sweeps |
 
-The M5 SSH configuration maps the older LAN addresses to these Tailscale names. Verify with
-`ssh -o BatchMode=yes -o ConnectTimeout=10 <alias> hostname`; do not diagnose a sandbox DNS denial
-as a dead machine. Follow the active host's approval policy for network access. Availability is
+Since w7344 (2026-11-30) a worker's ssh is refused; only the portal's ops worker keeps `ssh m3` /
+`ssh beast`. Do not diagnose a refused ssh or a sandbox DNS denial as a dead machine. Availability is
 never a given: prove each machine's route, Codex CLI and login at the start of a lane rather than
 assuming a previous lane's success carries over.
 
@@ -56,14 +58,15 @@ checks, and fresh retry outputs, read [the standing fleet requirement](../../pro
 script and transfer it before archive or cleanup work; do not rely on nested quoted commands.
 
 `scripts/fleet-sync.sh` in the game repo fast-forwards the fleet and checks exact HEAD parity.
-Read it before use; verify each remote command's exit status, not just its final printed SHA.
+It runs over ssh, so since w7344 it is the ops worker's to run: hand it up. Read it before use; verify each remote command's exit status, not just its final printed SHA.
 BEAST normally receives a Git bundle because its game-repo GitHub credentials are unavailable.
 M3 commands need `zsh -lc` for the Node/Codex PATH. Windows commands with quotes should be written
-to a task-specific `.ps1` or `.sh` and transferred with scp; nested SSH quoting is fragile.
+to a task-specific `.ps1` or `.sh` and moved with `publish_attachment` + `fetch_attachment` (a worker
+cannot scp, w7344); nested quoting is fragile.
 
 ## Remote Codex workers
 
-Distribute useful independent work to available remote machines while the driver owns the critical path. Use native local roles for tightly coupled local work; remote workers run on the assigned host through SSH. A local child is not a substitute for the remote assignment.
+Distribute useful independent work to available remote machines while the driver owns the critical path. Use native local roles for tightly coupled local work; remote workers run on the assigned host, started by the ops worker or a portal `timed_run` (a worker's ssh is refused, w7344). A local child is not a substitute for the remote assignment.
 For a remote worker, stage a bounded prompt on that machine, then use Codex's own CLI. A typical
 Git Bash/macOS command is:
 
@@ -107,7 +110,8 @@ installed Unity package version and verify the real editor connection. Machine-s
 paths belong in local configuration, not a shared Mac path committed for Windows.
 
 For a remote editor use its local worker's MCP connection, or the project-scoped
-`python scripts/unity-bridge.py ... --project-path <absolute-checkout>` over SSH when the driver has no
+`python scripts/unity-bridge.py ... --project-path <absolute-checkout>` run on that machine (by the
+ops worker or a portal `timed_run`; a worker's ssh is refused, w7344) when the driver has no
 remote MCP tool connection (`scripts/unity-cli.sh` and its `com.unity.pipeline` server were removed in w533). Explain the channel choice. Keep its structured recompile/test result and
 verify a fresh compilation, Burst drain and imports. Never infer compilation from a green test or
 clear dirty verification state on a failed refresh. The editor-ops skill has the full ritual.

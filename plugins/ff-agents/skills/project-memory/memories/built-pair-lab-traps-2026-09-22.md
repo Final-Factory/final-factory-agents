@@ -29,3 +29,5 @@ description: "074 t72c–t74 (2026-09-22): the Dark Star Gate is powered by its 
   then RESUMES the rest of your chain (t72 launched an orphan M3 client that way). macOS has no `timeout`.
 - **Fleet-transferred Dyson Bots do not become Dyson drones** — the platform only counts drones that
   arrive through the assembler/spawn path; and they were irrelevant to gate power anyway.
+
+Since w7344 (2026-11-30) a worker's ssh is refused: the ssh, scp and rsync steps above are history, or the ops worker's. A worker runs a step on BEAST or the M3 with `mcp__machine__timed_run` / `timed_place` (`request_pair` for host + client at once), moves builds, scripts and reports with `publish_attachment` + `fetch_attachment`, and hands anything else up to the orchestrator for the ops worker.

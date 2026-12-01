@@ -254,7 +254,7 @@ a sandbox's editor and for a machine's main clone, a person's own project folder
    main_clone: "<machine>"`; your brief then has a paragraph listing the allowed forms, always `git -C <clone> ...`: the
    bridge save-and-quit, stash/branch/patch backup, fetch, checkout/switch, ff-only merge, reopen Unity). No grant and the
    request asks for work in the clone: say so to your orchestrator, who sets it. If the guard refuses any other step (stopping Unity by hand), say which
-   tool refused what and hand the step to the requester's orchestrator for the ops worker or ssh. Never write "What Ben
+   tool refused what and hand the step to the requester's orchestrator for the ops worker (a worker's ssh is refused, w7344). Never write "What Ben
    needs to do", and never hand a person Unity, git, copy or installer steps: a person is asked only for what the rules
    reserve to them (approvals, design decisions, spending, publishing, admin acts that need their own words;
    [evidence-gate lesson](../evidence-gate/lessons/a-person-wait-is-declared-not-polled.md)).

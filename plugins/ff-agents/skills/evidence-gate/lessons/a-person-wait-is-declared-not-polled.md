@@ -23,11 +23,11 @@ it](research-the-route-before-you-say-cant.md).
   not a stop sign and not a question for the person. The brief's "leave Unity closed, or say if it was open" means:
   close it if it was open, and say it was.
 - **Machine steps** (git, copying, installers) go to the tools: the ops worker (`ops_worker machine_update`, or `send`;
-  docs/ops-worker.md) or ssh. An installer rerun, a daemon update or a reinstall is the ops worker's, not Ben's or
+  docs/ops-worker.md); a worker's own ssh is refused since w7344. An installer rerun, a daemon update or a reinstall is the ops worker's, not Ben's or
   lothsahn's. "Update the machines" means every machine's daemon through it, installers included.
 - **When the harness itself blocks the step** (the guard refuses a path or a tool; a machine's main clone is open to a
   worker only when its request carries the `main_clone` grant its person's orchestrator set, w936, editor-ops): say which tool refused what, and
-  hand that step to the requester's orchestrator (a `decide_work` note) for the ops worker or ssh. Never write "what Ben
+  hand that step to the requester's orchestrator (a `decide_work` note) for the ops worker. Never write "what Ben
   needs to do" with commands for him to run (w934).
 
 Quotes. lothsahn, 2026-10-10 (from w847, where the dispatcher asked Ben to rerun biscuit's installer): "don't ask ben
@@ -299,7 +299,7 @@ sometimes online and sometimes paused. Use and schedule resources based on what 
 - **Anything else that needs a computer that is offline or busy**: commit and push, then end the turn with
   `wNNN: still open: queued for <the computer or kind of computer>`. The dispatcher queues it (`decide_work queue`
   with needs) and it starts when one fits.
-- **Installers, daemon updates, reinstalls**: the ops worker (`ops_worker machine_update`) or ssh, never a person.
+- **Installers, daemon updates, reinstalls**: the ops worker (`ops_worker machine_update`), never a person.
 - **Before you call `waiting_on_person`**, read each question: if its only ask is a computer's availability or choice,
   it is a capacity wait, not a card. The portal refuses it (`shared/machineAsk.ts`), and the refusal costs you a turn.
 

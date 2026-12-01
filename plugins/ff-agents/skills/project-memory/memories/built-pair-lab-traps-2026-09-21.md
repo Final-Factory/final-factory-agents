@@ -42,3 +42,5 @@ description: "074 T136/t72b (2026-09-21): a two-peer session's post-join epoch i
   Recover capacity BEFORE the Windows build is on the critical path, or leave the verified
   archive receipt and hand Ben the exact delete. Three archived roots: `ff-audit-artifacts/
   beast-archive-20260921/receipt.json`.
+
+Since w7344 (2026-11-30) a worker's ssh is refused: the ssh, scp and rsync steps above are history, or the ops worker's. A worker runs a step on BEAST or the M3 with `mcp__machine__timed_run` / `timed_place` (`request_pair` for host + client at once), moves builds, scripts and reports with `publish_attachment` + `fetch_attachment`, and hands anything else up to the orchestrator for the ops worker.

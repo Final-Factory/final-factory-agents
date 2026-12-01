@@ -11,8 +11,8 @@ once a client is back in the menu, and its agent-control HTTP is gone). The evid
 anyway: every kicked client had auto-written
 `network-determinism-audit-<runId>-<legId>-client.log` into its `DeterminismAudit/` folder —
 M3 `~/Library/Application Support/Never Games/finalfactory/DeterminismAudit/`, BEAST
-`C:/Users/rydin/AppData/LocalLow/Never Games/finalfactory/DeterminismAudit/` (scp from BEAST with
-the `C:/…` path form). Both hold the continuous per-heartbeat `Fingerprint` records for every epoch
+`C:/Users/rydin/AppData/LocalLow/Never Games/finalfactory/DeterminismAudit/` (the BEAST worker publishes it with
+`publish_attachment` and you `fetch_attachment` it; a worker's scp is refused since w7344). Both hold the continuous per-heartbeat `Fingerprint` records for every epoch
 the client lived through.
 
 `python3 fielddiff.py HOST_REPORT KICKED_CLIENT_REPORT EPOCH | grep -v "all .* match"` per epoch then
