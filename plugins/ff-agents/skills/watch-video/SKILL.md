@@ -121,7 +121,8 @@ Recording notes:
   `FF_CLIP_GRAB=gdigrab` with the player pinned on top gave clean 60 fps clips of the game alone). A player launched
   by a script must be raised with `SetWindowPos` argtypes set (a 32-bit HWND_TOPMOST does nothing on 64-bit Windows),
   and the old nightly player may ignore `-screen-width`: `ffprobe` every clip's size before comparing two. It must run in the logged-in desktop
-  session: over ssh, launch it with `schtasks /create ... /it` then `schtasks /run`.
+  session: from a shell outside it (session 0, or the ops worker's ssh; a worker's own ssh is refused, w7344), launch it
+  with `schtasks /create ... /it` then `schtasks /run`.
 - **Windows, a desktop shared with other agents (w1058, lothdesktop)**: record the window, not the screen:
   `ffmpeg -init_hw_device d3d11va -filter_complex "gfxcapture=hwnd=<hwnd>:max_framerate=60:capture_cursor=0,hwdownload,format=bgra,fps=60"`
   (Windows Graphics Capture, ffmpeg 8+) records the player's own client area whatever covers it. Other sandboxes'
@@ -380,8 +381,9 @@ table still shows their pacing (median shot 1.4-2.2 s), motion and loudness.
 - Configured on the M5 and BEAST (2026-09-29). The key lives ONLY in `~/.config/ff-watch-video/gemini.env` (`GEMINI_API_KEY=...`, mode 600), or
   in the `GEMINI_API_KEY` env var. **Never** commit it, print it, or paste it into a report, PR or
   chat (write `AQ.…`). On a machine without the file the tool simply skips Gemini.
-- A new machine: copy the file over ssh from one that has it (`scp ~/.config/ff-watch-video/gemini.env
-  <host>:.config/ff-watch-video/`), then `chmod 600` it; on Windows it is
+- A new machine: hand it up to your orchestrator for the ops worker, which copies the file from one that has it
+  (`scp ~/.config/ff-watch-video/gemini.env <host>:.config/ff-watch-video/`; a worker's ssh is refused, w7344, and
+  the key never goes through an attachment), then `chmod 600` it; on Windows it is
   `%USERPROFILE%\.config\ff-watch-video\gemini.env`, restricted with
   `icacls <file> /inheritance:r /grant:r %USERNAME%:F`. Never type or paste the key itself.
 - The daily cap and its ledger (`spend.json` beside the key, or under `$FF_WORKER_ROOT/cache/ff-watch-video` on an FF Factory worker, w5307) are per machine.

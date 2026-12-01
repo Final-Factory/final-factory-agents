@@ -33,7 +33,7 @@ lost baton costs nothing.
 
 **The standing goal — how to apply.** Play the Hand-Hold tutorial (78 objectives,
 `docs/HowToPlay.md` §2a) in a live networked session between machines on Ben's network
-([[feedback-prove-over-live-networked-machines]]): **HOST = the M5 Mac windowed built player, CLIENT = the BEAST Windows player run HEADLESS over SSH**
+([[feedback-prove-over-live-networked-machines]]): **HOST = the M5 Mac windowed built player, CLIENT = the BEAST Windows player run HEADLESS over SSH** (since w7344 a worker's ssh is refused: the BEAST player is started on BEAST with `timed_run` / `request_pair`, or by the ops worker)
 (BEAST has no logged-in desktop; roles were swapped 2026-09-11 — see
 [[headless-windows-player-over-ssh-and-placement-route]]), both driven through the agent-control
 HTTP harness (`agent_http.py` / `agent_http_win.py`, `run-chain.py`, `checkpoint.py`). Two agents

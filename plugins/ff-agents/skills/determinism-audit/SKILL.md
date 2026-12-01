@@ -56,7 +56,10 @@ Two complementary layers, plus the cross-machine harness:
    `cleanup()`). Uses direct-IP UnityTransport — **no Steam needed** (the game runs Steam-logged-out
    gracefully). Prereqs: both editors OPEN + idle in Edit mode, same sim commit, client SSH-reachable
    with the repo at `~/nevergames/FinalFactory`. Proven runs + known limits: `gotchas.md`
-   §Cross-machine.
+   §Cross-machine. **The script drives the client over ssh, so a worker cannot run it** (w7344: workers'
+   ssh is refused). For a check that needs two machines at once use `mcp__machine__request_pair` (host +
+   client) and move the client's report with `publish_attachment` + `fetch_attachment`; otherwise hand the
+   run up to your orchestrator for the ops worker.
 
 ## Built-player acceptance for multiplayer gameplay fixes
 

@@ -61,11 +61,13 @@ itself: (a) `git bundle create f.bundle <sha>..<sha>` refuses with "Refusing to 
 bundle" — a bundle needs a REF range, so use `<base>..master` (`develop` before w1137); (b) receive it with
 `git fetch /c/Users/rydin/ff-worker/f.bundle master:refs/remotes/origin/master` then
 `git merge --ff-only`. `mk-leg.sh` already emits a `beast-sync-<TO>.sh` doing exactly this — use
-it rather than improvising. Worth fixing at the source (an SSH remote, or a credential store that
-persists) instead of re-bundling every session.
+it rather than improvising. Worth fixing at the source (a credential store that persists; an ssh remote is no option for a
+worker since w7344, whose git is https only) instead of re-bundling every session.
 
 Same leg: when both Macs are arm64 and the player is a universal x86_64+arm64 binary, COPYING the
 host's built `.app` to M3 is stronger evidence than two independent builds — it makes the managed
 assemblies byte-identical by construction (verify `sha256` of FFSpaghetti/FFSystems/FFCore on both
 ends) and avoids quitting M3's editor for the project lock. The x86_64-vs-arm64 distinction is only
 which slice each launcher selects (`arch -x86_64` on the host), not two different builds.
+
+Since w7344 (2026-11-30) a worker's ssh is refused: the ssh, scp and rsync steps above are history, or the ops worker's. A worker runs a step on BEAST or the M3 with `mcp__machine__timed_run` / `timed_place` (`request_pair` for host + client at once), moves builds, scripts and reports with `publish_attachment` + `fetch_attachment`, and hands anything else up to the orchestrator for the ops worker.

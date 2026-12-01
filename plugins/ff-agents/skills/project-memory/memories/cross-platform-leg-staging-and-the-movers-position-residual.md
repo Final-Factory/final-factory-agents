@@ -33,3 +33,5 @@ Whether `Position` also stops folding for mirrored rails is Ben's fingerprint-sc
 (`Documentation/Crown-Jewel-Surfaces.md`), never a silent narrowing; the structural fix is the
 055 fp-rail migration. Method that got here: `movers_groupdiff.py` (which field group), then
 raw values, then flags — before any theory.
+
+Since w7344 (2026-11-30) a worker's ssh is refused: the ssh, scp and rsync steps above are history, or the ops worker's. A worker runs a step on BEAST or the M3 with `mcp__machine__timed_run` / `timed_place` (`request_pair` for host + client at once), moves builds, scripts and reports with `publish_attachment` + `fetch_attachment`, and hands anything else up to the orchestrator for the ops worker.

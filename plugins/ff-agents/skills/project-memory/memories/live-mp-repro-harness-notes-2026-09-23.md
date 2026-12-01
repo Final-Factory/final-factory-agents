@@ -7,7 +7,8 @@ description: "Operational facts from the overnight three-peer live-MP repro lane
 
 - **Headless overnight.** Windowed built players (`-screen-fullscreen 0 …`) sat at
   `waiting-title-menu` at 0.4 % CPU overnight. Use `-batchmode -nographics` on all three peers
-  (BEAST can then launch straight over ssh, with no schtasks desktop session). A launch that failed
+  (BEAST can then launch without a schtasks desktop session: it was straight over ssh, since w7344 a `timed_run`
+  on BEAST or the ops worker). A launch that failed
   config validation burns its leg id, so relaunch as the next id.
 - **An unlimited dwell needs v3-continuous.** `AuditDwellReleaseTimeoutSeconds: 0` with any other
   schema is refused (`audit-config-invalid … may be unlimited only with verification-v3-continuous`).

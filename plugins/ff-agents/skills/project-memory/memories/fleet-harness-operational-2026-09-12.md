@@ -26,3 +26,5 @@ description: "Built-player fleet facts from the r8–r10 desync reproduction: a 
 - **Fingerprint-diff workflow without the verdict script:** load both reports' `# audit-record-v1
   {"action":"Fingerprint"…}` records, key by (epoch, heartbeat), diff `fields` — the first differing
   surface is the fork (`r9/combatdiff.py`). Companion: [[diagnostic-profile-config-recipe]].
+
+Since w7344 (2026-11-30) a worker's ssh is refused: the ssh, scp and rsync steps above are history, or the ops worker's. A worker runs a step on BEAST or the M3 with `mcp__machine__timed_run` / `timed_place` (`request_pair` for host + client at once), moves builds, scripts and reports with `publish_attachment` + `fetch_attachment`, and hands anything else up to the orchestrator for the ops worker.

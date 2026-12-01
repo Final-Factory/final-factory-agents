@@ -88,8 +88,8 @@ Burst/IL2CPP code paths). The same day's B3 fix (`EntityGridPersistenceSystem`) 
 - Put the cross-machine leg in the plan BEFORE claiming "proven"; unit tests, EditMode suites and
   editor-pair legs are supporting evidence only (see
   [[cross-machine-built-player-gameplay-acceptance]] for the full gate).
-- Host on BEAST with a built player: stage the build with the tar.gz + scp + `make_manifest.py`
-  recipe and launch through `run_saved_cross_platform_peer.py` (the `_outlive` variant adds
+- Host on BEAST with a built player: stage the build with the tar.gz + `make_manifest.py`
+  recipe (move the tar.gz with `publish_attachment` + `fetch_attachment`; a worker's scp is refused since w7344) and launch through `run_saved_cross_platform_peer.py` (the `_outlive` variant adds
   `--outlive-pair-break` → `-ffAutomationOutlivePairBreak true` for park + reclaim rejoin legs);
   the peer is a built Mac player (M5/M3) or, when no Mac rebuild is needed, the M5 editor with a
   `.ff-local-automation.json` pointing at the remote `Host`/`Port` (Tailscale `100.86.157.116:7827`

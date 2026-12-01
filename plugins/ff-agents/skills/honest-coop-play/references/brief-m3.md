@@ -18,7 +18,7 @@ at it with the Read tool — about every 10 minutes and before/after big builds,
 matches the snapshots (built vs frames, enemies, overheating, UI). Post notable things as `[role hb N] SEEN: ...`.
 
 ## How to act (ONLY your own player)
-`$E/peer.sh m3 METHOD ROUTE [JSON]` (E = the lab dir, default /Users/benryding/nevergames/ff-audit-artifacts/074-20260921). Commands: `peer.sh m3 POST command '{"actor":"local-player","chain":["ffauto:<cmd>", ...]}'` → chainId; poll `peer.sh m3 GET chain/<id>`; snapshots `peer.sh m3 GET snapshot/<objectives|player|inventory|nearby|session>`; `peer.sh m3 GET help` lists the commands you may use. Batch several ffauto segments per chain. Keep outputs small (head -c 3000, python parsing).
+`$E/peer.sh m3 METHOD ROUTE [JSON]` (E = the lab dir, default /Users/benryding/nevergames/ff-audit-artifacts/074-20260921). Commands: `peer.sh m3 POST command '{"actor":"local-player","chain":["ffauto:<cmd>", ...]}'` → chainId; poll `peer.sh m3 GET chain/<id>`; snapshots `peer.sh m3 GET snapshot/<objectives|player|inventory|nearby|session>`; `peer.sh m3 GET help` lists the commands you may use. Batch several ffauto segments per chain. Keep outputs small (head -c 3000, python parsing). `peer.sh m3` goes over ssh, which a worker cannot use (w7344: workers' ssh is refused; it exits 3): running as a worker on M3, call the channel locally instead, `printf '%s' '<JSON>' | python3 $E/ahttp.py <your player pid> METHOD ROUTE`, and reach the host's board through `mcp__machine__message_pair` or the driver.
 
 ## Read first
 1. `$E/coop-board.md` — roles, rules, claims, requests, the current team goal. Follow it; re-read every ~10 min and before each new goal; append one-line entries `[m3 hb <host heartbeat>] ...`; claim before building.
