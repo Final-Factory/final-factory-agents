@@ -328,3 +328,7 @@ Mechanics: the game repo's `Documentation/Bench-Lock.md`.
       crosscheck 56.6 min against 1.1 to 4.2, clippy 50.2 against 6.5, both to timeouts). Before launching any hog on a
       machine that hosts CI runners or other agents: at most cores/2 of them, at Idle priority (`start /low`, `nice -n 19`,
       `os.setpriority` 19), each with a time bound; prefer a machine without runners (`timed_place`).
+- [ ] **Both A/B arms' players are in the player cache before the ticket** (w7338, 2026-12-01, LothDesktop: w7266's base
+      player had been evicted between requests, so the stage-2 A/B ran against w7261's player and was judged against an
+      older measured base). List the cache for each arm's commit first; a missing base arm is built (or the comparison
+      re-based on a stated arm) before the timed run, and the PR says which base it used.
