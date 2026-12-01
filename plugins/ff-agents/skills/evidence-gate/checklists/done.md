@@ -82,6 +82,9 @@ holds, or the report says what is left instead of DONE.
    Not already decided: you read every note of theirs on the request and its related requests from the start, and none
    covers the question; a UI change whose content they decided, as plain text in an existing component, merges on green
    ([a decided UI change gets no look OK](../lessons/a-person-wait-is-declared-not-polled.md#a-decided-ui-change-gets-no-look-ok-w2084), w2084).
+   Not already declined: each follow-up you hand up or propose was searched for in the request's and its predecessors'
+   notes and logs and in `read_work`'s "Decided against earlier", and none says the person decided against it
+   ([never file what a person decided against](../lessons/a-person-wait-is-declared-not-polled.md#never-file-or-propose-what-a-person-decided-against-w7316), w7316).
    Every other wait left open is a harness timer (`wake_me`, `blocked_on`, `set_timer`), never a background shell
    loop, `nohup`, `&` or Monitor left to finish it ([a wait is a harness timer](../lessons/a-person-wait-is-declared-not-polled.md#a-wait-on-a-machine-is-a-harness-timer-never-a-background-loop-w1106), w1106).
    No `still open:` line waits on the orchestrator or the dispatcher for your own work: a two-machine or pair check, a
