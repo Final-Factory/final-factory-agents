@@ -158,6 +158,12 @@ So launch the pair yourself through the slot pool with `-ffAutomationDeterminism
 started 90 s later. That pair ran at 16 UPS with a 12 ms round trip. The game's runtime desync detector
 then judges the run: grep both players' logs and the desync-reports folder for a verdict.
 
+The same holds for a scripted big-save MP check under ffnightly (w7431, LifeSave 0.50.0.105). The audit's legacy detail
+dumps froze the main thread for 41-72 s each, longer than the runner's HTTP timeouts and the join window, and no flag
+turns them off. Run the scenario with the audit off and `-ffRecordSaveFingerprints`, as `MP-W4481-old-save-join` does,
+and gate it on `desync.stats` (compared > 0, diverged 0), no `[DesyncDetector] Multiplayer desync detected` and no
+`noVerdict` ([memory](../project-memory/memories/big-save-mp-checks-and-mid-session-reload-w7431.md)).
+
 **Before any paired run after a code change**: the clone does NOT auto-recompile — force it
 through the MCP bridge and confirm a clean compile on BOTH editors first (`gotchas.md` §Clone
 stale assembly). **Long audits**: launch detached and monitor the log file, not the job
@@ -173,4 +179,5 @@ stale assembly). **Long audits**: launch detached and monitor the log file, not 
 - [ ] A script that drives the host (prejoin, a blueprint, observe) runs only after `status host-ready` is in the host's `-logFile`: the agent channel answers before the world exists ([gotchas.md](gotchas.md#agent-channel-before-world), w3853).
 - [ ] A client's load-time check line is compared with the host's served join snapshot, not the host's post-load line ([gotchas.md](gotchas.md#served-snapshot-check), w3521).
 - [ ] A host leg posts HOST WAITING with the port its player actually bound, read with `lsof -nP -iUDP | grep <player pid>`, never the lab file's `port`: `ffnightly.py` listens on lab `port` + `LANE_PORT_STRIDE`*lane + attempt (`scripts/nightly/ffnightly.py:573`), so try1 of a lab with port 7951 binds 7952 (w4019, 2026-11-12, measured).
+- [ ] A host that reloads mid-session (`ffauto:ui.loadgame`) keeps a client connected while it loads, so the load takes HostWorldSwitch and keeps its port. With no client, the host restarts on the first free port from 7777 and a later late joiner times out ([memory](../project-memory/memories/big-save-mp-checks-and-mid-session-reload-w7431.md), w7431).
 - [ ] Watch a multi-GB `Host.log` with `tail -c`, never a whole-file grep (w3372, measured on biscuit: grepping a 2.6 GB `Host.log` every 5 s for status lines was too slow). Read the last few MB and grep with `-a`: `tail -c 3000000 "$LOG" | grep -a -o "status [a-z-]*: .\{0,150\}" | tail -4`, or `tail -c 200000 "$LOG" | grep -a -o "\[Heartbeat ..."` for the heartbeat.
