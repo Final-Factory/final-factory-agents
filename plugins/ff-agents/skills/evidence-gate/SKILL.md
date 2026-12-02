@@ -378,7 +378,9 @@ carried over ([lesson](lessons/research-the-decision-not-the-topic.md#name-the-p
 - [Merges](checklists/merge.md), with `pr_evidence.py` for the pull request's `## Evidence` section; a worker, machine, installer,
   CI-script or runner-tooling change also answers its `## Platforms` question: Windows, macOS and Linux, the missing
   capability if one is left out, a rollout that ends on for all, and a one-machine fix built into the shared code or
-  installer (w6996, [lesson](lessons/clean-up-after-yourself.md#one-change-for-every-worker-and-every-os-a-one-machine-fix-goes-into-the-shared-code-w6996))
+  installer (w6996, [lesson](lessons/clean-up-after-yourself.md#one-change-for-every-worker-and-every-os-a-one-machine-fix-goes-into-the-shared-code-w6996)),
+  and "Does this rollout need an ops-worker or hand step on any machine? If yes, move it into the installer or updater."
+  (w7777, [lesson](lessons/clean-up-after-yourself.md#standard-upgrades-go-through-the-installer-and-updater-only-the-ops-workers-hand-work-only-fixes-problems-w7777))
 - [Balance changes](checklists/balance.md) (w1440): enemy, combat, spawn, economy or research numbers: the game repo's
   `BAL-*` stages on players of the base and the branch, `balance_lane.py compare` in a `## Balance` section (`Stages:`,
   the table, `Flags:`, `Baseline:`), or `No curve change: <why>`; `pr_evidence.py` fails an enemy, combat or spawn change
@@ -413,6 +415,7 @@ carried over ([lesson](lessons/research-the-decision-not-the-topic.md#name-the-p
 One file each under `lessons/`: the rule, why (the incident, dated), how to apply.
 
 - [One change for every worker and every OS](lessons/clean-up-after-yourself.md#one-change-for-every-worker-and-every-os-a-one-machine-fix-goes-into-the-shared-code-w6996) (lothsahn, 2026-11-29, w6996): a worker, machine, installer, CI-script or runner-tooling change is built for Windows, macOS and Linux together; an OS is left out only for a missing capability shown in the PR; a staged rollout ends on for every worker and OS; machines differ only in their config files; a fix found on one machine goes into the shared code, installer or updater, never stays a hand fix there (ffu #1207 and #1224, w5616).
+- [Standard upgrades go through the installer and updater only; the ops worker's hand work only fixes problems](lessons/clean-up-after-yourself.md#standard-upgrades-go-through-the-installer-and-updater-only-the-ops-workers-hand-work-only-fixes-problems-w7777) (lothsahn, 2026-12-02, w7777): a switch, protection, tool or layout change meant for every worker is built into each OS's installer and updater with per-machine values from the machine's config, so a plain install or update brings a machine to the standard; a drifted or lagging machine is brought up by its update; the ops worker or a person by hand only fixes a broken machine the update cannot fix now, never carries a standard upgrade or rollout step.
 - [C: helpers are installed by the installer, called by workers, written by nobody else](lessons/clean-up-after-yourself.md#c-helpers-the-installer-installs-them-workers-call-them-nobody-else-writes-them-w6598) (lothsahn,
   2026-11-27, w6598): the C: rule stops data leaving the system drive and changes to it, not running a helper; workers
   write only inside ffw, read no data off C:, and call the installer's helpers (`C:\ProgramData\ffsb-helpers`, or its
