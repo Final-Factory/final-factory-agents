@@ -1156,7 +1156,9 @@ class FfuArtTest(unittest.TestCase):
 
     def test_render_and_shader_code_is_art_and_its_tests_ci_and_docs_are_not(self):
         for f in ("crates/ffu-render/src/sky.rs", "crates/ffu-render/src/sky.wgsl", "crates/ffu-render/effects/beam.ffx",
-                  "crates/ffu-bake/src/surfaces.rs", "crates/ffu-client/src/fx.rs", "crates/ffu-ui/src/panel.wgsl"):
+                  "crates/ffu-bake/src/surfaces.rs", "crates/ffu-client/src/fx.rs", "crates/ffu-ui/src/panel.wgsl",
+                  "crates/ffu-client/src/terrain_view.rs", "crates/ffu-client/src/packs.rs",
+                  "crates/ffu-client/src/view.rs", "crates/ffu-client/src/combat.rs"):
             self.assertTrue(pe.applies([f]), f)
         for f in ("crates/ffu-render/tests/sky.rs", "crates/ffu-render/golden/sky_corner.png",
                   "crates/ffu-render/examples/light_bench.rs", "crates/ffu-render/Cargo.toml", "crates/ffu-bake/README.md",

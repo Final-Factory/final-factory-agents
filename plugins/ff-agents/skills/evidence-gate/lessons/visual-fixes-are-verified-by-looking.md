@@ -1,6 +1,6 @@
 ---
 name: visual-fixes-are-verified-by-looking
-description: "A visual or feel fix is done only when someone looked at it, and the person looks at it inline: each still and clip as ![name](<absolute path>), never a bare path or folder (w1384) (new art also matches the art language, checked against a reference asset; a new or changed world model is shown in a built game beside its neighbours, w2204; recreated art, FFU's included, is graded against a capture of the reference in the built game and by the art language, never only its file, w2895): a built player, a clip that contains the event, compared with the intended look in the person's own words. Measurements and watch_video support the look; they do not replace it."
+description: "A visual or feel fix is done only when someone looked at it (FFU work a player sees is done only when a worker has played the Windows player build beside FF1 in a new single-player game, with FF1's own art and FFU-beside-FF1 stills at the same zoom, w7589), and the person looks at it inline: each still and clip as ![name](<absolute path>), never a bare path or folder (w1384) (new art also matches the art language, checked against a reference asset; a new or changed world model is shown in a built game beside its neighbours, w2204; recreated art, FFU's included, is graded against a capture of the reference in the built game and by the art language, never only its file, w2895): a built player, a clip that contains the event, compared with the intended look in the person's own words. Measurements and watch_video support the look; they do not replace it."
 date: 2026-10-11
 ---
 
@@ -610,3 +610,55 @@ hold tops there", a visible reference the worker could have matched.
 - The ask card for the person previews that one still per zoom, not separate stills they must compare in their head.
 - The `ui-critic` flags a size-change pack that shows a single candidate (its item 7d). That is a role instruction, not a
   script: no tool counts candidates in a still, so the checklist line and the critic are the whole check.
+
+## FFU matches FF1 only when a worker has played both (w7584, w7588, w7589)
+
+**Rule.** FFU work that a player sees or does (a model, a look, an effect, a control, a cursor, an arrival, a screen)
+counts as done only when a worker has played the real FFU player build beside FF1: on Windows, in a new single-player
+game started the way a player starts it (the title screen, New Game, flying their own ship), and the same moment in
+FF1. A code read, a feature list, a gap table, a headless still, an agent-API playtest or a still taken as a watcher
+with no ship does not count. Anything FFU draws that FF1 also has takes its look from FF1's own assets (its exported
+models, its textures, a faithful port of its shader, its raw sound files); a tinted sprite, a box or a procedural shape
+is a stand-in, a gap, never a match. The proof is an FFU still beside an FF1 still of the same thing at the same zoom
+(close up, play distance, map view where it shows there) from those two played games, graded by a fresh critic asked
+to name every difference. An FFU gap audit lists as gaps every drawn kind not on FF1's art and every difference the
+played side-by-side shows.
+
+**Why.** lothsahn's corrections on 2026-12-02, playing FFU single player himself:
+
+- w7584: "The asteroids look like blobs.  You were supposed to use the models from FF1". FFU drew every asteroid as a
+  round sprite tinted by its ore (`crates/ffu-client/src/terrain_view.rs`), and its unit test was named
+  `an_asteroid_is_tinted_by_its_ore_as_ff1s_prefabs_are`: it checked a tint and called that FF1's look.
+- w7588: "and the stars look bad.  Can you make the main sequence stars look the same as FF1?  Not sure what the
+  difference is but they're not great". FFU's star shader was written to follow FF1's `Star.shader`, but nobody had
+  put the two on screen side by side.
+- Later the same night (relayed by his orchestrator into w7589): the ship drew on a white background, there was no
+  white-hole arrival, the Luminae Obelisk was ugly, right-click did not mine, and the cursor was a red box. lothsahn:
+  "These are *really* basic things.  How did they all get missed?"
+
+Each was visible in the first minutes of a new game. They were missed because nobody had played that game. w7511 (the
+FFU vs FF1 single-player gap audit, 2026-12-01) compared the two from code, docs and the plan, and listed "Lights, 16
+building models, 7 enemy models" as the art gap: it counted only what FFU's `ff1_name` and `ff1_unit` tables map.
+Asteroids, stars, planets and comets are terrain objects outside both tables, so the audit never saw them, and w7528
+(M7.37, the models leg it filed) exported only buildings and units. FFU's own checks drive the sim through the agent
+API and take offscreen stills from a free camera: they never fly the player's ship, use the mouse or see the cursor.
+The precedent was already there for sound (lothsahn, 2026-11-03: "You should just use the raw sound files from FF1
+for FFU", [lesson](research-the-decision-not-the-topic.md)), but no rule said the same for what FFU draws, and
+checklist 5o fired only on files under `art/`, not on the client code that picked the asteroid's tint.
+
+**How to apply.**
+
+- Before you draw a thing in FFU, find how FF1 draws it (its prefab, mesh, material, shader, textures, and how it picks
+  a variant) and export or port that (`art/ff1/README.md`, FinalFactory's `FFUOracle.FFUArtExporter`); an asset-pack
+  file follows ffu's `docs/pack-licences.md`. If FF1's art cannot come over yet, call it a stand-in in the PR and the
+  ledger and keep the gap listed; never name a stand-in's test after FF1's look.
+- Before done, play: the FFU player build on a Windows machine whose screen is unlocked (`timed_place`, or hand the
+  leg up saying it draws a window), New Game from the title screen, your own ship, mouse and keys, to the thing you
+  changed; then the same in FF1. Take the FFU-beside-FF1 stills there, at the same zoom and moment, and give a fresh
+  critic the pair and the person's words. The PR names the build and machine you played on, and its
+  `Reference capture:` names the FF1 still (`pr_evidence.py` asks for it on `art/`, the render code and the client
+  files that pick a kind's look).
+- A gap audit of FFU against FF1 plays both games side by side over the first hour of a new single-player game and
+  lists every difference it sees, labelled measured. It also runs ffu's `cargo test -p ffu-client ff1_art --
+  --nocapture`, which prints each building, unit and terrain kind drawn without FF1's art and fails when a new one
+  appears without a line naming its request.

@@ -97,6 +97,11 @@ holds, or the report says what is left instead of DONE.
    ([the Deck list](deck.md), [a simulated Deck is not a Deck](../lessons/verify-ui-with-full-content-like-a-player.md#a-simulated-deck-is-not-a-deck-w770)). When the
    request is a player's report from their own Deck, DONE waits for their check: end with `wNNN: still open: waiting on
    <name> to check on the Deck` and declare it with `waiting_on_person`.
+7a. **An FFU change a player sees or does names where it was played beside FF1** (w7589). The report says "played on
+   <machine>, FFU <build or commit>, new single-player game from the title screen, beside FF1 <build>" with the
+   side-by-side stills and the critic's verdict, or "not played beside FF1: <what stays open>" and no DONE. A code read,
+   a headless or agent-API run, or a watcher still with no ship is not that ([visual list](visual.md) 5p,
+   [lesson](../lessons/visual-fixes-are-verified-by-looking.md#ffu-matches-ff1-only-when-a-worker-has-played-both-w7584-w7588-w7589)).
 8. **Tests tagged right** (w1690). A new or touched test that asserts on time carries `[Category("Performance")]` and
    asserts nothing functional; a functional test does not carry it. A mis-tagged or mixed test you met is fixed in this
    change or its own small PR, a mixed one split so its functional asserts keep running in CI

@@ -592,6 +592,13 @@ One file each under `lessons/`: the rule, why (the incident, dated), how to appl
   short design, mocks beside FF1's equivalent screen (2 or 3 options where the look is a choice), a fresh critic and the
   person's pick come before any code, and a stand-in look never ships (Ben, 2026-11-12, w2895 and w4008: "this is
   supposed to be a professional level game, surpassing ff1"). Plan and fan-out rows that are player-facing start there.
+- [FFU matches FF1 only when a worker has played both](lessons/visual-fixes-are-verified-by-looking.md#ffu-matches-ff1-only-when-a-worker-has-played-both-w7584-w7588-w7589): FFU work a
+  player sees or does is done only when a worker has played the real FFU player build beside FF1, on Windows, in a new
+  single-player game started as a player starts it (code reads, feature lists and watcher stills with no ship do not
+  count); what FFU draws that FF1 has takes FF1's models, textures, shaders or sounds, shown in an FFU-beside-FF1 still
+  at the same zoom graded by a fresh critic; a gap audit lists every drawn kind not on FF1's art (ffu's `ff1_art` test)
+  and every difference seen in play (lothsahn, w7584: "The asteroids look like blobs.  You were supposed to use the
+  models from FF1"; w7589: "These are *really* basic things.  How did they all get missed?"; checklist visual.md 5p).
 - [Judge every UI still by eye](lessons/verify-ui-with-full-content-like-a-player.md#judge-every-still-by-eye-before-the-person-sees-it-w1386-w1296-2026-10-16): before a still goes to a person, one line
   per still on whether anything looks broken or poor (stretched controls, mostly empty windows, overlapping labels, text
   dumps), apart from every before/after comparison; `ui_layout.py shape` measures the first two and walls of text; a
