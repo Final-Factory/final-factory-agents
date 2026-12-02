@@ -300,6 +300,36 @@ Each passed review because the reviewer checked that the change worked where it 
 - Reviewing someone else's worker or CI change: ask the checklist question in [merge.md](../checklists/merge.md)
   ("Does this run on Windows, macOS and Linux? ...") before you pass it.
 
+## Standard upgrades go through the installer and updater only; the ops worker only fixes problems (w7777)
+
+**Rule.** Any switch, protection, tool or layout change meant for every worker machine is built into each OS's
+installer and updater, with the per-machine values read from the machine's config (`machine.json`, the values the
+installer writes from it). A plain install, or a plain update, brings the machine to the standard. The ops worker, or a
+person by hand, only fixes a machine that broke or drifted: neither carries a standard upgrade or a feature's rollout
+step. This extends [the w6996 rule above](#one-change-for-every-worker-and-every-os-a-one-machine-fix-goes-into-the-shared-code-w6996):
+there a hand fix found on one machine is built in afterwards; here the standard change never starts as a hand step.
+
+**Why.** lothsahn, 2026-12-02 (w7777), on bringing LothLaptop up to the other machines' protections (w7745): "When you
+bring LothLaptop up to the other machine protections make sure it's done via the installer.  We need the installer to
+handle all of this so that we can just install and every machine updates.  No manual or ops worker changes for standard
+upgrade paths.  The ops worker should only be used to resolve problems". A rollout that needs an `ops_worker send` job
+(edit daemon.json, add a firewall rule, place a tool) on each machine leaves a new machine, or the next reinstall,
+without it, and makes machines differ by who touched them last.
+
+**How to apply.**
+
+- Before you plan a rollout, ask: "Does this rollout need an ops-worker or hand step on any machine? If yes, move it
+  into the installer or updater." Build that step into `install.ps1`, `install.sh`/`join.sh` and the update, for every
+  OS, then roll out by update (the rollout after a deploy, or `ops_worker machine_update`).
+- Running the installer or the update on a machine is the standard path, by whoever runs it (w855: the ops worker
+  runs it, never a person). A `send` job that makes the change by hand is not.
+- A machine that lags the others (LothLaptop missing a protection) is brought up by its installer or update. If that
+  does not get it there, the gap is in the installer: fix the installer, not the machine.
+- The ops worker's hand work is for a machine that broke or drifted. If a hand fix was needed to get it working now,
+  the installer or updater change that prevents it is the w6996 follow-up above.
+- In FF Factory: docs/worker-install.md ("One build for every worker and every OS"), docs/ops-worker.md and the ops
+  worker's brief carry the same rule (ff-factory #1877).
+
 ## Measure Windows folders with robocopy /L, not Git Bash du (w1561)
 
 **Rule.** Only on the install drive (w1755: never a folder on C:, [the install drive only](#windows-disk-work-stays-on-the-install-drive-never-c-w1755)).
