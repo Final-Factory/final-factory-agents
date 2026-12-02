@@ -300,13 +300,14 @@ Each passed review because the reviewer checked that the change worked where it 
 - Reviewing someone else's worker or CI change: ask the checklist question in [merge.md](../checklists/merge.md)
   ("Does this run on Windows, macOS and Linux? ...") before you pass it.
 
-## Standard upgrades go through the installer and updater only; the ops worker only fixes problems (w7777)
+## Standard upgrades go through the installer and updater only; the ops worker's hand work only fixes problems (w7777)
 
 **Rule.** Any switch, protection, tool or layout change meant for every worker machine is built into each OS's
 installer and updater, with the per-machine values read from the machine's config (`machine.json`, the values the
 installer writes from it). A plain install, or a plain update, brings the machine to the standard. The ops worker, or a
 person by hand, only fixes a machine that broke: neither carries a standard upgrade or a feature's rollout step by
-hand. Running the installer or update is the standard path, whoever runs it. This extends [the w6996 rule above](#one-change-for-every-worker-and-every-os-a-one-machine-fix-goes-into-the-shared-code-w6996):
+hand. Running the installer or update is the standard path, whoever runs it.
+This extends [the w6996 rule above](#one-change-for-every-worker-and-every-os-a-one-machine-fix-goes-into-the-shared-code-w6996):
 there a hand fix found on one machine is built in afterwards; here the standard change never starts as a hand step.
 
 **Why.** lothsahn, 2026-12-02 (w7777), on bringing LothLaptop up to the other machines' protections (w7745): "When you
