@@ -63,6 +63,7 @@ load-bearing for future runs even where the original defect is fixed.
 - [A portal hop in a scenario: the 100 u range is to the portal's centre, and a refusal is silent](#portal-hop-range) (w3994)
 - [A pair run of a pull request: its own scenarios, a headless Linux relay client, a continued `--player` line](#pr-pair-run-traps) (w4286)
 - [A hand-driven Windows host with a Linux client: mods, a headless click, the join retry, typed reports](#hand-pair-win-host) (w4263)
+- [A solo same-save revert A/B: fire injected commands at a heartbeat, a mutant in code the save runs, wipe the Burst JIT](#solo-revert-ab) (w7419)
 
 ## Full-window rule: never diagnose from a partial window {#full-window-rule}
 
@@ -1928,3 +1929,38 @@ w5944 (2026-11-26, lothdesktop slot5, ac80d7b0 on the 0.50 line) ended `no host-
   - A batch run with KNN cloned into `Packages/com.akb.knn` (the fenced editor cannot fetch the git package) rewrites the
     tracked `Packages/packages-lock.json`, and `build_player.sh` then exits 66 ("refused: tracked changes"):
     `git checkout -- Packages/packages-lock.json` before the build. The untracked clone itself does not block it; delete it after.
+
+## A solo same-save revert A/B: fire injected commands at a heartbeat, a mutant in code the save runs, wipe the Burst JIT {#solo-revert-ab}
+
+w7419 (2026-12-01) checked two merged PRs (#4557 ECB sort keys, #4561 parallel collision scan) by reverting each merge
+in one editor and running the same save against master. Each arm: load the save with
+`SaveGameManager.LoadGame(SinglePlayerGame, save, true)`, `HeartbeatSystem.TurnOffAutomaticHeartbeats()`, loop
+`DoManualHeartbeat()` 2000 times with `NetworkDeterminismAudit.SetEnabled(true)`, then `WriteReport(label)`, and compare
+the two reports' Fingerprint records by heartbeat number. Master against master matched over 1990 heartbeats, so the
+method holds, with these traps (all measured):
+
+- **Fire an injected command at a fixed `Heartbeat.CurrentHeartbeatFrame`, never at a loop count.** The first recorded
+  heartbeat of the same save differed by one between runs (6 in one, 7 in the next): a few automatic heartbeats run
+  between the end of the load and `TurnOffAutomaticHeartbeats`. With the leech raids fired at loop 20, two master runs
+  "diverged" from hb 25 on `attacks`, `census` and `combined` (a false positive). Keyed on tick 30, a master arm and the
+  #4561-revert arm matched over all 1996 heartbeats (combined 1AC10C29D034DBDE at hb 2002). An uncommanded run needs no
+  key: the world is the same at every heartbeat number.
+- **A mutant control has to sit in code the save runs.** On the MeltCPU save, a mutant that skipped the first entity of
+  each chunk in `InserterMoverJob` (which runs only on `_movingEntityQuery`, InserterMovementSystem.cs:149-150) and one
+  that reversed the ECB sort key within a chunk both showed NO DIVERGENCE over 300 heartbeats. A crafter mutant
+  (`CrafterUpdateSystem`, `if (entityIndexInChunk == 0) return;`) diverged on every heartbeat, from hb 7. Use a crafter
+  mutant as the positive control on a factory save.
+- **Wipe `Library/BurstCache/JIT` after applying or removing a big patch, with the editor stopped gracefully.** A stale
+  JIT crashed the editor twice after a 65-file revert (17:01Z and 17:11Z, the crash reporter open the second time); the
+  wipe fixed it. After a force-kill (`unity stop` that "did not quit in time") the DLLs stay locked ("Access is denied")
+  and only part of the folder goes; the next compile still worked twice, but a graceful stop first is the safe order.
+- **The editor log carries every heartbeat's `DeterminismFingerprintSystem -> Fingerprint ... details=` line**, keyed
+  `[DeterminismAudit][Heartbeat N][Epoch 0][<label>]`. A run cut off before `WriteReport` (a bench turn closed the editor
+  at hb 680, an FF Factory update killed another) can still be compared over its window by parsing those lines.
+- **A combat save for a solo A/B:** the LifeAsTwoMegaWave fixture's 1,433-ship wave is removed on load
+  (`Step0_50_0_55ClearAttackWaves`), leaving about 50 enemies and almost no hits. Three
+  `ffauto:enemy.leechraid|50` plus `ffauto:spawn.ships|Bat|30`, fired at one heartbeat through
+  `LocalMultiplayerAutomationCommandRunner.TryExecute` (the string needs the `ffauto:` prefix, or it returns False with
+  an empty answer), gave 195 enemies, 30 kills in 98 s of simulation and identical per-tick health sums across arms.
+- **Check `python scripts/bench/bench_queue.py status` before a 10-minute arm:** another worker's exclusive ticket
+  closes your editor mid-run, and that once left it hung mid-exit (a force restart fixed it).
