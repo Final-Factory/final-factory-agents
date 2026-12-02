@@ -809,3 +809,39 @@ origin/pre-1.0).
 **Why (2026-11-26, w6066 and w6110).** From 12:54 to 14:53Z a failover-test worker (w6066) on LothDesktop planted 16 to 96 Python busy loops at Normal priority on a 16-thread machine. The ffu CI jobs beside them (BelowNormal) slowed 10 to 25 times: crosscheck took 56.6 min against a normal 1.1 to 4.2 min, clippy 50.2 min against a normal 6.5 min, and both hit their timeouts (ff-factory PRs #1377 and #1390; w6110, ffu CI slow on LothDesktop). w6110's enforce mode now lowers agents' tools to Idle beside a job on LothDesktop; no other machine has that guard, so the test itself must be polite.
 
 **How to apply.** Before writing a hog: count the cores, check for runners (`list_machines`, the CI runner processes), set the cap and priority in the hog's launch line, and write the time bound beside it. A CI job that suddenly runs many times slower or times out while an agent's load test runs beside it is this, not a code regression: read the machine's load first.
+
+## A rollback removes only what it can prove it made, and nothing once a start was asked for (w7650, 2026-12-02)
+
+**Rule.** Tooling that installs something and undoes itself on failure (a daemon operation, an installer wrapper):
+
+- **Checks fail closed.** An existence check that cannot be read (a listing that exits non-zero, an empty listing, a
+  process census that throws) refuses and changes nothing; only a listing that came back and lacks the name counts as
+  "not there".
+- **Undo deletes only what it proves it made.** Before deleting a task, a service or a folder by name, look again: is
+  it there now, and does its definition name what this run made (`schtasks /query /tn <name> /xml` names the folder)?
+  A thing of that name made by hand meanwhile, or never made because the step failed early, is not deleted, and the
+  answer says honestly what was and was not removed.
+- **No undo from the start on.** From the moment the start is asked for (`schtasks /run`, `Start-Service`, a spawn),
+  whatever it answers (a timeout, an error after the start), the thing may run: keep it, answer `failed`, name what
+  is kept. "Keep it if I can see it running" is no guard: a runner's listener shows seconds after the start, and a
+  cached process list (FF Factory's daemon caches it up to 5 s) answers "not running" on the first look.
+- **Test the guard with what production sees.** A fake that shows the process on the first look proves nothing; the
+  test has it never appear, and checks the folder and the task are kept.
+
+**Why (2026-12-02, w7650, ff-factory #1839, ffu_runner_adopt).** Two review rounds failed on exactly this: round 2
+(a task check that failed open, an undo after the start), round 4 (a "kept only if a listener is seen after a failed
+`/run`" guard that is dead in production behind the cached census, and an undo that deleted a task the installer never
+made and then told the person to remove a task that did not exist).
+
+**Windows scheduled tasks, facts found on the way (sourced).** `schtasks /create` leaves a task's battery defaults on:
+it will not start on battery and stops when a laptop unplugs (TaskSettings.DisallowStartIfOnBatteries,
+https://learn.microsoft.com/en-us/windows/win32/taskschd/tasksettings-disallowstartifonbatteries); set both false with
+`Set-ScheduledTask` or the XML. A non-admin user may register a logon trigger only for themselves (MS-TSCH 3.2.5.1.1,
+https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/d90eccec-83e9-450c-b144-17633c47be9a), and
+`/it` runs only while that user is logged on
+(https://learn.microsoft.com/en-us/windows/win32/TaskSchd/security-contexts-for-running-tasks): such a task is "after
+logon", never "at boot".
+
+**How to apply.** In a review or your own code, walk each failure point in order and write beside it what exists then
+and what the undo would delete; any delete by name gets a "is it there and is it mine" look first, and every step
+after the start keeps everything.
