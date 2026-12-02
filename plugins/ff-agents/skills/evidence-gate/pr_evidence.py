@@ -62,8 +62,13 @@ FFU_ART = re.compile(r"^art/.+\.(png|jpe?g|webp|ktx2|exr|hdr|tga|gltf|glb|bin|ob
 # code or assets changed". The code that makes the image: ffu-bake's and ffu-render's sources (shaders, sky, meshes,
 # effects and their .ffx), ffu-client's fx.rs, and any .wgsl. Not their tests/, examples/, golden/ images, Cargo.toml
 # or docs, and not the rest of ffu-client (input, network, the window), so a test, CI or docs change does not trip it.
+# w7589: the client files that pick each kind's look count too. FFU's asteroids were tinted round sprites chosen in
+# terrain_view.rs, outside every file above (lothsahn, w7584: "The asteroids look like blobs.  You were supposed to use
+# the models from FF1"): terrain_view.rs (terrain objects), packs.rs (building and unit models), view.rs (buildings'
+# quads), combat.rs (units' quads).
 FFU_IMAGE_CODE = re.compile(r"^crates/ffu-(bake|render)/src/.+\.(rs|wgsl)$|^crates/ffu-render/effects/.+\.ffx$|"
-                            r"^crates/ffu-client/src/fx\.rs$|^(?!.*/(tests|examples|benches|golden)/).+\.wgsl$")
+                            r"^crates/ffu-client/src/(fx|terrain_view|packs|view|combat)\.rs$|"
+                            r"^(?!.*/(tests|examples|benches|golden)/).+\.wgsl$")
 
 
 def ffu_art_files(files: list[str]) -> list[str]:

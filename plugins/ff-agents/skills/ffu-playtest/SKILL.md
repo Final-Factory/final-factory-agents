@@ -9,6 +9,12 @@ A playtest is a goal, a stop condition, and evidence. The engine is deterministi
 in, so every playtest is also its own repro: the same requests from the same snapshot reach the same hash. The
 commands are `/ff-agents:ffu-drive`'s; this skill is how to use them for a playtest.
 
+**An agent-API playtest does not make player-facing work done** (w7589). It never flies the player's ship, moves the
+mouse or sees the cursor: lothsahn found a white ship background, no white-hole arrival, a red-box cursor and
+right-click not mining in his first minutes of a new game, after such checks had passed ("These are *really* basic
+things.  How did they all get missed?"). FFU work a player sees or does is also played in the real player build on
+Windows, New Game from the title screen, beside FF1 (`evidence-gate` checklist visual.md 5p).
+
 ## 1. Set it up
 
 ```sh

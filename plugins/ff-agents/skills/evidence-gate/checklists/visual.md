@@ -229,6 +229,19 @@ in the built player (drive-game, "The mouse cursor in a built player"; w980).
    ([lesson](../lessons/visual-fixes-are-verified-by-looking.md#recreated-art-is-graded-on-the-games-screen-and-by-the-art-language-not-by-a-file-w2895);
    Ben, w2895: "for the structures, they need to match my art style. and only bring over assets actually used in the
    game"; "it doenst look right, maybe just make a new one with this as an inspiration").
+5p. **FFU work a player sees or does is played beside FF1 before it is done, and draws with FF1's own art (w7584,
+   w7588, w7589).** Done needs a worker to have played the real FFU player build on Windows, in a new single-player
+   game started the way a player starts it (title screen, New Game, their own ship, mouse and keys), and the same
+   moment in FF1; a code read, a feature list, a headless or agent-API run, or a still taken as a watcher with no ship
+   does not count. A thing FF1 also has (building, unit, asteroid, star, planet, comet, effect, cursor, sound) uses
+   FF1's exported model, texture, ported shader or raw sound; a tinted sprite, box or procedural shape is a stand-in,
+   said so in the PR and kept on the gap list. The proof is an FFU still beside an FF1 still of the same thing at the
+   same zoom from those played games, graded by a fresh critic asked to name every difference; the PR names the build
+   and machine played on. A gap audit of FFU against FF1 plays both side by side and lists every difference seen, and
+   runs ffu's `cargo test -p ffu-client ff1_art -- --nocapture` for every building, unit and terrain kind not on FF1's
+   art ([lesson](../lessons/visual-fixes-are-verified-by-looking.md#ffu-matches-ff1-only-when-a-worker-has-played-both-w7584-w7588-w7589); lothsahn, w7584: "The asteroids look like
+   blobs.  You were supposed to use the models from FF1"; w7588: "and the stars look bad.  Can you make the main
+   sequence stars look the same as FF1?"; w7589: "These are *really* basic things.  How did they all get missed?").
 6. **`watch_video` and the blind model review are a second opinion.** They have passed clips
    that did not contain the event, and agreed with a mistake the brief described as intended.
    Quote them, and say where the frames contradict them.
