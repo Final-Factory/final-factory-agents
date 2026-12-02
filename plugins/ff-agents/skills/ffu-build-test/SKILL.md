@@ -116,6 +116,13 @@ whole verification. The repo's own `CLAUDE.md` is binding and longer; this skill
   On BEAST `cargo` is on PATH (`~/.cargo/bin`) and cmake is Visual Studio's:
   `export PATH="/c/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin:$PATH"`
   (measured, w2895 M2.17b).
+  **SDL3 under Visual Studio 2026's MSBuild can crash in its file tracker**: `error MSB4018: The "GetOutOfDateItems"
+  task failed unexpectedly ... System.IndexOutOfRangeException ... FileTracker.FileIsUnderNormalizedPath` (or the
+  "CL" task), on `SDL3_test.vcxproj` and `SDL_uclibc.vcxproj`, then "build script failed" for `sdl3-sys`. Build with
+  `TrackFileAccess=false cargo build ...` after deleting that crate's CMake folder
+  (`cmd //c "rd /s /q <target>\\release\\build\\sdl3-sys-<hash>\\out\\build"`, the hash from the error line): with
+  the old `.tlog` files left in place the flag alone still failed, and a clean folder without the flag failed too
+  (lothdesktop slot3, 2026-12-02, w7697; w7663 and w7694 hit it the same day). Pointing TMP/TEMP elsewhere did not help.
   On biscuit (Linux) a worker shell has neither `cargo` nor `python` on PATH: `export PATH=$HOME/.cargo/bin:$PATH`
   and call `python3` (the bench queue script too). A backgrounded `nohup cargo build` or
   `nohup python ...` then dies with exit 127 and leaves an empty log: w3432 lost 10 min believing a bench ticket was
