@@ -676,7 +676,8 @@ bash "$FF_SKILLS/ffu-build-test/ci_local.sh" [PR] [BODY_FILE]   # Codex/no FF_SK
   `CARGO_INCREMENTAL` and `CARGO_PROFILE_DEV_DEBUG` are left out so your warm target is reused (`--ci-cargo-env` keeps
   them); the lavapipe step's `lavapipe-captures/` moves out of your tree into the run folder it names.
 - It does not run the `test`, `clippy`, `hashcheck`, `crosscompare` or `check-release` jobs (other OSes and release
-  builds); hashcheck and crosscheck by hand, below, when your change touches the sim.
+  builds); hashcheck and crosscheck by hand, below, when your change touches the sim. Since w7642 a pull request's own
+  CI runs only the merge gate (section 4), so `ci_local.sh`'s check job is the whole-workspace test run before merge.
 
 The same steps by hand, for reading or running one:
 
@@ -972,7 +973,7 @@ never rewritten (`tools/check_snapshot_compat.sh BASE_REF` holds it in CI). No t
 - CI runs on ffu's own runners, one job at a time each: `ffu-linux` (biscuit's four and FFBox's ffu containers),
   `ffu-linux-biscuit` (biscuit alone), `ffu-gpu` (any machine with a real GPU: `check` asks for `[self-hosted, ffu-gpu,
   X64]` since ffu #1290, w6781, so it runs on biscuit, LothDesktop or BEAST, whichever is free), `ffu-ffbox` (FFBox
-  alone: the fuzz nightly), `ffu-windows` (BEAST, LothDesktop), `ffu-macos` (the M3). A job waits while its machine is
+  alone: `lint`, a PR's `gate`, `check-oracle`, the fuzz nightly), `ffu-windows` (BEAST, LothDesktop), `ffu-macos` (the M3). A job waits while its machine is
   off; a queue of several minutes is normal. Which runner carries which label: `docs/ci-runners.md`.
 - **Moving an ffu CI job to a new OS or runner: run each step's exact command line from ci.yml there, wrappers
   included** (w6781, ffu #1290). w6781 measured `check`'s tests, goldens and Postgres ledger on LothDesktop (Windows)
@@ -987,14 +988,24 @@ never rewritten (`tools/check_snapshot_compat.sh BASE_REF` holds it in CI). No t
   '.runners[]|"\(.id) \(.name) \([.labels[].name]|join(","))"'`) and the undo (`-X DELETE .../labels/<label>`) to a
   person with Administration (lothsahn did it for w6786), and keep the PR that needs the label from merging until the
   list shows it.
-- **A pull request runs no macOS job; the Mac legs and `crosscompare` run after the merge** (lothsahn, w4923: "Run
-  crosscompare and the mac-only checks after merge, reverting on red"; ffu #921). On a push to main (or a dispatch)
-  ci.yml's `macos` job runs Mac clippy, tests and hashcheck, then `crosscompare`; when either is red, the `culprit`
-  job (`tools/ci-runners/postmerge_culprit.py`) bisects the merges since the last green main, reverts the culprit's
-  merge as a commit on main, comments `POSTMERGE_VERDICT` on its PR and dispatches `ci.yml verify=true`. A red main
-  `test`/`clippy` leg does not start it (those already gated the PR). A sim or platform-`cfg` change that should see
-  the Mac before it merges: `gh workflow run ci.yml -R Final-Factory/ffu --ref <branch> -f verify=true` (the full
-  set, Mac and crosscompare included). Measured, w4923: PR run wall median 45.9 -> 22.8 min, ffu-m3 queue 19.5 h/day -> 0.
+- **A pull request runs a merge gate; the whole suite runs once per batch on main** (lothsahn, w7642, 2026-12-02:
+  "Urgently bring FF1's scheme to FFU to make the factory go faster"; ffu #1486; the game repo's master batch, ported).
+  A pull request's ci.yml run is `select` (`tools/ci-runners/gate_select.py`: the crates your files touch plus their
+  direct dependents; ci.yml, Cargo.lock, `.cargo/`, `tools/ci-runners/` select every crate; `docs/` and other
+  `.github/` files none), `lint` (as before; it holds the whole-workspace clippy, so every crate compiles), `gate` (on
+  FFBox, the selected crates' test binaries, no GPU, no doctests) and the Linux `hashcheck` only when the change reaches
+  ffu-headless's crates or `golden/`. `check` (the GPU goldens), `check-oracle`, `check-release`, the Windows `test`,
+  `clippy` and `hashcheck`, and `crosscompare` run on main, one run at a time with the newest push waiting. Merge
+  your own PR on a green gate with `gh pr merge` (or `ff-pr merge`) as before; nothing is enqueued.
+  A red leg on main starts `culprit-plan` and `culprit`: the failed parts (test, release, clippy, hash) are bisected
+  over the merges since the last green main, on biscuit or on a Windows runner when only Windows is red, the culprit's
+  merge is reverted on main, its PR gets a `POSTMERGE_VERDICT` comment and `ci.yml verify=true` runs. FF Factory hands
+  the revert back to your request: land it again with the fix. So before merging a change the gate does not see whole
+  (a crate two hops from your change, the renderer's goldens, snapshots or the release build, Windows-only code, a
+  sim change on Windows), run the full set on your branch first: `gh workflow run ci.yml -R Final-Factory/ffu --ref
+  <branch> -f verify=true` (every batch leg), or the matching `ci_local.sh` job. What the gate selected is printed in
+  the `select` job's log. Before w7642 every PR ran the full set: 198 job-minutes per merged PR (measured,
+  2026-11-29..12-02, docs/ci-runners.md "The merge gate and the batch on main").
 - **Before moving an ffu job onto FFBox, set its length against FFBox's own job watchdog** (w4076): the host ends any
   job 240 minutes after it starts (ffbox `config.md` `watchdog_minutes`, `runners/lib/config.sh`), whatever the job's
   `timeout-minutes` says, and the log shows only "The runner has received a shutdown signal" and a cancelled step. The
