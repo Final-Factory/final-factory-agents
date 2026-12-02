@@ -106,6 +106,21 @@ A still of a live window on Windows (a `--connect` client, a launcher check): ru
 (beside this file) while the window runs. Never use a desktop grab: on BEAST other sandboxes' editors sit on top, and in
 w3321 the grab showed slot2's Unity and none of the client. The script uses PrintWindow on the window itself, which drew
 the client while it was covered (measured).
+That held on BEAST, not everywhere. On lothdesktop (Intel Arc B580, Vulkan), w7621 found these routes failed for an
+`ffu --new-game` window: `window_shot.ps1`'s PrintWindow and a GDI grab came back black, and the window's F12 offscreen
+copy left out the ship (all measured). What worked was a dxcam full-screen grab cropped to the client rect, in this order:
+1. `SetProcessDpiAwareness(2)`.
+2. Find the window by its own exe name, then take its client rect and `ClientToScreen`.
+3. `SetWindowPos(h, HWND_TOPMOST, 0,0,0,0, SWP_NOSIZE|SWP_NOMOVE|SWP_NOACTIVATE)` and wait 1 s.
+4. Take the full `cam.grab()` and crop it. A region grab gave no frame. Run it under `uv run --with dxcam --with
+   opencv-python-headless`.
+5. Check that `GetAncestor(WindowFromPoint(centre), GA_ROOT)` is ours. Without topmost, other sandboxes' windows covered it.
+
+**Windowed fps A/B** (a change only the window draws, such as our ship): run `ffu --size 1920x1080 --seconds 60` with a
+fresh `--saves` folder per leg. At exit the window prints one stats line, `{"mode":"window","adapter":...,"fps":...,
+"frame_ms":{"mean","p50","p95","p99","max"}}`; grep `^{"mode":"window"` from its log. `--frames N --stats` is offscreen
+and draws no ship. Interleave the legs (before, after, after, before) under one exclusive bench ticket. On a busy
+xlarge computer the rounds drift: in w7621 both sides lost 10-16 fps from round 1 to round 2 (measured).
 Each call takes about 5 s and returns a half-size grab (640x360 for a 1280x720 window, measured w3754), so a
 dozen stills need about a minute of window. Copy `ffu.exe` to a name of your own (`ffu-wNNN.exe`) and pass
 `-ProcessName ffu-wNNN`, so the grab never picks another sandbox's `ffu` window. Stills of `ffu --world --window` need
