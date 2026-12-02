@@ -305,8 +305,8 @@ Each passed review because the reviewer checked that the change worked where it 
 **Rule.** Any switch, protection, tool or layout change meant for every worker machine is built into each OS's
 installer and updater, with the per-machine values read from the machine's config (`machine.json`, the values the
 installer writes from it). A plain install, or a plain update, brings the machine to the standard. The ops worker, or a
-person by hand, only fixes a machine that broke or drifted: neither carries a standard upgrade or a feature's rollout
-step. This extends [the w6996 rule above](#one-change-for-every-worker-and-every-os-a-one-machine-fix-goes-into-the-shared-code-w6996):
+person by hand, only fixes a machine that broke: neither carries a standard upgrade or a feature's rollout step by
+hand. Running the installer or update is the standard path, whoever runs it. This extends [the w6996 rule above](#one-change-for-every-worker-and-every-os-a-one-machine-fix-goes-into-the-shared-code-w6996):
 there a hand fix found on one machine is built in afterwards; here the standard change never starts as a hand step.
 
 **Why.** lothsahn, 2026-12-02 (w7777), on bringing LothLaptop up to the other machines' protections (w7745): "When you
@@ -323,10 +323,11 @@ without it, and makes machines differ by who touched them last.
   OS, then roll out by update (the rollout after a deploy, or `ops_worker machine_update`).
 - Running the installer or the update on a machine is the standard path, by whoever runs it (w855: the ops worker
   runs it, never a person). A `send` job that makes the change by hand is not.
-- A machine that lags the others (LothLaptop missing a protection) is brought up by its installer or update. If that
-  does not get it there, the gap is in the installer: fix the installer, not the machine.
-- The ops worker's hand work is for a machine that broke or drifted. If a hand fix was needed to get it working now,
-  the installer or updater change that prevents it is the w6996 follow-up above.
+- A machine that drifted or lags the others (LothLaptop missing a protection; list_machines' baseline drift) is
+  brought up by its installer or update. If that does not get it there, the gap is in the installer: fix the
+  installer, not the machine. "It drifted" is no licence for a hand step.
+- The ops worker's hand work is for a broken machine the update cannot fix now. If a hand fix was needed to get it
+  working, the installer or updater change that prevents it is the w6996 follow-up above.
 - In FF Factory: docs/worker-install.md ("One build for every worker and every OS"), docs/ops-worker.md and the ops
   worker's brief carry the same rule (ff-factory #1877).
 
