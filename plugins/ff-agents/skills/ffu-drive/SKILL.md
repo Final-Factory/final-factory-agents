@@ -102,12 +102,21 @@ path (no look, no pack: top-down coloured quads). FFU ships no building models y
 throwaway blockout pack, `python tools/mock-w4008/blockout_gen.py` from branch `w4008-ffu-3d-mock` (34 kinds; no
 landing_zone, crafter or assembler), plus a sky pack. A kind with no model in the pack still draws as a flat tile on
 z=0 under the meshes: say so beside the still, and never invent a model for it (FF1's exported models, PLAN M2.21).
+**A still of the game as a player sees it** (w7597, ffu #1487; lothsahn: "The screenshots looked great. But the in game
+stuff looks terrible"): `ffu --new-game N --still out.png --seconds 4 --size 1600x900` (or `--continue`, or
+`--connect ADDR`). Since #1487 a player's route draws `looks/ffu.look` built into the binary with no `--look`, and its
+`--still` is the window's frame: the ship's camera, the ship, the HUD and the minimap (measured on lothdesktop: the
+still matched a PrintWindow grab of the real window). Before #1487 the player's window had no look at all (flat 8-bit
+path; the launchers, the zip and `cargo build --release` never pass `--look`) and `--new-game --still` framed the whole
+sector with no ship, so every agent still looked better than the game. Never show a `--start` scenario still with
+`--look` as "the game"; `--look none` is the flat path.
 A still of a live window on Windows (a `--connect` client, a launcher check): run `window_shot.ps1 -Out shot.png`
 (beside this file) while the window runs. Never use a desktop grab: on BEAST other sandboxes' editors sit on top, and in
 w3321 the grab showed slot2's Unity and none of the client. The script uses PrintWindow on the window itself, which drew
-the client while it was covered (measured).
-Each call takes about 5 s and returns a half-size grab (640x360 for a 1280x720 window, measured w3754), so a
-dozen stills need about a minute of window. Copy `ffu.exe` to a name of your own (`ffu-wNNN.exe`) and pass
+the client while it was covered (measured). It calls `SetProcessDPIAware` since w7597: without it, on a scaled screen
+it grabbed only the top-left part (w3754's "half-size" 640x360 of a 1280x720 window; on lothdesktop at 200 % the
+top-left quarter, 800x450 of 1600x900, measured w7597).
+Each call takes about 5 s, so a dozen stills need about a minute of window. Copy `ffu.exe` to a name of your own (`ffu-wNNN.exe`) and pass
 `-ProcessName ffu-wNNN`, so the grab never picks another sandbox's `ffu` window. Stills of `ffu --world --window` need
 a zoomed-out view (`--view x,y,8`): a world:N:2:3 station keeps its buildings in a strip at one corner, so the default
 zoom 24 at a station's centre shows empty floor (w3754: three blank stills). `--autopilot --fly-speed 10` flies
