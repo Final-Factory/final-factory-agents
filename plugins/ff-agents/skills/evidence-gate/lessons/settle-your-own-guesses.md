@@ -845,3 +845,54 @@ logon", never "at boot".
 **How to apply.** In a review or your own code, walk each failure point in order and write beside it what exists then
 and what the undo would delete; any delete by name gets a "is it there and is it mine" look first, and every step
 after the start keeps everything.
+
+## A Medium process acts on what a Low agent can reach by handle, never by path or pid (w7705, w7725, 2026-12-02)
+
+**The rule.** When the daemon (Medium) deletes, reads or kills something a Low worker can touch, a check by path or
+by pid followed by an act on that same path or pid is a race the worker wins. Open it once, check on the handle and
+act on the handle:
+
+- **Files.** `CreateFileW` with `DELETE` and `FILE_FLAG_OPEN_REPARSE_POINT`, then on that handle check: no directory
+  and no reparse attribute, one link (`GetFileInformationByHandle`), and the final path is the one expected
+  (`GetFinalPathNameByHandleW`). Then delete through it (`SetFileInformationByHandle`, `FileDispositionInfo`).
+  A path check and then `fs.rm` loses to a junction swapped in between them.
+- **Processes.** `OpenProcess` and hold the handle. On it, the parent pid (`NtQueryInformationProcess` class 0) must be
+  the daemon's own, and the command line (class 60) must still name what was started. Only then kill. A listed pid
+  can end and be reused in between, and a Low process can name itself anything. It cannot become a child of the
+  daemon.
+- **Folder labels.** A label check walks every folder up to the drive root, and through a link's real path too. A
+  parent's FILE_DELETE_CHILD lets a Low process rename a Medium child away, whatever the child's own label.
+
+**Why (2026-12-02, ff-factory #1850, ffu_runner_adopt).** Independent review rounds 6 to 8 each failed on one of
+these, in turn: a delete by path after a check (a junction race), a kill by a listed pid (pid reuse, then a planted
+command line), and a label check on the leaf folder only (a Low grandparent). Round 9 passed once all three acted
+by handle (machine/winRunnerAdopt.cs `delete` and `kill`, machine/runnerAdopt.ts `keepPathEntry`).
+
+**How to apply.** For each object a Low worker can create, rename or replace, write down how the code holds it
+between the check and the act. "By name" or "by number" in that gap is the bug. Test it on Windows: swap a junction
+in after the check, reuse a pid (a live process that does not match), and use a Medium folder inside a Low one.
+
+## Check that CI ran at the head, and compare a slow file's tests before you blame the runner (w7705, 2026-12-02)
+
+**The rule.** "CI is green" holds only for a run whose head is your head. Before you claim CI evidence or wait on it,
+check that runs exist at that commit: `gh api "repos/<o>/<r>/commits/<sha>/check-suites"`. On a fine-grained token
+the `actions/runs?head_sha=` and `branch=` filters left out runs started by hand, so read those by id. If none exist
+a few minutes after the push, GitHub may be holding the pull_request events. Start the workflows by hand on the
+branch (`gh workflow run <wf>.yml --ref <branch>`, which runs at its head), and say so in the PR.
+
+When a wall-time gate fails on a file your change does not touch, measure before you say "slow runner". Compare each
+test's time with the last run before (`node --test` prints each test's ms). If only that file's tests slowed and the
+rest of the shard ran at ratio 1.0, look at what in it is special (disk-heavy robocopy and rd legs here), and at what
+was merged in between, before you blame the runner or the change.
+
+**Why (2026-12-02, ff-factory #1850).** GitHub started no pull_request runs for #1850's pushes for about three hours,
+and w7716, w7720 and w7730 hit the same delay. A review round failed on "no CI at the head". The first Windows run
+started by hand went red on the 180 s wall cap (machineSandboxesEditors.test.ts, 206 s against 89 s 25 minutes
+before). The PR body first called it "a slow runner", from the overall slowdown alone. Measured, the 50 other
+shard-3 tests were unchanged and only that file's worktree tests were 5 to 10x slower. Main's w7744 store fetch,
+merged in between with no Windows run of its own, is off in those tests. A rerun to get green is refused by
+the w3784 hook, so splitting the file went up as a follow-up.
+
+**Also (same PR).** A regex over `icacls` output matches the whole output, folder names included. Run 46934341063's
+`mkdtemp` folder `w6865-QjNR6E` held "NR" and matched `/N[RX]/`. Anchor such a check on the label line:
+`/Mandatory Label\\[^\r\n]*\bN[RX]\b/`.
