@@ -988,6 +988,16 @@ never rewritten (`tools/check_snapshot_compat.sh BASE_REF` holds it in CI). No t
   '.runners[]|"\(.id) \(.name) \([.labels[].name]|join(","))"'`) and the undo (`-X DELETE .../labels/<label>`) to a
   person with Administration (lothsahn did it for w6786), and keep the PR that needs the label from merging until the
   list shows it.
+- **Writing tests: every test is in exactly one of seven suites** (lothsahn, w7903, 2026-12-03; ffu #1588; the rules,
+  the measured budget and the commands are in ffu's `docs/testing.md`, the list in `tools/ci-runners/test_suites.txt`).
+  `fast` (the default) and `slow` run on any OS. `slow-windows`, `slow-macos` and `slow-linux` are only for a test about
+  that OS, which is rare: a test that only does a step differently per OS (a kill, a chmod) is written to run everywhere,
+  not gated. `gpu-fast` (the default in ffu-render, ffu-client, ffu-ui, ffu-platform) and `gpu-slow` run on `ffu-gpu`
+  runners, and no GPU test may be OS-gated. A test leaves its default suite by one line in `test_suites.txt` (a binary,
+  or `<binary>::<test>`); one that takes more than a few seconds alone goes in `slow`; none asserts on wall-clock time.
+  A pull request runs `fast` on any runner labelled `ffu` (Linux or Windows) and `gpu-fast` (`gate-gpu`); main runs
+  every suite on every OS. Lint's `python3 tools/ci-runners/test_suites.py check` fails a test in two suites, anything
+  slow, GPU or OS-specific in `fast`, an OS-gated test outside its `slow-<os>` suite, and an OS-gated GPU test.
 - **A pull request runs a merge gate; the whole suite runs once per batch on main** (lothsahn, w7642, 2026-12-02:
   "Urgently bring FF1's scheme to FFU to make the factory go faster"; ffu #1486; the game repo's master batch, ported).
   A pull request's ci.yml run is `select` (`tools/ci-runners/gate_select.py`: the crates your files touch plus their
