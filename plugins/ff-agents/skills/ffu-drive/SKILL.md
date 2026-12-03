@@ -197,6 +197,10 @@ file or the source pack. A flaw that comes back round after round goes to Ben as
 near-match. The PR's `## Evidence` carries `Reference capture:` and `Art language:`, and
 `python3 <evidence-gate>/pr_evidence.py --repo Final-Factory/ffu --pr <n>` passes before you ask Ben or merge.
 
+- **FF1 stills come from a cached FF1 player, not an editor** (w7865, lothsahn: FF1 reference stills should "stop
+  queueing for hours behind LothDesktop's game sandboxes"): brief them to the FF1 route in drive-game ("FF1 reference
+  stills") and the evidence-gate visual checklist 5p: library first, else one batch for every queued request, from a
+  cached master player at High with fps per still, in any free game sandbox on an unlocked screen, no editor.
 - **Re-shoot every still after a main merge that touched the renderer, before the critic grades** (w4965, ffu #957):
   w5099 (FF1's lights and reflection probe in `mesh.wgsl` and `looks/ffu.look`) landed while the PR was open, and the
   merge moved every pair (mean change 5-20 levels a channel). The first critic had graded stills from the old shader.

@@ -423,3 +423,14 @@ For the **complete `ffauto:` command vocabulary** (every family, args, descripti
 game repo's generated **`docs/ffauto-command-reference.md`** — do not grep
 `LocalMultiplayerAutomationCommandRunner.cs`; the doc is generated from its dispatch table and
 `python scripts/generate-ffauto-reference.py --check` keeps it honest.
+
+## FF1 reference stills
+
+**FF1 stills come from a cached FF1 player, not an editor** (w7865, lothsahn: FF1 reference stills should "stop
+queueing for hours behind LothDesktop's game sandboxes"): the game repo's `scripts/stills/ff1_stills.py`
+(docs/FF1-Reference-Stills.md). `find --scene <s> --size WxH` reads its library of published FF1-at-High stills
+first; else one `run --batch` takes every queued request's shots from the newest ready master player in the
+player cache, at High, in its own data root, with fps per still, under one shared bench ticket. It runs in any
+free game sandbox on an unlocked screen (a Windows player needs a game sandbox's slot, w6348; a locked screen
+stops it with exit 6, never black frames), with the editor stopped. Only offscreen prefab renders
+(`FFUOracle.FF1ReferenceStills.RenderBatch`) need the editor; batch those in one call too.
