@@ -783,6 +783,11 @@ still or a mock goes to anyone:
    `b/words.md` under their own heading, labelled as the brief's (w3111). Read `b/words.md` before you start the critic.
    `--words` carries only the requester's own quoted words from the brief, never your design summary or description of the
    change: the pack files them as the person's (w4488: caught and rebuilt before the critic ran).
+   **A parity pass that does a list of items needs that list in `b/words.md`** (w7620, FFU's HUD against FF1): the
+   person's words named the items only as "the other six HUD items", so the pack carried no list, and the critic
+   graded every other difference from the FF1 reference (map panel, key letters, colours) BROKEN as asked. Put the
+   items in the brief's ask or Done-when lines (or the person's own list with `--words`), and say that differences
+   outside them are out of scope; check `b/words.md` names each item before the critic runs.
    **Write a pack brief's descriptions without quote marks** (w5744): quote only the person, under a `Ben's words:`
    heading or on a line that names who said it (`Ben asked: "..."`). `--brief` files every other quote as context, not
    the person's words, but in w5685 the old hint row's text and the new strings, quoted, reached the critic as Ben's and
