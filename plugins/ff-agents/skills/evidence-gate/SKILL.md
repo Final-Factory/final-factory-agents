@@ -211,6 +211,10 @@ carried over ([lesson](lessons/research-the-decision-not-the-topic.md#name-the-p
 - **Edit: copy old_string from a fresh Read** ([lesson](lessons/research-the-route-before-you-say-cant.md#edit-copy-old_string-from-a-fresh-read-w7018-2026-11-29)).
   No backslash spans (they arrive halved), the file's own tabs and line endings, a failed Edit read again and never
   guessed (47 failed in a week, w7018).
+- **A shell preamble fails closed** ([lesson](lessons/a-shell-preamble-fails-closed.md)). Never pipe or redirect an
+  `eval "$(ffu-slot take|where ...)"` (a pipe runs it in a subshell and its variables are lost; quiet it with
+  `2>/dev/null` inside the `$(...)`), and `cd "${FFU_DIR:?no ffu slot}" || exit 1`, since `cd ""` succeeds. In w7626 both
+  together let `ff-pr push` merge origin/master into an empty game sandbox branch and push it (w7916).
 - **Drive only the windows you opened** ([lesson](lessons/research-the-route-before-you-say-cant.md#drive-only-the-windows-you-opened-w1287-2026-10-14)). Before any
   computer-use click or key on a person's computer, name the app and the window id you opened in this request and pass
   that window to every call; never click, type or scroll in a window they had open (their Claude desktop app, chat,
@@ -360,7 +364,8 @@ carried over ([lesson](lessons/research-the-decision-not-the-topic.md#name-the-p
   installer's: you call them, directly or through its link or broker, and never write them ([lesson](lessons/clean-up-after-yourself.md#c-helpers-the-installer-installs-them-workers-call-them-nobody-else-writes-them-w6598)).
 - [Tool calls](checklists/tool-calls.md) (w7018): after a compaction and after a failed call: the full `mcp__…` name from
   your tool list, ToolSearch before a deferred tool (Monitor, TaskStop), no prefix on a built-in, an Edit's old_string
-  copied from a fresh Read, a schema error's field fixed to its stated limit.
+  copied from a fresh Read, a schema error's field fixed to its stated limit; and any shell call that pushes or merges
+  fails closed in the wrong checkout (an unpiped slot `eval`, `cd "${FFU_DIR:?no ffu slot}"`, w7916).
 - [Decision cards](checklists/card.md) (w7369): before `ask_person`, `waiting_on_person` or a relayed `[needs you]`: what
   the request is and why now, in plain words in `about`; what each answer does; readable from the card alone.
 - [Visual changes](checklists/visual.md)
@@ -760,6 +765,9 @@ One file each under `lessons/`: the rule, why (the incident, dated), how to appl
   itself on the first that fits. Only a blocker only they can clear (their login, password, a reboot) reaches them (w1958:
   "bring desktop-coosego back online, or say which computer may time the shield frame-rate A/B"; w847; lothsahn: "Stop
   asking to bring computers online").
+- [A shell preamble fails closed](lessons/a-shell-preamble-fails-closed.md) (w7916, after w7626, 2026-12-03): an
+  `eval "$(ffu-slot take|where ...)"` never piped (a pipe's subshell drops `FFU_DIR`), and `cd "${FFU_DIR:?no ffu slot}"`
+  (`cd ""` succeeds); `ff-pr push` ran in the game sandbox when both were missed.
 - [Research the route before you say "can't"](lessons/research-the-route-before-you-say-cant.md): before "I can't" or
   "you do it", research the route (docs, the machines and sessions already signed in, the tools), then try it or file
   it; only a concrete blocker with evidence and the smallest step only the person can take reach them (w935; w1287:
