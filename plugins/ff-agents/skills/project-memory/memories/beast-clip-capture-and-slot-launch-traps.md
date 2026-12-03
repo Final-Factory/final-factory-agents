@@ -108,3 +108,15 @@
    `concat_header()` and `concat_entry(path, seconds)`; `scripts/tests/test_feel_clip_timing.py` fails any script
    under `scripts/` that writes a plain list. Count distinct frames in a finished clip (consecutive-frame diff), not
    `nb_read_frames`: repeats count as frames.
+16. **A UI window's first frame, and timing a key press in a frame capture** (w7922, 2026-12-03, BEAST, game PR #4617).
+   - To see whether a window draws a frame at a wrong place when it opens, look at the game's own frames one by one
+     around the key press: `wopen`-style mean change in the window's region per frame, then a 1:1 strip of 6
+     consecutive frames. Both #4599's Players window (240 px) and a placement fix on top of it (550 px) drew one frame
+     at the old place before `LateUpdate` moved it; a blind clip review missed it. The fix was to lay out and place the
+     window in `Open` (`Canvas.ForceUpdateCanvases()`, then the placement).
+   - Time the key press from the first JPG on disk, not from a player-log line. The log line reached disk about 26 s
+     late once, and the F2 fired 26 s into the wrong part of the clip.
+   - `player_slots.py mine` lists nothing until the daemon has finished copying the player into the slot. Poll it; an
+     empty answer straight after a launch is not a failed launch.
+   - `ff-leftovers end` inside a leg script also ends your own foreground wait loops on that leg (they return exit 1
+     with no output). Read the leg's log afterwards instead of trusting the loop's exit code.
