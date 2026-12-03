@@ -968,19 +968,26 @@ never rewritten (`tools/check_snapshot_compat.sh BASE_REF` holds it in CI). No t
 
 ## 4. Land it: PR, CI with gh, merge your own
 
-- Before every push, merge `origin/main` in and run `ci_local.sh [PR] <body file>` (section 2) until it prints no
-  `FAIL` (w4917).
-- **`ff-pr push` merges `origin/main` itself: when it pulled in commits, run the workspace clippy on the head it pushed
-  before you wait on CI** (w5187, ffu #981). main had changed unit ids to a u64 `Id`; the merge had no text conflict,
+- **Merge `origin/main` into your PR branch only when GitHub reports a conflict, or your change needs code that just
+  landed on main; never to refresh CI or before merging** (w7947, lothsahn, 2026-12-03: "merge main only on conflict,
+  no up-to-date rule, the main batch catches the rest"). A pull_request run already tests your branch merged with main
+  as main is when the run starts, and ffu `main` requires no up-to-date branch, so a merge only to stay current buys
+  nothing and restarts your PR's whole CI: 66 of ffu's 85 PR runs in 3 hours were such merges (w7942). `ff-pr push`
+  merges main in only on a conflict (`--merge-base` when you need main's new code). A semantic clash that slips past
+  your PR's run is caught by main's batch and its `culprit` ([lesson](../evidence-gate/lessons/merge-your-own-pr.md#merge-main-into-your-pr-branch-only-on-a-conflict-w7947-2026-12-03)).
+- Before every push, run `ci_local.sh [PR] <body file>` (section 2) until it prints no `FAIL` (w4917).
+- **When `ff-pr push` merged `origin/main` in (a conflict, or `--merge-base`), run the workspace clippy on the head it
+  pushed before you wait on CI** (w5187, ffu #981). main had changed unit ids to a u64 `Id`; the merge had no text conflict,
   the PR's `Option<(Fp, u32)>` no longer type-checked, and CI went red after a 20-minute wait. `git log -1` after
   `ff-pr push` says whether it merged; then `cargo clippy --workspace --all-targets --all-features -- -D warnings`.
 - **Before `ff-pr merge`, compile the PR against today's main when main moved since its CI ran** (w5189, ffu #994).
   #994 added a field to `ffu_bake::Emissive` and went green; before it merged, w5238 put a new `Emissive { .. }` literal
   on main (material.rs:315). The merge had no text conflict, main stopped compiling (E0063) on every post-merge leg,
   and the culprit job reverted #994 (33f5e6df). A PR that adds a struct field, an enum variant or a trait method is
-  exposed: `git fetch origin && git log --oneline HEAD..origin/main | head`; when it lists commits, `git merge origin/main`
-  in the slot and run `cargo check --workspace --all-targets --all-features` (about 2 min warm) before you merge; on an
-  error, fix, push and wait on CI again.
+  exposed: `git fetch origin && git log --oneline HEAD..origin/main | head`; when it lists commits,
+  `git merge --no-commit --no-ff origin/main` in the slot, run `cargo check --workspace --all-targets --all-features`
+  (about 2 min warm), then `git merge --abort` and merge the PR when it passes: a local check, not a push (w7947). On
+  an error, commit the merge with your fix, push and wait on CI again.
 - Push your branch, `gh pr create -R Final-Factory/ffu --base main --title ... --body-file ...`, with
   `Request: wNNN` (or `Part of: wNNN`) in the body.
 - CI runs on ffu's own runners, one job at a time each: `ffu-linux` (biscuit's four and FFBox's ffu containers),
@@ -1275,7 +1282,8 @@ never rewritten (`tools/check_snapshot_compat.sh BASE_REF` holds it in CI). No t
   - Git merged them without a conflict, and each PR's CI ran before the other merged.
   - Main then held 48 rows under a 47, and `ffu-ui` failed with E0308 until ffu #382.
   - Before merging a PR that changes such a length, check `git log HEAD..origin/main -- <file>`. If main touched the
-    file since your CI ran, merge `origin/main` in and run `cargo check -p <crate>` first.
+    file since your CI ran, check the merge locally first (`git merge --no-commit --no-ff origin/main`,
+    `cargo check -p <crate>`, `git merge --abort`); push the merge only with a fix it needed (w7947).
 - **A `#[path]` on a `mod` declared inside an inline `mod tests {}` builds on Windows and fails on Linux** (w3384, ffu
   #377).
   - Its path is resolved from a folder named after the inline module (`src/follow/tests/`), which does not exist.
@@ -1616,7 +1624,8 @@ never rewritten (`tools/check_snapshot_compat.sh BASE_REF` holds it in CI). No t
   Linux and Windows check green, with the test and that request named in the PR. First read every job of that attempt
   (`gh api repos/<o>/<r>/actions/runs/<id>/attempts/1/jobs`): a `gh run cancel` also cancels jobs still queued, and
   #262's Linux `hashcheck`, queued 22 min behind busy biscuit runners, was cancelled that way without running: not
-  green. Merge `origin/main` in and push for a fresh run instead, and wait for that leg however long it queues.
+  green. Re-run that run's unfinished legs instead (`gh run rerun <id> --failed`), never a merge of main to restart
+  it (w7947), and wait for that leg however long it queues.
   - **A leg still queued or running is not green: never merge over the red with one left** (w3790, ffu #546). After the
     first-failure `ci:` wake, #546 merged with Linux `check` and `hashcheck (ffu-linux)` still queued behind biscuit, and
     Ben's orchestrator sent it back to read both legs. Right before `gh pr merge`, list the legs not yet finished and
