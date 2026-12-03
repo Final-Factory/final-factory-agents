@@ -11,9 +11,11 @@ using System; using System.Runtime.InteropServices;
 public static class FfuShot {
   [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint f);
   [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, out RECT r);
+  [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
   public struct RECT { public int L, T, R, B; }
 }
 "@
+[FfuShot]::SetProcessDPIAware() | Out-Null
 $p = Get-Process $ProcessName -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
 if (-not $p) { throw "window_shot: no $ProcessName process with a window" }
 $r = New-Object FfuShot+RECT
