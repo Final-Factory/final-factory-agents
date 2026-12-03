@@ -1023,10 +1023,10 @@ never rewritten (`tools/check_snapshot_compat.sh BASE_REF` holds it in CI). No t
   A red leg on main starts `culprit-plan` and `culprit`: the failed parts (test, release, clippy, hash) are bisected
   over the merges since the last green main, on biscuit or on a Windows runner when only Windows is red, the culprit's
   merge is reverted on main, its PR gets a `POSTMERGE_VERDICT` comment and `ci.yml verify=true` runs. FF Factory hands
-  the revert back to your request: land it again with the fix. So before merging a change the gate does not see whole
-  (a crate two hops from your change, the renderer's goldens, snapshots or the release build, Windows-only code, a
-  sim change on Windows), run the full set on your branch first: `gh workflow run ci.yml -R Final-Factory/ffu --ref
-  <branch> -f verify=true` (every batch leg), or the matching `ci_local.sh` job. What the gate selected is printed in
+  the revert back to your request: land it again with the fix. So rely on the PR's own CI: main's train runs the slow, OS-specific and cross-OS legs, and `culprit` names the PR that broke them.
+  Do not dispatch `ci.yml` (`verify=true`, or `batch=true` once ffu #1606 is in) on your PR branch as a routine step (w7944: 10 such runs held
+  5 of 8 shared runners while 22 PRs waited). A full-batch dispatch needs a reason named in your request (a CI-workflow change that can't be
+  tested otherwise), at most one per PR; for a platform worry use the matching `ci_local.sh` job. What the gate selected is printed in
   the `select` job's log. Before w7642 every PR ran the full set: 198 job-minutes per merged PR (measured,
   2026-11-29..12-02, docs/ci-runners.md "The merge gate and the batch on main").
 - **Before moving an ffu job onto FFBox, set its length against FFBox's own job watchdog** (w4076): the host ends any

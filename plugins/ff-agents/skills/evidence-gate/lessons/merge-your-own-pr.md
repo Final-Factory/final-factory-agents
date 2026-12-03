@@ -289,3 +289,12 @@ review or a `PASS` comment review from a different worker. A gate that demands A
 here. Checked 2026-11-25: no skill, checklist or script in final-factory-agents, and none in ff-factory
 (`rg "APPROVED|reviewDecision|--approve"`; `ff-pr` reads CI only), expects an APPROVED state, so nothing needed
 changing.
+
+## Don't dispatch main's full CI batch on your ffu PR branch (w7944, 2026-12-03)
+
+**Rule.** An ffu PR relies on its own CI. Main's train runs the slow, OS-specific and cross-OS legs, and `culprit` names the PR that broke one. Never run `gh workflow run ci.yml --ref <branch> -f verify=true` (or `-f batch=true`) as a routine pre-merge step. A full-batch dispatch on a branch needs a reason named in your request (e.g. a CI-workflow change that can't be tested otherwise), at most one per PR.
+
+**Why.** On 2026-12-03 at 15:38Z, 10 such runs held 5 of ffu's 8 shared `ffu` runners (about 50 jobs) while 22 PRs had not started their first job (measured, w7942). lothsahn marked it frantic. Workers took the step from ffu-build-test section 4, this checklist and ffu's docs/audio.md.
+
+**How to apply.** Before merging, check you started no `workflow run ci.yml --ref <your branch>`. Read the PR's legs and merge on green.
+
