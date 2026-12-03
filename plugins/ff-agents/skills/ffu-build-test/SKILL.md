@@ -976,6 +976,12 @@ never rewritten (`tools/check_snapshot_compat.sh BASE_REF` holds it in CI). No t
   merges main in only on a conflict (`--merge-base` when you need main's new code). A semantic clash that slips past
   your PR's run is caught by main's batch and its `culprit` ([lesson](../evidence-gate/lessons/merge-your-own-pr.md#merge-main-into-your-pr-branch-only-on-a-conflict-w7947-2026-12-03)).
 - Before every push, run `ci_local.sh [PR] <body file>` (section 2) until it prints no `FAIL` (w4917).
+- **Resolve a merge conflict in your ffu slot, not in a partial clone** (w7809): a `--filter=blob:none` clone in
+  `$TMPDIR` cannot be fetched from ("lazy fetching disabled ... could not fetch ... from promisor remote"), so its
+  merge commit never reaches the slot. Take the slot (`ffu-slot take --wait 9`), merge there, check, `ff-pr push`.
+- **A PR run cancelled in `select` with every other job skipped may have been cancelled on purpose** (w7809,
+  2026-12-03: lothsahn had queued feature-PR runs cancelled so the CI queue fixes ffu #1605 to #1607 got runners
+  first). Check `read_work` or ask your orchestrator before a `gh run rerun`; a rerun takes a runner back.
 - **When `ff-pr push` merged `origin/main` in (a conflict, or `--merge-base`), run the workspace clippy on the head it
   pushed before you wait on CI** (w5187, ffu #981). main had changed unit ids to a u64 `Id`; the merge had no text conflict,
   the PR's `Option<(Fp, u32)>` no longer type-checked, and CI went red after a 20-minute wait. `git log -1` after
