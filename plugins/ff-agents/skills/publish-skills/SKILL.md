@@ -74,7 +74,7 @@ swept `$TMPDIR` clone for two days before that rule).
 | Edit/add a skill | `plugins/<plugin>/skills/<name>/SKILL.md` (+ supporting files beside it) |
 | Edit/add a subagent role | `plugins/<plugin>/agents/<name>.md` |
 | Record a durable lesson about one system (Unity, ECS, a tool trap, a test recipe) | `plugins/ff-agents/skills/project-memory/memories/<slug>.md` **plus** one index line, in that skill's `SKILL.md` for standing feedback / ECS-Burst / localization / modding, otherwise in the matching `index-<area>.md` beside it |
-| Record a working rule: how to decide, verify or report, learned from a miss | `plugins/ff-agents/skills/evidence-gate/lessons/<slug>.md` (the rule, why with the dated incident, how to apply) **plus** one index line in that skill's `SKILL.md`, **plus** the checklist line or tool check that would have caught it. A marketing lesson goes to the ff-marketing repo's `lessons/` instead |
+| Record a working rule: how to decide, verify or report, learned from a miss | A `## <rule> (wNNN, date)` section in the closest existing `plugins/ff-agents/skills/evidence-gate/lessons/<slug>.md` (the rule, why with the dated incident, how to apply): the folder is capped at 26 files and a new file needs frontmatter (`scripts/check_lessons.py`; w7916's new file turned `validate` red), so add a file only after merging or retiring one; **plus** one index line in that skill's `SKILL.md`, **plus** the checklist line or tool check that would have caught it. A marketing lesson goes to the ff-marketing repo's `lessons/` instead |
 
 Plugins: `ff-agents` (core roles + workflow skills), `ff-speckit` (speckit-*),
 `ff-discord` (Discord roles + skills). Skill frontmatter needs `name:` and `description:`;
@@ -122,6 +122,8 @@ installed JSON parser and report the exact command. Then run the validators prov
 installed runtimes:
 
 - If Claude Code is installed, run `claude plugin validate .`.
+- Run the repo's own checks, which the `validate` workflow runs too: `python scripts/check_lessons.py` and
+  `python scripts/check_frontmatter.py` (w7916: `claude plugin validate .` passed while the lesson cap failed CI).
 - If Codex is installed, inspect `codex plugin --help`. Run its plugin validation command when
   that build exposes one. Do not invent a command from a different Codex version.
 - Codex has no standalone plugin validator on the builds seen so far. Where it does not expose
@@ -133,7 +135,9 @@ After those checks pass, stage only the intended files, commit on a branch, push
 request into `master` (`Request: wNNN` in its description when it comes from a request). Merge it
 yourself once the `validate` check is green; don't push to `master` directly (w741: 80 of 92 commits
 since 2026-09-25 went straight to master with no check run on them). The driver owns the commit,
-the push and the merge.
+the push and the merge. A shell call that waits for the run and then merges makes the merge depend on the
+conclusion (`[ "$C" = success ] && gh pr merge <n> --merge --match-head-commit <sha>`): w7916 waited for
+`status = completed`, printed `failure` and merged #1150 anyway in the same command.
 A worker session's PreToolUse hook refuses `gh pr create --base master` (it guards the *game* repo's master); this
 repo's default branch is master, so run `gh pr create` without `--base` and put the body in a file (w742).
 The same hook refuses `git switch` and `git checkout <branch>` in any clone, a `$TMPDIR` clone too, while the sandbox's
