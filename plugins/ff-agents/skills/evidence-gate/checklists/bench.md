@@ -332,3 +332,9 @@ Mechanics: the game repo's `Documentation/Bench-Lock.md`.
       player had been evicted between requests, so the stage-2 A/B ran against w7261's player and was judged against an
       older measured base). List the cache for each arm's commit first; a missing base arm is built (or the comparison
       re-based on a stated arm) before the timed run, and the PR says which base it used.
+- [ ] **A GPU frame A/B samples the GPU's clock state too** (w7842, 2026-12-03, BEAST): an ffu belt-view bench left
+      BEAST's RTX 4080 SUPER in P2 to P8 at 800 to 1,100 MHz, 30 to 39% busy, at 1280x720 and 3840x2160 alike, and
+      round GPU medians swung 6.3 to 16.7 ms, so a sub-2 ms difference there is noise. Run `nvidia-smi
+      --query-gpu=timestamp,utilization.gpu,clocks.gr,pstate --format=csv -lms 500` beside the legs; if the clock
+      never reaches its boost range, rerun with locked clocks (`nvidia-smi -lgc`, needs admin) or on a GPU-bound
+      machine before you judge a cost.
