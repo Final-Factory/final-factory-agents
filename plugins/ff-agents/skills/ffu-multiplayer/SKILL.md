@@ -208,6 +208,12 @@ $B/ffu-server replica --dir "$OUT/replica" --listen 127.0.0.1:0 --exit-on-stdin-
   `--standby-listen ADDR [--takeover-after-ms N]`: it follows the owner and fences it once it has been gone N ms.
   `ffu-server --help` has every flag; the directory (who owns which station at which epoch) is the `ffu-directory`
   crate, tested by `cargo test -p ffu-directory`.
+- **On a Windows worker, `tailscale ip -4` is refused; read the IP from the adapter** (w7697, lothdesktop,
+  2026-12-02): it prints `open \\.\pipe\ProtectedPrefix\Administrators\Tailscale\tailscaled: Access is denied.`
+  and nothing on stdout, so `IP=$(tailscale ip -4)` is empty and `ffu-server invite --address "$IP:PORT"` makes a
+  code whose host is blank: a client on the same machine still joins (`following :47716`), one elsewhere cannot.
+  Use PowerShell `(Get-NetIPAddress -AddressFamily IPv4 | ? InterfaceAlias -like '*Tailscale*').IPAddress`, and
+  check the join's stderr line names `IP:PORT` before you send the code on.
 - **Peers on a Windows machine: check the firewall *after* the server first listens.** When `ffu-server.exe` at a new
   path (`$TMPDIR/tgt/release`) first listens on `0.0.0.0`, Windows shows a firewall prompt that nobody answers. It then
   adds inbound **Block** rules named `ffu-server` for that exe path (Private and Public profiles). A Block rule beats

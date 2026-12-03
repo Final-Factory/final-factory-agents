@@ -252,6 +252,8 @@ in the built player (drive-game, "The mouse cursor in a built player"; w980).
    passes first, as in the [UI checklist](ui.md) item 35. A clip still goes inline beside the pair.
 8. **Report what you saw.** Say which frames you looked at and what they show. If the person
    reported the bug or has caught it before, put the clip in your report so they can watch it.
+   FF1 stills and fps for it at High: the game repo's `scripts/stills/ff1_stills.py` (library first, then one batch
+   from a cached player, no editor; w7865).
 
 **How review media is shown** (w1384): each clip and still goes into the report, the relay and the PR as its own
 `![name](<absolute path>)` line, which the page plays or shows inline; never a bare path or a folder

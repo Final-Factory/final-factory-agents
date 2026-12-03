@@ -809,3 +809,90 @@ origin/pre-1.0).
 **Why (2026-11-26, w6066 and w6110).** From 12:54 to 14:53Z a failover-test worker (w6066) on LothDesktop planted 16 to 96 Python busy loops at Normal priority on a 16-thread machine. The ffu CI jobs beside them (BelowNormal) slowed 10 to 25 times: crosscheck took 56.6 min against a normal 1.1 to 4.2 min, clippy 50.2 min against a normal 6.5 min, and both hit their timeouts (ff-factory PRs #1377 and #1390; w6110, ffu CI slow on LothDesktop). w6110's enforce mode now lowers agents' tools to Idle beside a job on LothDesktop; no other machine has that guard, so the test itself must be polite.
 
 **How to apply.** Before writing a hog: count the cores, check for runners (`list_machines`, the CI runner processes), set the cap and priority in the hog's launch line, and write the time bound beside it. A CI job that suddenly runs many times slower or times out while an agent's load test runs beside it is this, not a code regression: read the machine's load first.
+
+## A rollback removes only what it can prove it made, and nothing once a start was asked for (w7650, 2026-12-02)
+
+**Rule.** Tooling that installs something and undoes itself on failure (a daemon operation, an installer wrapper):
+
+- **Checks fail closed.** An existence check that cannot be read (a listing that exits non-zero, an empty listing, a
+  process census that throws) refuses and changes nothing; only a listing that came back and lacks the name counts as
+  "not there".
+- **Undo deletes only what it proves it made.** Before deleting a task, a service or a folder by name, look again: is
+  it there now, and does its definition name what this run made (`schtasks /query /tn <name> /xml` names the folder)?
+  A thing of that name made by hand meanwhile, or never made because the step failed early, is not deleted, and the
+  answer says honestly what was and was not removed.
+- **No undo from the start on.** From the moment the start is asked for (`schtasks /run`, `Start-Service`, a spawn),
+  whatever it answers (a timeout, an error after the start), the thing may run: keep it, answer `failed`, name what
+  is kept. "Keep it if I can see it running" is no guard: a runner's listener shows seconds after the start, and a
+  cached process list (FF Factory's daemon caches it up to 5 s) answers "not running" on the first look.
+- **Test the guard with what production sees.** A fake that shows the process on the first look proves nothing; the
+  test has it never appear, and checks the folder and the task are kept.
+
+**Why (2026-12-02, w7650, ff-factory #1839, ffu_runner_adopt).** Two review rounds failed on exactly this: round 2
+(a task check that failed open, an undo after the start), round 4 (a "kept only if a listener is seen after a failed
+`/run`" guard that is dead in production behind the cached census, and an undo that deleted a task the installer never
+made and then told the person to remove a task that did not exist).
+
+**Windows scheduled tasks, facts found on the way (sourced).** `schtasks /create` leaves a task's battery defaults on:
+it will not start on battery and stops when a laptop unplugs (TaskSettings.DisallowStartIfOnBatteries,
+https://learn.microsoft.com/en-us/windows/win32/taskschd/tasksettings-disallowstartifonbatteries); set both false with
+`Set-ScheduledTask` or the XML. A non-admin user may register a logon trigger only for themselves (MS-TSCH 3.2.5.1.1,
+https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/d90eccec-83e9-450c-b144-17633c47be9a), and
+`/it` runs only while that user is logged on
+(https://learn.microsoft.com/en-us/windows/win32/TaskSchd/security-contexts-for-running-tasks): such a task is "after
+logon", never "at boot".
+
+**How to apply.** In a review or your own code, walk each failure point in order and write beside it what exists then
+and what the undo would delete; any delete by name gets a "is it there and is it mine" look first, and every step
+after the start keeps everything.
+
+## A Medium process acts on what a Low agent can reach by handle, never by path or pid (w7705, w7725, 2026-12-02)
+
+**The rule.** When the daemon (Medium) deletes, reads or kills something a Low worker can touch, a check by path or
+by pid followed by an act on that same path or pid is a race the worker wins. Open it once, check on the handle and
+act on the handle:
+
+- **Files.** `CreateFileW` with `DELETE` and `FILE_FLAG_OPEN_REPARSE_POINT`, then on that handle check: no directory
+  and no reparse attribute, one link (`GetFileInformationByHandle`), and the final path is the one expected
+  (`GetFinalPathNameByHandleW`). Then delete through it (`SetFileInformationByHandle`, `FileDispositionInfo`).
+  A path check and then `fs.rm` loses to a junction swapped in between them.
+- **Processes.** `OpenProcess` and hold the handle. On it, the parent pid (`NtQueryInformationProcess` class 0) must be
+  the daemon's own, and the command line (class 60) must still name what was started. Only then kill. A listed pid
+  can end and be reused in between, and a Low process can name itself anything. It cannot become a child of the
+  daemon.
+- **Folder labels.** A label check walks every folder up to the drive root, and through a link's real path too. A
+  parent's FILE_DELETE_CHILD lets a Low process rename a Medium child away, whatever the child's own label.
+
+**Why (2026-12-02, ff-factory #1850, ffu_runner_adopt).** Independent review rounds 6 to 8 each failed on one of
+these, in turn: a delete by path after a check (a junction race), a kill by a listed pid (pid reuse, then a planted
+command line), and a label check on the leaf folder only (a Low grandparent). Round 9 passed once all three acted
+by handle (machine/winRunnerAdopt.cs `delete` and `kill`, machine/runnerAdopt.ts `keepPathEntry`).
+
+**How to apply.** For each object a Low worker can create, rename or replace, write down how the code holds it
+between the check and the act. "By name" or "by number" in that gap is the bug. Test it on Windows: swap a junction
+in after the check, reuse a pid (a live process that does not match), and use a Medium folder inside a Low one.
+
+## Check that CI ran at the head, and compare a slow file's tests before you blame the runner (w7705, 2026-12-02)
+
+**The rule.** "CI is green" holds only for a run whose head is your head. Before you claim CI evidence or wait on it,
+check that runs exist at that commit: `gh api "repos/<o>/<r>/commits/<sha>/check-suites"`. On a fine-grained token
+the `actions/runs?head_sha=` and `branch=` filters left out runs started by hand, so read those by id. If none exist
+a few minutes after the push, GitHub may be holding the pull_request events. Start the workflows by hand on the
+branch (`gh workflow run <wf>.yml --ref <branch>`, which runs at its head), and say so in the PR.
+
+When a wall-time gate fails on a file your change does not touch, measure before you say "slow runner". Compare each
+test's time with the last run before (`node --test` prints each test's ms). If only that file's tests slowed and the
+rest of the shard ran at ratio 1.0, look at what in it is special (disk-heavy robocopy and rd legs here), and at what
+was merged in between, before you blame the runner or the change.
+
+**Why (2026-12-02, ff-factory #1850).** GitHub started no pull_request runs for #1850's pushes for about three hours,
+and w7716, w7720 and w7730 hit the same delay. A review round failed on "no CI at the head". The first Windows run
+started by hand went red on the 180 s wall cap (machineSandboxesEditors.test.ts, 206 s against 89 s 25 minutes
+before). The PR body first called it "a slow runner", from the overall slowdown alone. Measured, the 50 other
+shard-3 tests were unchanged and only that file's worktree tests were 5 to 10x slower. Main's w7744 store fetch,
+merged in between with no Windows run of its own, is off in those tests. A rerun to get green is refused by
+the w3784 hook, so splitting the file went up as a follow-up.
+
+**Also (same PR).** A regex over `icacls` output matches the whole output, folder names included. Run 46934341063's
+`mkdtemp` folder `w6865-QjNR6E` held "NR" and matched `/N[RX]/`. Anchor such a check on the label line:
+`/Mandatory Label\\[^\r\n]*\bN[RX]\b/`.

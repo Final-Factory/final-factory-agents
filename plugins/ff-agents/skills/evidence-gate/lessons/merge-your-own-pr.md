@@ -289,3 +289,19 @@ review or a `PASS` comment review from a different worker. A gate that demands A
 here. Checked 2026-11-25: no skill, checklist or script in final-factory-agents, and none in ff-factory
 (`rg "APPROVED|reviewDecision|--approve"`; `ff-pr` reads CI only), expects an APPROVED state, so nothing needed
 changing.
+
+## Don't dispatch main's full CI batch on your ffu PR branch (w7944, 2026-12-03)
+
+**Rule.** An ffu PR relies on its own CI. Main's train runs the slow, OS-specific and cross-OS legs, and `culprit` names the PR that broke one. Never run `gh workflow run ci.yml --ref <branch> -f verify=true` (or `-f batch=true`) as a routine pre-merge step. A full-batch dispatch on a branch needs a reason named in your request (e.g. a CI-workflow change that can't be tested otherwise), at most one per PR.
+
+**Why.** On 2026-12-03 at 15:38Z, 10 such runs held 5 of ffu's 8 shared `ffu` runners (about 50 jobs) while 22 PRs had not started their first job (measured, w7942). lothsahn marked it frantic. Workers took the step from ffu-build-test section 4, this checklist and ffu's docs/audio.md.
+
+**How to apply.** Before merging, check you started no `workflow run ci.yml --ref <your branch>`. Read the PR's legs and merge on green.
+
+## Merge main into your PR branch only on a conflict (w7947, 2026-12-03)
+
+**Rule.** Merge `origin/main` (or `origin/master`) into a pull request's branch only when GitHub reports a conflict, or when the PR needs code that has just landed on the base. Never to refresh CI, to "stay current", or as a step before merging. `ff-pr push` merges the base only on a conflict since ff-factory #1902; `--merge-base` asks for it when you need the new code.
+
+**Why.** lothsahn, 2026-12-03: "merge main only on conflict, no up-to-date rule, the main batch catches the rest". A pull_request run already tests the branch merged with the base as the base is when the run starts. ffu `main` has no branch protection or ruleset, and FinalFactory `master`'s required check has `strict: false` (read 2026-12-03), so nothing refuses a branch that is behind. Merging main in only restarts that PR's whole CI, and with 40 open PRs each merge to main started up to 40 runs: of ffu's 85 PR runs in the 3 hours to 15:38 UTC, 66 were started by merges of main into PR branches (measured, w7942). A semantic clash that a PR's run cannot see (a new struct field on main, a list length both sides changed) is caught by main's batch, whose `culprit` names and reverts the merge that broke it.
+
+**How to apply.** Before a push that holds a merge of the base, name the conflict or the commit you need. If you can't, drop the merge while it is unpushed (`git reset --hard ORIG_HEAD`). To check that your PR still builds on today's main, merge locally with `git merge --no-commit --no-ff origin/main`, build, then `git merge --abort`; push that merge only with a fix it needed. A cancelled or stale run is re-run (`gh run rerun`), never restarted with a merge of main.

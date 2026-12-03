@@ -211,6 +211,10 @@ carried over ([lesson](lessons/research-the-decision-not-the-topic.md#name-the-p
 - **Edit: copy old_string from a fresh Read** ([lesson](lessons/research-the-route-before-you-say-cant.md#edit-copy-old_string-from-a-fresh-read-w7018-2026-11-29)).
   No backslash spans (they arrive halved), the file's own tabs and line endings, a failed Edit read again and never
   guessed (47 failed in a week, w7018).
+- **A shell preamble fails closed** ([lesson](lessons/research-the-route-before-you-say-cant.md#never-pipe-an-eval-that-sets-your-shells-variables-and-guard-every-cd-into-one-w7916-after-w7626-2026-12-03)). Never pipe or redirect an
+  `eval "$(ffu-slot take|where ...)"` (a pipe runs it in a subshell and its variables are lost; quiet it with
+  `2>/dev/null` inside the `$(...)`), and `cd "${FFU_DIR:?no ffu slot}" || exit 1`, since `cd ""` succeeds. In w7626 both
+  together let `ff-pr push` merge origin/master into an empty game sandbox branch and push it (w7916).
 - **Drive only the windows you opened** ([lesson](lessons/research-the-route-before-you-say-cant.md#drive-only-the-windows-you-opened-w1287-2026-10-14)). Before any
   computer-use click or key on a person's computer, name the app and the window id you opened in this request and pass
   that window to every call; never click, type or scroll in a window they had open (their Claude desktop app, chat,
@@ -360,7 +364,8 @@ carried over ([lesson](lessons/research-the-decision-not-the-topic.md#name-the-p
   installer's: you call them, directly or through its link or broker, and never write them ([lesson](lessons/clean-up-after-yourself.md#c-helpers-the-installer-installs-them-workers-call-them-nobody-else-writes-them-w6598)).
 - [Tool calls](checklists/tool-calls.md) (w7018): after a compaction and after a failed call: the full `mcp__…` name from
   your tool list, ToolSearch before a deferred tool (Monitor, TaskStop), no prefix on a built-in, an Edit's old_string
-  copied from a fresh Read, a schema error's field fixed to its stated limit.
+  copied from a fresh Read, a schema error's field fixed to its stated limit; and any shell call that pushes or merges
+  fails closed in the wrong checkout (an unpiped slot `eval`, `cd "${FFU_DIR:?no ffu slot}"`, w7916).
 - [Decision cards](checklists/card.md) (w7369): before `ask_person`, `waiting_on_person` or a relayed `[needs you]`: what
   the request is and why now, in plain words in `about`; what each answer does; readable from the card alone.
 - [Visual changes](checklists/visual.md)
@@ -378,7 +383,9 @@ carried over ([lesson](lessons/research-the-decision-not-the-topic.md#name-the-p
 - [Merges](checklists/merge.md), with `pr_evidence.py` for the pull request's `## Evidence` section; a worker, machine, installer,
   CI-script or runner-tooling change also answers its `## Platforms` question: Windows, macOS and Linux, the missing
   capability if one is left out, a rollout that ends on for all, and a one-machine fix built into the shared code or
-  installer (w6996, [lesson](lessons/clean-up-after-yourself.md#one-change-for-every-worker-and-every-os-a-one-machine-fix-goes-into-the-shared-code-w6996))
+  installer (w6996, [lesson](lessons/clean-up-after-yourself.md#one-change-for-every-worker-and-every-os-a-one-machine-fix-goes-into-the-shared-code-w6996)),
+  and "Does this rollout need an ops-worker or hand step on any machine? If yes, move it into the installer or updater."
+  (w7777, [lesson](lessons/clean-up-after-yourself.md#standard-upgrades-go-through-the-installer-and-updater-only-the-ops-workers-hand-work-only-fixes-problems-w7777))
 - [Balance changes](checklists/balance.md) (w1440): enemy, combat, spawn, economy or research numbers: the game repo's
   `BAL-*` stages on players of the base and the branch, `balance_lane.py compare` in a `## Balance` section (`Stages:`,
   the table, `Flags:`, `Baseline:`), or `No curve change: <why>`; `pr_evidence.py` fails an enemy, combat or spawn change
@@ -413,6 +420,7 @@ carried over ([lesson](lessons/research-the-decision-not-the-topic.md#name-the-p
 One file each under `lessons/`: the rule, why (the incident, dated), how to apply.
 
 - [One change for every worker and every OS](lessons/clean-up-after-yourself.md#one-change-for-every-worker-and-every-os-a-one-machine-fix-goes-into-the-shared-code-w6996) (lothsahn, 2026-11-29, w6996): a worker, machine, installer, CI-script or runner-tooling change is built for Windows, macOS and Linux together; an OS is left out only for a missing capability shown in the PR; a staged rollout ends on for every worker and OS; machines differ only in their config files; a fix found on one machine goes into the shared code, installer or updater, never stays a hand fix there (ffu #1207 and #1224, w5616).
+- [Standard upgrades go through the installer and updater only; the ops worker's hand work only fixes problems](lessons/clean-up-after-yourself.md#standard-upgrades-go-through-the-installer-and-updater-only-the-ops-workers-hand-work-only-fixes-problems-w7777) (lothsahn, 2026-12-02, w7777): a switch, protection, tool or layout change meant for every worker is built into each OS's installer and updater with per-machine values from the machine's config, so a plain install or update brings a machine to the standard; a drifted or lagging machine is brought up by its update; the ops worker or a person by hand only fixes a broken machine the update cannot fix now, never carries a standard upgrade or rollout step.
 - [C: helpers are installed by the installer, called by workers, written by nobody else](lessons/clean-up-after-yourself.md#c-helpers-the-installer-installs-them-workers-call-them-nobody-else-writes-them-w6598) (lothsahn,
   2026-11-27, w6598): the C: rule stops data leaving the system drive and changes to it, not running a helper; workers
   write only inside ffw, read no data off C:, and call the installer's helpers (`C:\ProgramData\ffsb-helpers`, or its
@@ -479,6 +487,8 @@ One file each under `lessons/`: the rule, why (the incident, dated), how to appl
   a PR that adds or changes a model without a filled `Scale:` line (checklist 5k), and the critic asks "is it in scale
   with its neighbours?".
 - [No merge before the review](lessons/merge-your-own-pr.md#no-merge-before-the-review-913-2026-10-02): "pending" is not done.
+- [Merge main into your PR branch only on a conflict](lessons/merge-your-own-pr.md#merge-main-into-your-pr-branch-only-on-a-conflict-w7947-2026-12-03) (w7947): never to refresh CI or before merging; main's batch catches the rest.
+- [Don't dispatch main's full CI batch on an ffu PR branch](lessons/merge-your-own-pr.md#dont-dispatch-mains-full-ci-batch-on-your-ffu-pr-branch-w7944-2026-12-03) (w7944): rely on the PR's CI; one named-reason dispatch at most.
 - [Merge your own pull request](lessons/merge-your-own-pr.md): verified and green means merge;
   hold only for exceptional risk or a timing reason, and say which and when. A save version bump with its old-save load test green is not a risk (Ben, 2026-10-23, w1826: backwards compatibility is the gate). mechanics: check `git branch --show-current` after a wait, gate `gh pr merge` on a passing check: in an FF Factory worker `ff-pr merge`, one call (w1478; its vault token cannot read checks and the guard refuses `gh pr checks`, w2015); elsewhere `gh pr checks N && gh pr merge N --match-head-commit <sha>` (exit 8 is pending; w864), post the verdict only from the newest ff-agents (w807); a red check that is not your change, and `not our ref` at checkout ([section](lessons/merge-your-own-pr.md#a-red-check-that-is-not-your-change-read-the-failing-test-then-the-cause-w1337-2026-10-15), w1337).
 - [Port to pre-1.0 only hangs, crashes, desyncs or what was asked](lessons/whats-in-a-players-build-is-checked-by-running-it.md#port-to-pre-10-only-hangs-crashes-desyncs-or-what-the-request-names-w6507-2026-11-27):
@@ -757,6 +767,9 @@ One file each under `lessons/`: the rule, why (the incident, dated), how to appl
   itself on the first that fits. Only a blocker only they can clear (their login, password, a reboot) reaches them (w1958:
   "bring desktop-coosego back online, or say which computer may time the shield frame-rate A/B"; w847; lothsahn: "Stop
   asking to bring computers online").
+- [A shell preamble fails closed](lessons/research-the-route-before-you-say-cant.md#never-pipe-an-eval-that-sets-your-shells-variables-and-guard-every-cd-into-one-w7916-after-w7626-2026-12-03) (w7916, after w7626, 2026-12-03): an
+  `eval "$(ffu-slot take|where ...)"` never piped (a pipe's subshell drops `FFU_DIR`), and `cd "${FFU_DIR:?no ffu slot}"`
+  (`cd ""` succeeds); `ff-pr push` ran in the game sandbox when both were missed.
 - [Research the route before you say "can't"](lessons/research-the-route-before-you-say-cant.md): before "I can't" or
   "you do it", research the route (docs, the machines and sessions already signed in, the tools), then try it or file
   it; only a concrete blocker with evidence and the smallest step only the person can take reach them (w935; w1287:
@@ -840,3 +853,6 @@ The week's cases replayed against it: [replay-2026-10-02.md](replay-2026-10-02.m
 - [A flake rate counts only failures at an unchanged test](lessons/settle-your-own-guesses.md#a-flake-rate-counts-only-failures-at-an-unchanged-test-w5454-2026-11-24) (lothsahn's flake list, w5454, 2026-11-24): every "fp" of 11 mobile-station cases was a local run while the test was being edited or the editor was broken; diff `runs.changes` between the failure and the next pass.
 - [An old line's runner needs master's whole module set, not a hand-picked list](lessons/settle-your-own-guesses.md#an-old-lines-runner-needs-masters-whole-module-set-not-a-hand-picked-list-w6154-2026-11-26) (lothsahn, w6154, 2026-11-26): master's ffnightly.py, lab.py and player_slots.py on pre-1.0 48f1fbab failed on `import winstop`; overlay with `scripts/nightly/use_master_runner.sh apply`, and `restore` after the run.
 - [A load test must not saturate a machine that hosts CI runners](lessons/settle-your-own-guesses.md#a-load-test-must-not-saturate-a-machine-that-hosts-ci-runners-w6164-2026-11-26) (w6164, w6066, w6110, 2026-11-26): 16 to 96 Normal-priority busy loops on a 16-thread LothDesktop slowed ffu CI (BelowNormal) 10 to 25 times, to timeouts; cap hogs at cores/2, run them Idle (`start /low`, nice 19), bound their time, prefer a machine without runners ([bench checklist](checklists/bench.md)).
+- [A rollback removes only what it can prove it made, and nothing once a start was asked for](lessons/settle-your-own-guesses.md#a-rollback-removes-only-what-it-can-prove-it-made-and-nothing-once-a-start-was-asked-for-w7650-2026-12-02) (w7650, ff-factory #1839, 2026-12-02): checks fail closed; undo deletes a task or folder only if it is there and names what this run made; from `schtasks /run` on keep everything (a cached process list cannot prove "not running"); `schtasks /create` tasks keep the AC-only battery defaults.
+- [A Medium process acts on what a Low agent can reach by handle, never by path or pid](lessons/settle-your-own-guesses.md#a-medium-process-acts-on-what-a-low-agent-can-reach-by-handle-never-by-path-or-pid-w7705-w7725-2026-12-02) (w7705, w7725, ff-factory #1850, 2026-12-02): delete by handle after checking its final path and link count, kill on a held handle after checking parent pid and command line, and walk label checks to the drive root; review rounds 6 to 8 failed on each.
+- [Check that CI ran at the head, and compare a slow file's tests before you blame the runner](lessons/settle-your-own-guesses.md#check-that-ci-ran-at-the-head-and-compare-a-slow-files-tests-before-you-blame-the-runner-w7705-2026-12-02) (w7705, 2026-12-02): read the head's check-suites; GitHub held pull_request events for about three hours, so start the workflows with `gh workflow run --ref <branch>`; a wall-gate red is compared test by test with the last run first; anchor icacls regexes on the label line.

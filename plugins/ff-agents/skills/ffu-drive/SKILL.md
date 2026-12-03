@@ -116,7 +116,25 @@ w3321 the grab showed slot2's Unity and none of the client. The script uses Prin
 the client while it was covered (measured). It calls `SetProcessDPIAware` since w7597: without it, on a scaled screen
 it grabbed only the top-left part (w3754's "half-size" 640x360 of a 1280x720 window; on lothdesktop at 200 % the
 top-left quarter, 800x450 of 1600x900, measured w7597).
-Each call takes about 5 s, so a dozen stills need about a minute of window. Copy `ffu.exe` to a name of your own (`ffu-wNNN.exe`) and pass
+That held on BEAST, not everywhere. On lothdesktop (Intel Arc B580, Vulkan), w7621 found these routes failed for an
+`ffu --new-game` window: `window_shot.ps1`'s PrintWindow and a GDI grab came back black, and the window's F12 offscreen
+copy left out the ship (all measured). What worked was a dxcam full-screen grab cropped to the client rect, in this order:
+1. `SetProcessDpiAwareness(2)`.
+2. Find the window by its own exe name, then take its client rect and `ClientToScreen`.
+3. `SetWindowPos(h, HWND_TOPMOST, 0,0,0,0, SWP_NOSIZE|SWP_NOMOVE|SWP_NOACTIVATE)` and wait 1 s.
+4. Take the full `cam.grab()` and crop it. A region grab gave no frame. Run it under `uv run --with dxcam --with
+   opencv-python-headless`.
+5. Check that `GetAncestor(WindowFromPoint(centre), GA_ROOT)` is ours. Without topmost, other sandboxes' windows covered it.
+6. Wake the display first (w7810, BEAST): with the monitor asleep, `cam.grab()` returned None every time ("no frame")
+   while the window drew 60 fps. Call `SetThreadExecutionState(ES_DISPLAY_REQUIRED|ES_CONTINUOUS)` and nudge the mouse
+   one pixel (`mouse_event` MOVE +1, then -1), wait about 3 s, then grab; that gave the full 1920x1080 client (measured).
+
+**Windowed fps A/B** (a change only the window draws, such as our ship): run `ffu --size 1920x1080 --seconds 60` with a
+fresh `--saves` folder per leg. At exit the window prints one stats line, `{"mode":"window","adapter":...,"fps":...,
+"frame_ms":{"mean","p50","p95","p99","max"}}`; grep `^{"mode":"window"` from its log. `--frames N --stats` is offscreen
+and draws no ship. Interleave the legs (before, after, after, before) under one exclusive bench ticket. On a busy
+xlarge computer the rounds drift: in w7621 both sides lost 10-16 fps from round 1 to round 2 (measured).
+A `window_shot.ps1` call takes about 5 s, so a dozen stills need about a minute of window. Copy `ffu.exe` to a name of your own (`ffu-wNNN.exe`) and pass
 `-ProcessName ffu-wNNN`, so the grab never picks another sandbox's `ffu` window. Stills of `ffu --world --window` need
 a zoomed-out view (`--view x,y,8`): a world:N:2:3 station keeps its buildings in a strip at one corner, so the default
 zoom 24 at a station's centre shows empty floor (w3754: three blank stills). `--autopilot --fly-speed 10` flies
@@ -188,6 +206,10 @@ file or the source pack. A flaw that comes back round after round goes to Ben as
 near-match. The PR's `## Evidence` carries `Reference capture:` and `Art language:`, and
 `python3 <evidence-gate>/pr_evidence.py --repo Final-Factory/ffu --pr <n>` passes before you ask Ben or merge.
 
+- **FF1 stills come from a cached FF1 player, not an editor** (w7865, lothsahn: FF1 reference stills should "stop
+  queueing for hours behind LothDesktop's game sandboxes"): brief them to the FF1 route in drive-game ("FF1 reference
+  stills") and the evidence-gate visual checklist 5p: library first, else one batch for every queued request, from a
+  cached master player at High with fps per still, in any free game sandbox on an unlocked screen, no editor.
 - **Re-shoot every still after a main merge that touched the renderer, before the critic grades** (w4965, ffu #957):
   w5099 (FF1's lights and reflection probe in `mesh.wgsl` and `looks/ffu.look`) landed while the PR was open, and the
   merge moved every pair (mean change 5-20 levels a channel). The first critic had graded stills from the old shader.

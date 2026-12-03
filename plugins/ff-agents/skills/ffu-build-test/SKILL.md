@@ -55,9 +55,16 @@ whole verification. The repo's own `CLAUDE.md` is binding and longer; this skill
   `eval "$(ffu-slot where)"` and use `$FFU_DIR`; before any checkout or switch, `git branch --show-current` must be the
   branch you took and `git status --short` must hold only your edits. Uncommitted files you did not write mean the wrong
   checkout: stop, put back what you moved (`git reflog`), and touch nothing else.
-  Write it `cd "$FFU_DIR" || exit 1` (w5476): after a wait on another PR the worker's slot had been released and
-  retaken, `ffu-slot where` printed nothing, the bare `cd` failed and the call's `git fetch` and `git merge origin/main` ran
-  in the game sandbox instead (no harm: `origin/main` does not exist there). Then `ffu-slot take --branch <yours>` again.
+  Write it `cd "${FFU_DIR:?no ffu slot}" || exit 1` (w5476, w7916): after a wait on another PR the worker's slot had
+  been released and retaken, `ffu-slot where` printed nothing, the bare `cd` failed and the call's `git fetch` and
+  `git merge origin/main` ran in the game sandbox instead (no harm: `origin/main` does not exist there). Then
+  `ffu-slot take --branch <yours>` again. A plain `cd "$FFU_DIR"` is not enough: with `FFU_DIR` empty, `cd ""` succeeds
+  and stays where it is; `${FFU_DIR:?…}` makes an empty or unset value an error.
+- **Never pipe or redirect the `eval "$(ffu-slot take|where ...)"` line** (w7916, after w7626): `eval "$(ffu-slot take
+  --branch <b>)" 2>&1 | tail -2` runs the eval in a pipeline subshell, so `FFU_DIR` and `CARGO_TARGET_DIR` never reach
+  your shell. In w7626 the next `cd "$FFU_DIR"` was `cd ""`, which succeeded, and `ff-pr push` ran in the game sandbox:
+  it merged origin/master into the empty `sandbox/slot2-w7626` and pushed it. To quiet it, put the redirect inside the
+  `$(...)`: `eval "$(ffu-slot take --branch <b> 2>/dev/null)"`, on a line of its own.
   `ff-pr merge` and `ff-pr status` act on the branch checked out where they run (w5656, ffu #1159): resumed after CI,
   w5656 ran `ff-pr merge` in its remembered slot2, by then w5472's `w5472-turrets-shields`, and only a refused
   `gh pr merge` stopped it merging that PR. On resume, run `eval "$(ffu-slot take --branch <yours>)"` first, or read and
@@ -116,6 +123,13 @@ whole verification. The repo's own `CLAUDE.md` is binding and longer; this skill
   On BEAST `cargo` is on PATH (`~/.cargo/bin`) and cmake is Visual Studio's:
   `export PATH="/c/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin:$PATH"`
   (measured, w2895 M2.17b).
+  **SDL3 under Visual Studio 2026's MSBuild can crash in its file tracker**: `error MSB4018: The "GetOutOfDateItems"
+  task failed unexpectedly ... System.IndexOutOfRangeException ... FileTracker.FileIsUnderNormalizedPath` (or the
+  "CL" task), on `SDL3_test.vcxproj` and `SDL_uclibc.vcxproj`, then "build script failed" for `sdl3-sys`. Build with
+  `TrackFileAccess=false cargo build ...` after deleting that crate's CMake folder
+  (`cmd //c "rd /s /q <target>\\release\\build\\sdl3-sys-<hash>\\out\\build"`, the hash from the error line): with
+  the old `.tlog` files left in place the flag alone still failed, and a clean folder without the flag failed too
+  (lothdesktop slot3, 2026-12-02, w7697; w7663 and w7694 hit it the same day). Pointing TMP/TEMP elsewhere did not help.
   On biscuit (Linux) a worker shell has neither `cargo` nor `python` on PATH: `export PATH=$HOME/.cargo/bin:$PATH`
   and call `python3` (the bench queue script too). A backgrounded `nohup cargo build` or
   `nohup python ...` then dies with exit 127 and leaves an empty log: w3432 lost 10 min believing a bench ticket was
@@ -612,6 +626,12 @@ whole verification. The repo's own `CLAUDE.md` is binding and longer; this skill
 
 ## 2. The checks, in CI's order
 
+**`cargo test` that ends "could not execute process `.../node.exe .../.cargo/ffu-test-runner.ts ...` (never
+executed) ... Access is denied. (os error 5)" ran no test** (w7620): the slot's test runner (w7904's
+`.cargo/config.toml` `runner`) is out of that sandbox's reach. It is not a test failure, and not a pass. Build the
+test binaries with `cargo test <spec> --no-run --message-format=json`, take each `"executable"`, and run it from
+`crates/<crate>` (cargo's working folder for a test), reading its `test result:` line.
+
 **Before every ffu push, run `ci_local.sh` (beside this file) in your checkout, after merging `origin/main` in** (ben,
 w4917: ffu PR #876 went red on a CI step its worker had not run; in w4889 running every step caught a failing
 `ffu-client` test before the push). It reads `.github/workflows/ci.yml` at your HEAD and runs every step of its `lint`
@@ -669,7 +689,8 @@ bash "$FF_SKILLS/ffu-build-test/ci_local.sh" [PR] [BODY_FILE]   # Codex/no FF_SK
   `CARGO_INCREMENTAL` and `CARGO_PROFILE_DEV_DEBUG` are left out so your warm target is reused (`--ci-cargo-env` keeps
   them); the lavapipe step's `lavapipe-captures/` moves out of your tree into the run folder it names.
 - It does not run the `test`, `clippy`, `hashcheck`, `crosscompare` or `check-release` jobs (other OSes and release
-  builds); hashcheck and crosscheck by hand, below, when your change touches the sim.
+  builds); hashcheck and crosscheck by hand, below, when your change touches the sim. Since w7642 a pull request's own
+  CI runs only the merge gate (section 4), so `ci_local.sh`'s check job is the whole-workspace test run before merge.
 
 The same steps by hand, for reading or running one:
 
@@ -947,25 +968,38 @@ never rewritten (`tools/check_snapshot_compat.sh BASE_REF` holds it in CI). No t
 
 ## 4. Land it: PR, CI with gh, merge your own
 
-- Before every push, merge `origin/main` in and run `ci_local.sh [PR] <body file>` (section 2) until it prints no
-  `FAIL` (w4917).
-- **`ff-pr push` merges `origin/main` itself: when it pulled in commits, run the workspace clippy on the head it pushed
-  before you wait on CI** (w5187, ffu #981). main had changed unit ids to a u64 `Id`; the merge had no text conflict,
+- **Merge `origin/main` into your PR branch only when GitHub reports a conflict, or your change needs code that just
+  landed on main; never to refresh CI or before merging** (w7947, lothsahn, 2026-12-03: "merge main only on conflict,
+  no up-to-date rule, the main batch catches the rest"). A pull_request run already tests your branch merged with main
+  as main is when the run starts, and ffu `main` requires no up-to-date branch, so a merge only to stay current buys
+  nothing and restarts your PR's whole CI: 66 of ffu's 85 PR runs in 3 hours were such merges (w7942). `ff-pr push`
+  merges main in only on a conflict (`--merge-base` when you need main's new code). A semantic clash that slips past
+  your PR's run is caught by main's batch and its `culprit` ([lesson](../evidence-gate/lessons/merge-your-own-pr.md#merge-main-into-your-pr-branch-only-on-a-conflict-w7947-2026-12-03)).
+- Before every push, run `ci_local.sh [PR] <body file>` (section 2) until it prints no `FAIL` (w4917).
+- **Resolve a merge conflict in your ffu slot, not in a partial clone** (w7809): a `--filter=blob:none` clone in
+  `$TMPDIR` cannot be fetched from ("lazy fetching disabled ... could not fetch ... from promisor remote"), so its
+  merge commit never reaches the slot. Take the slot (`ffu-slot take --wait 9`), merge there, check, `ff-pr push`.
+- **A PR run cancelled in `select` with every other job skipped may have been cancelled on purpose** (w7809,
+  2026-12-03: lothsahn had queued feature-PR runs cancelled so the CI queue fixes ffu #1605 to #1607 got runners
+  first). Check `read_work` or ask your orchestrator before a `gh run rerun`; a rerun takes a runner back.
+- **When `ff-pr push` merged `origin/main` in (a conflict, or `--merge-base`), run the workspace clippy on the head it
+  pushed before you wait on CI** (w5187, ffu #981). main had changed unit ids to a u64 `Id`; the merge had no text conflict,
   the PR's `Option<(Fp, u32)>` no longer type-checked, and CI went red after a 20-minute wait. `git log -1` after
   `ff-pr push` says whether it merged; then `cargo clippy --workspace --all-targets --all-features -- -D warnings`.
 - **Before `ff-pr merge`, compile the PR against today's main when main moved since its CI ran** (w5189, ffu #994).
   #994 added a field to `ffu_bake::Emissive` and went green; before it merged, w5238 put a new `Emissive { .. }` literal
   on main (material.rs:315). The merge had no text conflict, main stopped compiling (E0063) on every post-merge leg,
   and the culprit job reverted #994 (33f5e6df). A PR that adds a struct field, an enum variant or a trait method is
-  exposed: `git fetch origin && git log --oneline HEAD..origin/main | head`; when it lists commits, `git merge origin/main`
-  in the slot and run `cargo check --workspace --all-targets --all-features` (about 2 min warm) before you merge; on an
-  error, fix, push and wait on CI again.
+  exposed: `git fetch origin && git log --oneline HEAD..origin/main | head`; when it lists commits,
+  `git merge --no-commit --no-ff origin/main` in the slot, run `cargo check --workspace --all-targets --all-features`
+  (about 2 min warm), then `git merge --abort` and merge the PR when it passes: a local check, not a push (w7947). On
+  an error, commit the merge with your fix, push and wait on CI again.
 - Push your branch, `gh pr create -R Final-Factory/ffu --base main --title ... --body-file ...`, with
   `Request: wNNN` (or `Part of: wNNN`) in the body.
 - CI runs on ffu's own runners, one job at a time each: `ffu-linux` (biscuit's four and FFBox's ffu containers),
   `ffu-linux-biscuit` (biscuit alone), `ffu-gpu` (any machine with a real GPU: `check` asks for `[self-hosted, ffu-gpu,
   X64]` since ffu #1290, w6781, so it runs on biscuit, LothDesktop or BEAST, whichever is free), `ffu-ffbox` (FFBox
-  alone: the fuzz nightly), `ffu-windows` (BEAST, LothDesktop), `ffu-macos` (the M3). A job waits while its machine is
+  alone: `lint`, a PR's `gate`, `check-oracle`, the fuzz nightly), `ffu-windows` (BEAST, LothDesktop), `ffu-macos` (the M3). A job waits while its machine is
   off; a queue of several minutes is normal. Which runner carries which label: `docs/ci-runners.md`.
 - **Moving an ffu CI job to a new OS or runner: run each step's exact command line from ci.yml there, wrappers
   included** (w6781, ffu #1290). w6781 measured `check`'s tests, goldens and Postgres ledger on LothDesktop (Windows)
@@ -980,14 +1014,34 @@ never rewritten (`tools/check_snapshot_compat.sh BASE_REF` holds it in CI). No t
   '.runners[]|"\(.id) \(.name) \([.labels[].name]|join(","))"'`) and the undo (`-X DELETE .../labels/<label>`) to a
   person with Administration (lothsahn did it for w6786), and keep the PR that needs the label from merging until the
   list shows it.
-- **A pull request runs no macOS job; the Mac legs and `crosscompare` run after the merge** (lothsahn, w4923: "Run
-  crosscompare and the mac-only checks after merge, reverting on red"; ffu #921). On a push to main (or a dispatch)
-  ci.yml's `macos` job runs Mac clippy, tests and hashcheck, then `crosscompare`; when either is red, the `culprit`
-  job (`tools/ci-runners/postmerge_culprit.py`) bisects the merges since the last green main, reverts the culprit's
-  merge as a commit on main, comments `POSTMERGE_VERDICT` on its PR and dispatches `ci.yml verify=true`. A red main
-  `test`/`clippy` leg does not start it (those already gated the PR). A sim or platform-`cfg` change that should see
-  the Mac before it merges: `gh workflow run ci.yml -R Final-Factory/ffu --ref <branch> -f verify=true` (the full
-  set, Mac and crosscompare included). Measured, w4923: PR run wall median 45.9 -> 22.8 min, ffu-m3 queue 19.5 h/day -> 0.
+- **Writing tests: every test is in exactly one of seven suites** (lothsahn, w7903, 2026-12-03; ffu #1588; the rules,
+  the measured budget and the commands are in ffu's `docs/testing.md`, the list in `tools/ci-runners/test_suites.txt`).
+  `fast` (the default) and `slow` run on any OS. `slow-windows`, `slow-macos` and `slow-linux` are only for a test about
+  that OS, which is rare: a test that only does a step differently per OS (a kill, a chmod) is written to run everywhere,
+  not gated. `gpu-fast` (the default in ffu-render, ffu-client, ffu-ui, ffu-platform) and `gpu-slow` run on `ffu-gpu`
+  runners, and no GPU test may be OS-gated. A test leaves its default suite by one line in `test_suites.txt` (a binary,
+  or `<binary>::<test>`); one that takes more than a few seconds alone goes in `slow`; none asserts on wall-clock time.
+  A pull request runs `fast` on any runner labelled `ffu` (Linux or Windows) and `gpu-fast` (`gate-gpu`); main runs
+  every suite on every OS. Lint's `python3 tools/ci-runners/test_suites.py check` fails a test in two suites, anything
+  slow, GPU or OS-specific in `fast`, an OS-gated test outside its `slow-<os>` suite, and an OS-gated GPU test.
+- **A pull request runs a merge gate; the whole suite runs once per batch on main** (lothsahn, w7642, 2026-12-02:
+  "Urgently bring FF1's scheme to FFU to make the factory go faster"; ffu #1486; the game repo's master batch, ported).
+  A pull request's ci.yml run is `select` (`tools/ci-runners/gate_select.py`: the crates your files touch plus their
+  direct dependents; ci.yml, Cargo.lock, `.cargo/`, `tools/ci-runners/` select every crate; `docs/` and other
+  `.github/` files none), `lint` (as before; it holds the whole-workspace clippy, so every crate compiles), `gate` (on
+  FFBox, the selected crates' test binaries, no GPU, no doctests) and the Linux `hashcheck` only when the change reaches
+  ffu-headless's crates or `golden/`. `check` (the GPU goldens), `check-oracle`, `check-release`, the Windows `test`,
+  `clippy` and `hashcheck`, and `crosscompare` run on main, one run at a time with the newest push waiting. Merge
+  your own PR on a green gate with `gh pr merge` (or `ff-pr merge`) as before; nothing is enqueued.
+  A red leg on main starts `culprit-plan` and `culprit`: the failed parts (test, release, clippy, hash) are bisected
+  over the merges since the last green main, on biscuit or on a Windows runner when only Windows is red, the culprit's
+  merge is reverted on main, its PR gets a `POSTMERGE_VERDICT` comment and `ci.yml verify=true` runs. FF Factory hands
+  the revert back to your request: land it again with the fix. So rely on the PR's own CI: main's train runs the slow, OS-specific and cross-OS legs, and `culprit` names the PR that broke them.
+  Do not dispatch `ci.yml` (`verify=true`, or `batch=true` once ffu #1606 is in) on your PR branch as a routine step (w7944: 10 such runs held
+  5 of 8 shared runners while 22 PRs waited). A full-batch dispatch needs a reason named in your request (a CI-workflow change that can't be
+  tested otherwise), at most one per PR; for a platform worry use the matching `ci_local.sh` job. What the gate selected is printed in
+  the `select` job's log. Before w7642 every PR ran the full set: 198 job-minutes per merged PR (measured,
+  2026-11-29..12-02, docs/ci-runners.md "The merge gate and the batch on main").
 - **Before moving an ffu job onto FFBox, set its length against FFBox's own job watchdog** (w4076): the host ends any
   job 240 minutes after it starts (ffbox `config.md` `watchdog_minutes`, `runners/lib/config.sh`), whatever the job's
   `timeout-minutes` says, and the log shows only "The runner has received a shutdown signal" and a cancelled step. The
@@ -1234,7 +1288,8 @@ never rewritten (`tools/check_snapshot_compat.sh BASE_REF` holds it in CI). No t
   - Git merged them without a conflict, and each PR's CI ran before the other merged.
   - Main then held 48 rows under a 47, and `ffu-ui` failed with E0308 until ffu #382.
   - Before merging a PR that changes such a length, check `git log HEAD..origin/main -- <file>`. If main touched the
-    file since your CI ran, merge `origin/main` in and run `cargo check -p <crate>` first.
+    file since your CI ran, check the merge locally first (`git merge --no-commit --no-ff origin/main`,
+    `cargo check -p <crate>`, `git merge --abort`); push the merge only with a fix it needed (w7947).
 - **A `#[path]` on a `mod` declared inside an inline `mod tests {}` builds on Windows and fails on Linux** (w3384, ffu
   #377).
   - Its path is resolved from a folder named after the inline module (`src/follow/tests/`), which does not exist.
@@ -1575,7 +1630,8 @@ never rewritten (`tools/check_snapshot_compat.sh BASE_REF` holds it in CI). No t
   Linux and Windows check green, with the test and that request named in the PR. First read every job of that attempt
   (`gh api repos/<o>/<r>/actions/runs/<id>/attempts/1/jobs`): a `gh run cancel` also cancels jobs still queued, and
   #262's Linux `hashcheck`, queued 22 min behind busy biscuit runners, was cancelled that way without running: not
-  green. Merge `origin/main` in and push for a fresh run instead, and wait for that leg however long it queues.
+  green. Re-run that run's unfinished legs instead (`gh run rerun <id> --failed`), never a merge of main to restart
+  it (w7947), and wait for that leg however long it queues.
   - **A leg still queued or running is not green: never merge over the red with one left** (w3790, ffu #546). After the
     first-failure `ci:` wake, #546 merged with Linux `check` and `hashcheck (ffu-linux)` still queued behind biscuit, and
     Ben's orchestrator sent it back to read both legs. Right before `gh pr merge`, list the legs not yet finished and

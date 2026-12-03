@@ -766,6 +766,18 @@ class MovedTest(unittest.TestCase):
         self.assertEqual([u["path"] for u in grown["moved"][0]["parts"]], [f"{GP}/BuildInfoPanel/Parent"])
         self.assertIn("x +48, y +0 px, size +97 x +0 px", ul.describe_move(grown["moved"][0]))
 
+    def test_a_world_marker_that_left_the_screen_is_not_gone(self):
+        # w7922: a ship's name tag follows its ship; the after tour's ship stood elsewhere, so the tag read as gone
+        tag = [el("PlayerNameTagController/NameTag0", [600, 380, 690, 412])]
+        result = ul.moves(self.census(tag), self.census(), markers=["PlayerNameTagController/NameTag*"])
+        self.assertEqual(result["gone"], [])
+        self.assertEqual(result["markers_gone"], [f"{GP}/PlayerNameTagController"])
+        lines = ul.moved_lines([result], 4.0, "test")
+        self.assertTrue(lines[0].startswith("Moved: 0 element move(s)"), lines[0])
+        self.assertTrue(any("world marker at" in s and "PlayerNameTagController" in s for s in lines[1:]), lines)
+        # without the list it is gone like any other element
+        self.assertEqual(ul.moves(self.census(tag), self.census())["gone"], [f"{GP}/PlayerNameTagController"])
+
     def test_a_world_marker_is_listed_apart_not_counted(self):
         # w3263: the map search's rings follow the map camera and pulse; at another phase they read as moves nobody asked for
         rings = lambda r: [el("MapSearchRings/Ring/Pulse", [600 - r, 700 - r, 600 + r, 700 + r])]
