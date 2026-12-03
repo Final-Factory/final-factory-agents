@@ -851,6 +851,13 @@ def moves(before: dict, after: dict, move_px: float = 4.0, pins: list | None = N
             reparented.append((block, target))
             gone.remove(block)
             new.remove(target)
+    # A world marker that left the screen with what it follows (a ship's name tag, w7922) is not a gone element either.
+    def all_marked(block: str) -> bool:
+        paths = [k[0] for k in old if block_of(k[0], 2) == block]
+        return bool(markers) and bool(paths) and all(opened_prefix(p, markers) for p in paths)
+
+    marked_gone = [b for b in gone if all_marked(b)]
+    gone = [b for b in gone if b not in marked_gone]
     covered = []
     for block in list(gone):
         named = [p for p in pins or [] if under_canvas(block) == f"GamePanels/{p['element']}"]
@@ -864,7 +871,7 @@ def moves(before: dict, after: dict, move_px: float = 4.0, pins: list | None = N
     if layout_of(before) != layout:
         raise ValueError(f"the before census is {layout_of(before)} and the after one {layout}: compare the same layout")
     return {"moved": sorted(blocks.values(), key=biggest), "gone": gone, "new": new, "reparented": reparented,
-            "covered": covered, "markers": marked, "screen": f"{int(w)}x{int(h)} {layout}"}
+            "covered": covered, "markers": marked, "markers_gone": marked_gone, "screen": f"{int(w)}x{int(h)} {layout}"}
 
 
 def reparent_target(block: str, old: dict, now: dict, same) -> str | None:
@@ -962,6 +969,9 @@ def moved_lines(results: list[dict], move_px: float, how: str) -> list[str]:
         for unit in r.get("markers", []):
             lines.append(f"  (world marker at {r['screen']}, follows the map camera, not counted: {under_canvas(unit['path'])}: "
                          f"{describe_move(unit)})")
+        for path in r.get("markers_gone", []):
+            lines.append(f"  (world marker at {r['screen']}, follows its world spot off the screen, not counted: "
+                         f"{under_canvas(path)})")
         for old_path, new_path in r.get("reparented", []):
             lines.append(f"  (reparented at {r['screen']}, the same place, not counted: {under_canvas(old_path)} -> "
                          f"{under_canvas(new_path)})")
