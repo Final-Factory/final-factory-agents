@@ -626,6 +626,12 @@ whole verification. The repo's own `CLAUDE.md` is binding and longer; this skill
 
 ## 2. The checks, in CI's order
 
+**`cargo test` that ends "could not execute process `.../node.exe .../.cargo/ffu-test-runner.ts ...` (never
+executed) ... Access is denied. (os error 5)" ran no test** (w7620): the slot's test runner (w7904's
+`.cargo/config.toml` `runner`) is out of that sandbox's reach. It is not a test failure, and not a pass. Build the
+test binaries with `cargo test <spec> --no-run --message-format=json`, take each `"executable"`, and run it from
+`crates/<crate>` (cargo's working folder for a test), reading its `test result:` line.
+
 **Before every ffu push, run `ci_local.sh` (beside this file) in your checkout, after merging `origin/main` in** (ben,
 w4917: ffu PR #876 went red on a CI step its worker had not run; in w4889 running every step caught a failing
 `ffu-client` test before the push). It reads `.github/workflows/ci.yml` at your HEAD and runs every step of its `lint`
