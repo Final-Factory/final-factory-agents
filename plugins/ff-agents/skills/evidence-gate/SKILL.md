@@ -211,7 +211,7 @@ carried over ([lesson](lessons/research-the-decision-not-the-topic.md#name-the-p
 - **Edit: copy old_string from a fresh Read** ([lesson](lessons/research-the-route-before-you-say-cant.md#edit-copy-old_string-from-a-fresh-read-w7018-2026-11-29)).
   No backslash spans (they arrive halved), the file's own tabs and line endings, a failed Edit read again and never
   guessed (47 failed in a week, w7018).
-- **A shell preamble fails closed** ([lesson](lessons/a-shell-preamble-fails-closed.md)). Never pipe or redirect an
+- **A shell preamble fails closed** ([lesson](lessons/research-the-route-before-you-say-cant.md#never-pipe-an-eval-that-sets-your-shells-variables-and-guard-every-cd-into-one-w7916-after-w7626-2026-12-03)). Never pipe or redirect an
   `eval "$(ffu-slot take|where ...)"` (a pipe runs it in a subshell and its variables are lost; quiet it with
   `2>/dev/null` inside the `$(...)`), and `cd "${FFU_DIR:?no ffu slot}" || exit 1`, since `cd ""` succeeds. In w7626 both
   together let `ff-pr push` merge origin/master into an empty game sandbox branch and push it (w7916).
@@ -765,7 +765,7 @@ One file each under `lessons/`: the rule, why (the incident, dated), how to appl
   itself on the first that fits. Only a blocker only they can clear (their login, password, a reboot) reaches them (w1958:
   "bring desktop-coosego back online, or say which computer may time the shield frame-rate A/B"; w847; lothsahn: "Stop
   asking to bring computers online").
-- [A shell preamble fails closed](lessons/a-shell-preamble-fails-closed.md) (w7916, after w7626, 2026-12-03): an
+- [A shell preamble fails closed](lessons/research-the-route-before-you-say-cant.md#never-pipe-an-eval-that-sets-your-shells-variables-and-guard-every-cd-into-one-w7916-after-w7626-2026-12-03) (w7916, after w7626, 2026-12-03): an
   `eval "$(ffu-slot take|where ...)"` never piped (a pipe's subshell drops `FFU_DIR`), and `cd "${FFU_DIR:?no ffu slot}"`
   (`cd ""` succeeds); `ff-pr push` ran in the game sandbox when both were missed.
 - [Research the route before you say "can't"](lessons/research-the-route-before-you-say-cant.md): before "I can't" or

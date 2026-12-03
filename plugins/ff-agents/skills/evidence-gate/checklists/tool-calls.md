@@ -23,4 +23,4 @@ Edits did not find their text
    w7626). Any time, not only after a compaction: the `eval "$(ffu-slot take|where ...)"` line stands alone, never
    piped (`| tail` runs it in a subshell and drops `FFU_DIR`); quiet it inside the `$(...)` (`2>/dev/null`); `cd` as
    `cd "${FFU_DIR:?no ffu slot}" || exit 1`, since `cd ""` succeeds
-   ([lesson](../lessons/a-shell-preamble-fails-closed.md)).
+   ([lesson](../lessons/research-the-route-before-you-say-cant.md#never-pipe-an-eval-that-sets-your-shells-variables-and-guard-every-cd-into-one-w7916-after-w7626-2026-12-03)).
