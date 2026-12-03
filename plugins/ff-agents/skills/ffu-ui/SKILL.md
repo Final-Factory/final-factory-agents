@@ -138,6 +138,19 @@ B's 189 the models crossed the inspector's text (measured). Convert a mock's CSS
 0.55^2.2 = 69 of 255), measure the show-through on a still over the world, and keep a button opaque: a focus fill of
 accent-over-alpha came out darker than an unfocused button (UI critic round 2).
 
+## The full map's panels are solid (w7809, ffu #1593)
+
+- **Since w7619 the full map's canvas is clear and draws over the 3D world**, so the bodies a player sees behind it are
+  the world's own stars, planets and Black Holes. Glass (kind 5) over them showed a planet sharp in a filter row; with
+  `blur_behind` covering `map_ui` it still showed as a grey glow (ui-critic rounds 2 and 3). The full map's renderer
+  takes `Theme::solid()` (panel, card and field at alpha 255); every other panel stays glass. Check any new panel over
+  the map with a 4x crop of its rows on a map still, not only its tree.
+- **`ffu --map --still` draws the full map through `ui`, not `map_ui`**: in `stills.rs` and `clip.rs`, `map_ui` is the
+  minimap, while in the window (`frame_loop.rs`) `map_ui` is the full map. A theme change made on the stills' `map_ui`
+  gave a byte-identical still. Diff the before and after still before a critic round.
+- **Cut a canvas body out of a panel by the panel's chamfered shape, not its rectangle** (`Node::cuts`, `chamfered()`):
+  whole-rectangle cuts left a dark square past each cut corner (critic round 1).
+
 ## Focus: an accent outline and corner brackets, in a gap the row leaves
 
 Since w4105 (ffu #776, r197's style B) a shaped control has an outline primitive: the focused button's outline is
