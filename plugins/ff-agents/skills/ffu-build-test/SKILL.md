@@ -55,9 +55,16 @@ whole verification. The repo's own `CLAUDE.md` is binding and longer; this skill
   `eval "$(ffu-slot where)"` and use `$FFU_DIR`; before any checkout or switch, `git branch --show-current` must be the
   branch you took and `git status --short` must hold only your edits. Uncommitted files you did not write mean the wrong
   checkout: stop, put back what you moved (`git reflog`), and touch nothing else.
-  Write it `cd "$FFU_DIR" || exit 1` (w5476): after a wait on another PR the worker's slot had been released and
-  retaken, `ffu-slot where` printed nothing, the bare `cd` failed and the call's `git fetch` and `git merge origin/main` ran
-  in the game sandbox instead (no harm: `origin/main` does not exist there). Then `ffu-slot take --branch <yours>` again.
+  Write it `cd "${FFU_DIR:?no ffu slot}" || exit 1` (w5476, w7916): after a wait on another PR the worker's slot had
+  been released and retaken, `ffu-slot where` printed nothing, the bare `cd` failed and the call's `git fetch` and
+  `git merge origin/main` ran in the game sandbox instead (no harm: `origin/main` does not exist there). Then
+  `ffu-slot take --branch <yours>` again. A plain `cd "$FFU_DIR"` is not enough: with `FFU_DIR` empty, `cd ""` succeeds
+  and stays where it is; `${FFU_DIR:?…}` makes an empty or unset value an error.
+- **Never pipe or redirect the `eval "$(ffu-slot take|where ...)"` line** (w7916, after w7626): `eval "$(ffu-slot take
+  --branch <b>)" 2>&1 | tail -2` runs the eval in a pipeline subshell, so `FFU_DIR` and `CARGO_TARGET_DIR` never reach
+  your shell. In w7626 the next `cd "$FFU_DIR"` was `cd ""`, which succeeded, and `ff-pr push` ran in the game sandbox:
+  it merged origin/master into the empty `sandbox/slot2-w7626` and pushed it. To quiet it, put the redirect inside the
+  `$(...)`: `eval "$(ffu-slot take --branch <b> 2>/dev/null)"`, on a line of its own.
   `ff-pr merge` and `ff-pr status` act on the branch checked out where they run (w5656, ffu #1159): resumed after CI,
   w5656 ran `ff-pr merge` in its remembered slot2, by then w5472's `w5472-turrets-shields`, and only a refused
   `gh pr merge` stopped it merging that PR. On resume, run `eval "$(ffu-slot take --branch <yours>)"` first, or read and

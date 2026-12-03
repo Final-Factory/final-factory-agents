@@ -19,3 +19,8 @@ Edits did not find their text
    ([lesson](../lessons/research-the-route-before-you-say-cant.md#edit-copy-old_string-from-a-fresh-read-w7018-2026-11-29)).
 6. **A schema error names the field.** Read the field's description for its limit (a title of at most 120
    characters, a question of at most 300) and fix that field. Don't resend the call as it was.
+7. **A shell call that pushes, merges or commits fails closed when it is in the wrong checkout** (w7916, after
+   w7626). Any time, not only after a compaction: the `eval "$(ffu-slot take|where ...)"` line stands alone, never
+   piped (`| tail` runs it in a subshell and drops `FFU_DIR`); quiet it inside the `$(...)` (`2>/dev/null`); `cd` as
+   `cd "${FFU_DIR:?no ffu slot}" || exit 1`, since `cd ""` succeeds
+   ([lesson](../lessons/a-shell-preamble-fails-closed.md)).
