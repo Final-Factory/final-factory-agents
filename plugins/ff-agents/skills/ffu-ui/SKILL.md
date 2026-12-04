@@ -128,6 +128,12 @@ step, then the sector shows the change.
   icons carry a pure-white fringe at low alpha (436 of the Bat's 460 edge pixels); filtered as straight alpha at one
   mip level it showed as white specks at 25 px. Keep any new texture with soft edges premultiplied in linear light,
   and judge an icon change at 8x against an area-filtered downscale of its source on the card colour.
+- **Icon contrast is lifted in the shader, never in FF1's art** (w7936, ffu #1615). `render.rs` `floor_gamma` reads the
+  icon's atlas cell on the CPU and finds the power under 1 that brings its median pixel (by luminance) to 3.3:1 on its
+  tile; `ui.wgsl` raises the art's light to it (cached per cell, draw and tile; `Spec::floor` opts a node in). A spent
+  ability floored as a whole read as a grey card, and cut down to a ring as a missing sprite (both UGLY): draw it as a
+  dark square with the strokes lifted to grey. Give the ui-critic the measure (median by luminance against the tile,
+  count text left out): its own per-channel, box-median script read 2.2 where the brief's measure read 3.6.
 
 ## A theme's alpha blends in linear light
 
