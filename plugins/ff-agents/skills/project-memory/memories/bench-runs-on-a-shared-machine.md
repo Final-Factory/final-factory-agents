@@ -103,4 +103,16 @@ metadata:
    messages and wake_me get through machine holds, and its wake_me fires early when the ticket goes. Keep the timed
    helper in a `run_in_background` task (never `nohup` or detached) and end the turn only with a wake_me for it.
 
+11. **A detached `unity-slot --bench exclusive` run can start before its CI-free turn, and `--count 0` holds no ticket**
+   (w7870, LothDesktop, 2026-12-04, FFU A/B of ffu #1499). From a worker shell `bench_queue.py timed` failed with
+   PermissionError on the queue's lock (the shell's integrity label cannot write it), so the route that worked was
+   `unity-slot run --count 1 --bench exclusive --detach --log <f> -- bash legs.sh`. `--count 0` ran the script with no
+   ticket at all ("inside a run that holds 0 slot(s)"). With `--count 1` the first ticket's script ran its first legs while
+   the daemon log still said `CI jobs here: 2 running`; the log of the run showed only "waiting for CI jobs to end", and
+   those legs were 4 to 15 times slower (frame p50 34.6 ms against 2.2 ms). Before using a leg, check the daemon log
+   (`grep <ticket> <daemon>/logs/daemon.log*`) for `CI jobs here: 0 running` before the leg's start time, log the
+   time of each leg, and drop the legs before it. Other sessions' cargo and rustc builds are only warned
+   (`bench quiet: ... would suspend ... (warn-only)`), so interleave A and B (A B B A) to share that load. A connected clip's
+   local server must outlive the slowed clip (server stdin open for clip seconds + 300), or the leg loses its result.
+
 Related: [[beast-shared-machine-perf-ab-side-by-side]], [[profile-a-save-top-systems]].
