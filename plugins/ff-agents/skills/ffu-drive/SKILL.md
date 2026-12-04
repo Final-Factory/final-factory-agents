@@ -274,6 +274,12 @@ near-match. The PR's `## Evidence` carries `Reference capture:` and `Art languag
   --seconds 5`: its last JSON line (`"mode":"clip"`) has `render_and_readback_ms` p50, mean and p99 over 300 frames
   (`--fps` is refused without `--connect`). Check one still of the framing first: the default gallery view at a low
   tilt is a thin line of models (lothdesktop Arc B580, measured).
+- **Time motion (a spin rate, a period) from the offscreen clip, not a connected one** (w8020). A connected clip
+  (`--connect`/`--continue ... --clip`) schedules frames on wall time: on a busy machine it falls behind (its end
+  line's `late`: 531 of 900 on BEAST), then draws late frames back to back to catch up, so motion in the video looks
+  slow in spells while the game's frame clock is fine (a first critic called the woken obelisk's spin "different from
+  FF1" for this). `ffu --start <snap> --clip out.mp4 --seconds 30 --view x,y,zoom` steps a fixed 60 fps clock: the
+  woken obelisk measured 15°/s there, frames matching every 24.0 s, as FF1's.
 - **Colours are numbers, not hex**: `#` starts a comment in a look file.
 
 ## The edit-to-running loop (hot reload)
