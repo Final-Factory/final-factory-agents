@@ -123,6 +123,13 @@ Recording notes:
   and the old nightly player may ignore `-screen-width`: `ffprobe` every clip's size before comparing two. It must run in the logged-in desktop
   session: from a shell outside it (session 0, or the ops worker's ssh; a worker's own ssh is refused, w7344), launch it
   with `schtasks /create ... /it` then `schtasks /run`.
+  **A hand-rolled `dxcam` capture needs OpenCV and a real-time writer** (w8070, BEAST, 2026-12-03). `dxcam.create(
+  output_color="RGB")` imports `cv2` for the colour convert: run it `--with opencv-python-headless`, or the first
+  grab raises inside the capture thread and a script that waits for the first frame hangs with no error (two FF1 takes
+  captured nothing). Wrap the thread's body in a try that prints, and give the wait a timeout. Write frame k as the
+  latest grab at `t0 + k/60`, repeating the last frame when a grab is late (`grab` returns None when nothing changed):
+  a loop that writes one frame per grab and catches up in bursts made a "60 fps" mp4 that played 25-40 fps stretches
+  fast (3130 frames over 52 s). Count the fresh grabs per 4 s to read the game's own frame rate.
 - **Windows, a desktop shared with other agents (w1058, lothdesktop)**: record the window, not the screen:
   `ffmpeg -init_hw_device d3d11va -filter_complex "gfxcapture=hwnd=<hwnd>:max_framerate=60:capture_cursor=0,hwdownload,format=bgra,fps=60"`
   (Windows Graphics Capture, ffmpeg 8+) records the player's own client area whatever covers it. Other sandboxes'
