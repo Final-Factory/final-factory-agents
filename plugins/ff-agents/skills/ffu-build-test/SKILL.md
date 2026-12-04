@@ -1034,9 +1034,12 @@ never rewritten (`tools/check_snapshot_compat.sh BASE_REF` holds it in CI). No t
   `clippy` and `hashcheck`, and `crosscompare` run on main, one run at a time with the newest push waiting. Merge
   your own PR on a green gate with `gh pr merge` (or `ff-pr merge`) as before; nothing is enqueued.
   A red leg on main starts `culprit-plan` and `culprit`: the failed parts (test, release, clippy, hash) are bisected
-  over the merges since the last green main, on biscuit or on a Windows runner when only Windows is red, the culprit's
-  merge is reverted on main, its PR gets a `POSTMERGE_VERDICT` comment and `ci.yml verify=true` runs. FF Factory hands
-  the revert back to your request: land it again with the fix. So rely on the PR's own CI: main's train runs the slow, OS-specific and cross-OS legs, and `culprit` names the PR that broke them.
+  over the merges since the last green main, on biscuit or on a Windows runner when only Windows is red, and the
+  culprit's PR is named (`POSTMERGE_VERDICT` `named`) and gets a comment; a check that hangs names no culprit. The job
+  pushes nothing to main (w7754, ffu #1676, as the game repo): FF Factory opens GitHub's revert of the PR as a pull
+  request, merges it on green and tells your request. Do not revert it yourself: wait for that revert PR to merge
+  (`blocked_on` it), then land the fix again from main. Revert by hand only when FF Factory tells you its revert could
+  not open or cannot merge. So rely on the PR's own CI: main's train runs the slow, OS-specific and cross-OS legs, and `culprit` names the PR that broke them.
   Do not dispatch `ci.yml` (`verify=true`, or `batch=true` once ffu #1606 is in) on your PR branch as a routine step (w7944: 10 such runs held
   5 of 8 shared runners while 22 PRs waited). A full-batch dispatch needs a reason named in your request (a CI-workflow change that can't be
   tested otherwise), at most one per PR; for a platform worry use the matching `ci_local.sh` job. What the gate selected is printed in
