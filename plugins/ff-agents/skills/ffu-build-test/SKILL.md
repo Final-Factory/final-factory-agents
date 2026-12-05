@@ -243,7 +243,7 @@ whole verification. The repo's own `CLAUDE.md` is binding and longer; this skill
   long Windows TMP** (w5187, ffu #981): "crash monitor: specified path is too long" from a worker's
   `V:/ffw/tmp/ffa-<session>` temp folder, not your change. Rerun it alone with a short TMP (`TMP=V:/ffw/tmp/p<N>
   TEMP=V:/ffw/tmp/p<N> cargo test --workspace --all-features --locked --test peers <name>`): it passed, and say so in the PR evidence.
-  `ci_local.sh`'s lint-14 (`tools/test_postmerge_culprit.py`) fails the same way on BEAST (w5488, ffu #1088): 6 of 11
+  `tools/test_postmerge_culprit.py` (then `ci_local.sh`'s lint-14) fails the same way on BEAST (w5488, ffu #1088): 6 of 11
   errors, `RuntimeError: git ('init', '-q', '--bare', ...)` with an empty stderr, under `F:\ffw\tmp\ffa-<session>`;
   with `TMP=TEMP='F:\ffw\tmp\p<N>'` it passed 11 of 11 (297 s, measured). Run `ci_local.sh` with a short TMP and TEMP.
 - **Main can stop compiling with no conflict anywhere: look for its open fix PR and wait on it** (w5488, ffu #1088).
@@ -660,7 +660,7 @@ bash "$FF_SKILLS/ffu-build-test/ci_local.sh" [PR] [BODY_FILE]   # Codex/no FF_SK
   and prints the last 30 lines of every failed step. Every step runs after a failure too, so one run names every red.
   Exit 0 all passed, 1 a step failed, 2 no plan. On ffu main c919026a on lothdesktop it planned 30 steps, ran 15 and
   all passed in about 25 min with a warm slot target: clippy 26 s, the test build 269 s, `cargo test --workspace` 994 s,
-  the lavapipe step 189 s (measured, w4917). `--jobs lint` alone took under 2 min.
+  the lavapipe step 189 s (measured, w4917).
 - It skips only runner upkeep, each with its reason on the `SKIP` line: PATH and temp setup, `actions/*`, `rustup
   toolchain install`, `keep_target.sh`, `runner_health.sh`; and on Windows and macOS `sweep_target_test.sh` (`--all`
   runs it). It puts cargo (`CARGO_HOME`, `~/.cargo`, else `$FF_WORKER_ROOT/tools/cargo`) and on Windows cmake on PATH
@@ -706,7 +706,9 @@ bash "$FF_SKILLS/ffu-build-test/ci_local.sh" [PR] [BODY_FILE]   # Codex/no FF_SK
   `runner.temp`. It is short on purpose: the crash monitor's socket path must fit in 100 bytes (`ffu-crash`
   `SOCKET_PATH_ROOM`) and falls back to `/tmp` otherwise, which a Mac worker's sandbox refuses ("crash monitor:
   Operation not permitted", every crash-monitor test, w8364). The script warns on macOS when `$TMPDIR/rt` passes 41
-  bytes; then export a shorter `TMPDIR` under your worker root before running it.
+  bytes; then export a shorter `TMPDIR` under your worker root before running it. `RUNNER_TOOL_CACHE` is
+  `$TMPDIR/tool-cache` unless set: `pg_cluster.sh` unpacks PostgreSQL there once, not into the step's temp folder,
+  where `check_temp_leaks.sh` failed check's Postgres step for the leftover `ffu-ci` folder (w8415, m3).
 - Local differences, each kept small on purpose: `git fetch --depth=1` runs without `--depth` (it would make the shared
   clone behind an ffu slot shallow); `--target-dir target` becomes your `CARGO_TARGET_DIR`; the workflow's
   `CARGO_INCREMENTAL` and `CARGO_PROFILE_DEV_DEBUG` are left out so your warm target is reused (`--ci-cargo-env` keeps
@@ -720,7 +722,7 @@ The same steps by hand, for reading or running one:
 
 ```sh
 PY=python3; $PY -c '' 2>/dev/null || PY=python      # Windows: python3 is the Store stub (exit 49), python is real
-# CI's lint job (ci.yml `lint`), step by step:
+# the checks of CI's former lint job (tests in the suites since w7943), step by step:
 cargo fmt --all --check && cargo fmt --manifest-path fuzz/Cargo.toml --check
 ./tools/check_sim_rules.sh
 $PY tools/test_row_numbers.py && $PY tools/row_numbers.py check --base origin/main --prs
@@ -759,6 +761,10 @@ cargo run --release -p ffu-headless -- crosscheck --threads 1,4,16 --golden gold
   of the `LACKS` messages; any other failure keeps the step FAIL, and the summary says `N step(s) SKIPPED for what this
   machine lacks, not passed`. Say so in the PR evidence and rely on CI's runners for them. lint-20
   (`runner_health_test.sh`, `date: illegal option -- d`) passes on macOS since ffu #1174 (BSD `date -j -f`).
+  **Since the short `$TMPDIR/rt` (w8415) one crash-monitor test is left**: on m3 (ffu main 041f7d86, measured
+  2026-12-05) check-oracle-12 printed `SKIP (not passed: 1 test(s) need the crash monitor)` for `ffu-crash`'s
+  `long-temp-folder-minidump`, which uses an over-long temp folder on purpose and so always falls back to `/tmp`; the
+  other crash-monitor tests passed. Every other step of check, check-oracle and check-release passed (about 30 min).
 - Run what your change touches locally; CI runs all of them on Linux and clippy, tests and hashcheck on Windows and ARM
   macOS.
 - **Run one test file as `cargo test --workspace --all-features --locked --test <file> [<name>]`, not `-p <crate> --test <file>`**

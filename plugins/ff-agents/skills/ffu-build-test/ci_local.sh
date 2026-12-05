@@ -71,6 +71,10 @@ mkdir -p "$runner_temp"
 if [ "$(uname -s)" = Darwin ] && [ "${#runner_temp}" -gt 41 ]; then
   echo "note: $runner_temp is ${#runner_temp} bytes, over the 41 the crash monitor's socket path leaves; its tests may fall back to /tmp" >&2
 fi
+# A runner's tool cache, outside the temp folder: without it pg_cluster.sh unpacks PostgreSQL into TMPDIR/ffu-ci, and
+# check_temp_leaks.sh fails the Postgres step for that folder (w8415, measured on m3).
+export RUNNER_TOOL_CACHE="${RUNNER_TOOL_CACHE:-$(native "$tmp/tool-cache")}"
+mkdir -p "$RUNNER_TOOL_CACHE"
 
 # Windows: python3 may be the WindowsApps Store stub (exit 49), and CI's steps call python3 by that name.
 PY=python3
