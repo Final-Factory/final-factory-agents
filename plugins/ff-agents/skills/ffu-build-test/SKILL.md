@@ -1351,6 +1351,14 @@ never rewritten (`tools/check_snapshot_compat.sh BASE_REF` holds it in CI). No t
     `git diff --numstat $(git merge-base HEAD MERGE_HEAD) HEAD -- <file>` (the PR's own); a file whose counts differ is
     rebuilt from `git show MERGE_HEAD:<file>` plus the PR's hunks. Then renumber: `row_numbers.py check --prs` found
     the PR's op tags 30 and 31 given to two other ops on main.
+  - **After a merge of main, check the wire frame ids and the keys by hand: neither conflicts in git** (w7683, ffu
+    #1531). A branch and main that each add a frame in `crates/ffu-server/src/net.rs` (`pub const X: u8 = N;`) take the
+    same next number with no conflict marker, and no build or test failed on it: LEDGER_ASK/LEDGER_VIEW (M7.10) sat on
+    CHAT_TO/MARKET_BOOK's 12 and 33, then after a second merge on DRAGON/PING's 43 and 44. Run
+    `grep -nE 'pub const [A-Z_]+: u8 = [0-9]+;' crates/ffu-server/src/net.rs | sort -t= -k2 -n` and renumber the branch's
+    past main's highest. Keys: re-read `key()` in `crates/ffu-platform/src/lib.rs` (main took U and Shift-U meanwhile),
+    and never give a Shift-letter to a letter in `Keymap::default` (`keymap.rs`): the rebindable table takes it with or
+    without Shift, so the Shift binding never fires (`the_default_keymap_gives_the_fixed_table` fails on it).
   - **After each merge of main run the PR's own unit tests and the trailer import suite, not only clippy**: rows that
     landed meanwhile move what its tests assume. M1.33 made passive params 0 and 1 their own kinds, so the PR's
     tests' plain passive at param 0 was refused (`NoBuilding` at the second building); newer main asserts (not-live
