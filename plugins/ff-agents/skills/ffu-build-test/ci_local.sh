@@ -31,7 +31,8 @@
 #              change how cargo builds, not what passes, and flipping them rebuilds your warm target)
 #   --base B   the base branch (default main)
 #
-# Exit 0 when every step passed, 1 when one failed, 2 when the plan could not be made. Linux, macOS, Git Bash.
+# Exit 0 when no step failed (the last line says "every step passed" only when none was SKIPPED for what this machine
+# lacks or NOT RUN), 1 when one failed, 2 when the plan could not be made. Linux, macOS, Git Bash.
 set -uo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -42,7 +43,7 @@ while [ $# -gt 0 ]; do
     --base) extra+=(--base "$2"); shift 2 ;;
     --list) list=1; shift ;;
     --all | --ci-cargo-env) extra+=("$1"); shift ;;
-    -h | --help) sed -n '2,33p' "$0"; exit 0 ;;
+    -h | --help) sed -n '2,35p' "$0"; exit 0 ;;
     -*) echo "ci_local.sh: unknown option $1" >&2; exit 2 ;;
     *)
       if [ -z "$pr" ] && [[ "$1" =~ ^[0-9]+$ ]]; then pr=$1
@@ -59,16 +60,22 @@ repo=$(git rev-parse --show-toplevel 2> /dev/null) || { echo "ci_local.sh: run i
 native() { if command -v cygpath > /dev/null; then cygpath -m "$1"; else printf '%s\n' "$1"; fi; }
 # The worker's own temp folder (FF Factory sets TMPDIR; Git Bash may have only TMP or TEMP): /tmp may be closed to an
 # agent sandbox on a Mac (w8415).
-tmp=${TMPDIR:-${TMP:-${TEMP:-/tmp}}}
-command -v cygpath > /dev/null && tmp=$(cygpath -u "$tmp")
+tmp=${TMPDIR:-${TMP:-${TEMP:-}}}
+command -v cygpath > /dev/null && [ -n "$tmp" ] && tmp=$(cygpath -u "$tmp")
 tmp=${tmp%/}
+case $tmp in
+  "" | /tmp | /private/tmp | /var/tmp)
+    echo "ci_local.sh: set TMPDIR to your own temp folder (FF Factory sets it); it is '${tmp:-unset}', and $tmp/rt is emptied at each run" >&2
+    exit 2 ;;
+esac
 run_dir="$tmp/ci-local-$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$run_dir"
 # The steps' RUNNER_TEMP and temp folder: short, as check_temp_leaks.sh makes ffu-leak-check.XXXXXX in it and the crash
 # monitor's socket (ffu-crash-<pid>-<ms>.sock, about 36 bytes) must fit in 100 bytes below that; longer, the monitor
 # falls back to /tmp, which a Mac's agent sandbox refuses ("crash monitor: Operation not permitted", w5591, w8364).
 runner_temp="$tmp/rt"
-# emptied at each run, as a runner empties RUNNER_TEMP at each job: an earlier run's leftovers would fail the leak checks
+# emptied at the start of each run (a runner empties RUNNER_TEMP at each job): an earlier run's leftovers would fail the
+# leak checks. Two runs at once in one TMPDIR would empty each other's: run one at a time per temp folder.
 [ "$list" = 1 ] || rm -rf "$runner_temp"
 mkdir -p "$runner_temp"
 if [ "$(uname -s)" = Darwin ] && [ "${#runner_temp}" -gt 41 ]; then
@@ -190,7 +197,7 @@ done
 
 [ "$list" = 1 ] && exit 0
 skipped=""; [ "$lacked" != 0 ] && skipped="; $lacked step(s) SKIPPED for what this machine lacks, not passed: CI runs them"
-[ "$unread" != 0 ] && skipped="$skipped; $unread step(s) NOT RUN for an expression a local run cannot evaluate (their SKIP lines name it)"
+[ "$unread" != 0 ] && skipped="$skipped; $unread step(s) NOT RUN, not checked here (their SKIP lines say why)"
 if [ "$fails" = 0 ]; then
   if [ "$lacked" = 0 ] && [ "$unread" = 0 ]; then echo "ci_local: every step passed ($n in the plan; scripts in $run_dir)"
   else echo "ci_local: no step failed$skipped ($n in the plan; scripts in $run_dir)"; fi

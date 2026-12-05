@@ -243,7 +243,7 @@ whole verification. The repo's own `CLAUDE.md` is binding and longer; this skill
   long Windows TMP** (w5187, ffu #981): "crash monitor: specified path is too long" from a worker's
   `V:/ffw/tmp/ffa-<session>` temp folder, not your change. Rerun it alone with a short TMP (`TMP=V:/ffw/tmp/p<N>
   TEMP=V:/ffw/tmp/p<N> cargo test --workspace --all-features --locked --test peers <name>`): it passed, and say so in the PR evidence.
-  `tools/test_postmerge_culprit.py` (then `ci_local.sh`'s lint-14) fails the same way on BEAST (w5488, ffu #1088): 6 of 11
+  `tools/test_postmerge_culprit.py` (then the lint job's step, before w7943) fails the same way on BEAST (w5488, ffu #1088): 6 of 11
   errors, `RuntimeError: git ('init', '-q', '--bare', ...)` with an empty stderr, under `F:\ffw\tmp\ffa-<session>`;
   with `TMP=TEMP='F:\ffw\tmp\p<N>'` it passed 11 of 11 (297 s, measured). Run `ci_local.sh` with a short TMP and TEMP.
 - **Main can stop compiling with no conflict anywhere: look for its open fix PR and wait on it** (w5488, ffu #1088).
@@ -653,15 +653,19 @@ bash "$FF_SKILLS/ffu-build-test/ci_local.sh" [PR] [BODY_FILE]   # Codex/no FF_SK
 - **Which jobs** (w8415): by default every job whose `if:` holds for a push to main, that has no `needs:` and that
   lists your OS in its `runs-on` or matrix. On ffu main 041f7d86 that is `check`, `check-oracle` and `check-release` on
   Linux, `check` and `test` on Windows. macOS has no ffu job (no runner since w6836), so a Mac runs the Linux jobs,
-  with `--suites ... slow-linux` (or `slow-windows`) rewritten to `slow-macos`. The chosen jobs print on stderr first.
+  with `--suites ... slow-linux` (or `slow-windows`) rewritten to `slow-macos`; a step CI runs only on Linux
+  (`if: runner.os == 'Linux'`: the lavapipe goldens) is `NOT RUN` there and counted, not passed. The chosen jobs print
+  on stderr first; a job of this OS whose `if:` cannot be read is a `NOT RUN` row (`<job>-00-job`).
   ci.yml has no `lint` job since w7943 (its checks are tests in the suites); `--jobs` with a job ci.yml lacks exits 2.
 
 - It prints one `PASS`, `FAIL` or `SKIP` line per step, writes each step's log to `$TMPDIR/step-<job>-<NN>-<name>.log`,
   and prints the last 30 lines of every failed step. Every step runs after a failure too, so one run names every red.
-  Exit 0 all passed, 1 a step failed, 2 no plan. On ffu main c919026a on lothdesktop it planned 30 steps, ran 15 and
+  Exit 0 no step failed (only the last line `every step passed` means none was SKIPPED or NOT RUN either), 1 a step
+  failed, 2 no plan (or TMPDIR unset or `/tmp`). On ffu main c919026a on lothdesktop it planned 30 steps, ran 15 and
   all passed in about 25 min with a warm slot target: clippy 26 s, the test build 269 s, `cargo test --workspace` 994 s,
   the lavapipe step 189 s (measured, w4917).
-- It skips only runner upkeep, each with its reason on the `SKIP` line: PATH and temp setup, `actions/*`, `rustup
+- It skips only runner upkeep, each with its reason on the `SKIP` line: PATH setup and non-bash temp setup (a bash
+  step that writes `TMPDIR` to `$GITHUB_ENV` runs, harmlessly, as the key is kept out), `actions/*`, `rustup
   toolchain install`, `keep_target.sh`, `runner_health.sh`; and on Windows and macOS `sweep_target_test.sh` (`--all`
   runs it). It puts cargo (`CARGO_HOME`, `~/.cargo`, else `$FF_WORKER_ROOT/tools/cargo`) and on Windows cmake on PATH
   itself, and a `python3` shim over the Store stub.
@@ -698,13 +702,15 @@ bash "$FF_SKILLS/ffu-build-test/ci_local.sh" [PR] [BODY_FILE]   # Codex/no FF_SK
   parentheses, `always()`, `success()`, `cancelled()`, `startsWith`, `endsWith`, `contains`, `format`, over
   github, matrix, runner, inputs (workflow_dispatch defaults), env and strategy; comparisons coerce types as GitHub
   does (`'1' == 1`, strings case-blind). `failure()` depends on the steps before it, which a plan made ahead cannot
-  know, so its step is NOT RUN. `github.event.before` (check-release's previous build) is `HEAD~1` on main and
-  `git merge-base origin/<base> HEAD` on a branch. A step that needs what a local run has
+  know, so its step is NOT RUN; `&&` and `||` skip the side they do not need, as GitHub does. check-release's
+  previous build (`github.event.before`, or on a PR `pull_request.base.sha`) is `git merge-base origin/<base> HEAD` on
+  a branch and empty on main, where the steps take HEAD~1; with no `origin/<base>` it warns. A step that needs what a local run has
   no value for (`steps.*`, `needs.*`, `job.status`) or syntax it cannot read prints `SKIP ... (NOT RUN: <why>)`, and the
-  summary counts them (`N step(s) NOT RUN for an expression a local run cannot evaluate`). Read each one: it was
+  summary counts them (`N step(s) NOT RUN, not checked here`). Read each one: it was
   not checked. Teach `ci_local.py` the form (and its test) if it is a check you need.
 - **Drift stops it**: a step key it does not expect, or a job `--jobs` names that ci.yml lacks, ends the plan with
-  exit 2 naming it. A shell other than bash is a `NOT RUN` skip.
+  exit 2 naming it. A shell other than bash is a `NOT RUN` skip, and on Windows a step with no `shell:` (job or
+  workflow `defaults` included) runs in pwsh on GitHub, so it is one too.
 - **Temp folder** (w8415): every step's `TMPDIR` (and on Windows `TMP`/`TEMP`) is `$TMPDIR/rt`, as CI points them at
   `runner.temp`. It is short on purpose: the crash monitor's socket path must fit in 100 bytes (`ffu-crash`
   `SOCKET_PATH_ROOM`) and falls back to `/tmp` otherwise, which a Mac worker's sandbox refuses ("crash monitor:
@@ -758,25 +764,28 @@ cargo run --release -p ffu-headless -- crosscheck --threads 1,4,16 --golden gold
 - `sweep_target_test.sh` fails on Windows (NTFS reads do not move access times) and skips on macOS (no GNU find);
   CI runs it on Linux. Run it there, or leave it to CI, unless you changed `tools/ci-runners/` (measured, w4510).
 - **On a sandboxed, screen-locked Mac (m5, macOS arm64) two `ci_local.sh` steps print SKIP, not PASS, in code your PR
-  did not touch** (w5683 on ffu #1172; ben's requests w5992, w5994): check-07 `run_tests_parallel`, whose
+  did not touch** (w5683 on ffu #1172; ben's requests w5992, w5994; step numbers of that day's ci.yml): check-07
+  `run_tests_parallel`, whose
   `ffu-client` crash_upload, `ffu-crash-receiver` route and `ffu-crash` monitor tests cannot start the crash monitor
   inside the worker sandbox (`crash monitor: Operation not permitted (os error 1)`, 9 tests), and check-08 renderer
   golden images on lavapipe (`no GPU adapter`, 42 of 87 in `ffu_render`; the step stops there, so its `ffu-client`
   packs, capture_check and `ffu-ui` gate commands do not run). `ci_local.py classify` reads a failed step's log and
   turns it to `SKIP ... (not passed: N test(s) need ...)` only when every failed test in every failed binary shows one
   of the `LACKS` messages; any other failure keeps the step FAIL, and the summary says `N step(s) SKIPPED for what this
-  machine lacks, not passed`. Say so in the PR evidence and rely on CI's runners for them. lint-20
-  (`runner_health_test.sh`, `date: illegal option -- d`) passes on macOS since ffu #1174 (BSD `date -j -f`).
+  machine lacks, not passed`. Say so in the PR evidence and rely on CI's runners for them. Today's ci.yml runs the
+  lavapipe goldens only `if: runner.os == 'Linux'`, so on a Mac that step is `NOT RUN` and never starts.
+  `runner_health_test.sh` (`date: illegal option -- d`) passes on macOS since ffu #1174 (BSD `date -j -f`).
   **Since the short `$TMPDIR/rt` (w8415) one crash-monitor test is left**: on m3 (ffu main 041f7d86, measured
   2026-12-05) check-oracle-12 printed `SKIP (not passed: 1 test(s) need the crash monitor)` for `ffu-crash`'s
   `long-temp-folder-minidump`, which uses an over-long temp folder on purpose and so always falls back to `/tmp`; the
-  other crash-monitor tests passed. Every other step of check, check-oracle and check-release passed (about 30 min).
+  other crash-monitor tests passed. Every other step of check, check-oracle and check-release that ran passed (about
+  30 min); the lavapipe goldens did not run there (Linux only).
   On LothDesktop (a Low-integrity worker, V: Dev Drive, ffu cc78fbc17, w8434) the same test failed with `crash monitor:
   An attempt was made to access a socket in a way forbidden by its access permissions. (os error 10013)` while ffu's
   own Windows runner passed it (run 47532263662); that message is a `LACKS` entry too. Every other step of check and
   test passed there, the WARP goldens included (about 1 h 38 min).
-- Run what your change touches locally; CI runs all of them on Linux and clippy, tests and hashcheck on Windows and ARM
-  macOS.
+- Run what your change touches locally; CI runs all of them on Linux and clippy, tests and hashcheck on Windows (no
+  macOS runner since w6836).
 - **Run one test file as `cargo test --workspace --all-features --locked --test <file> [<name>]`, not `-p <crate> --test <file>`**
   (w5816). The warm build every slot and CI keep is `--workspace --all-features`, where ffu-sim has its
   `fault-injection` feature; `-p` resolves features for the packages it names only (`cargo tree -i ffu-sim -e
@@ -853,8 +862,9 @@ cargo run --release -p ffu-headless -- crosscheck --threads 1,4,16 --golden gold
   The lock goes in each test binary that renders, not each crate: `ffu-ui`'s `tests/bounds.rs` had none and died with
   signal 11 on biscuit once FP.19 lengthened one of its three rendered tests (CI job 130956215311). Its `gpu()` now
   returns the guard with the device; a new rendered test binds both, `let Some((_one, g)) = gpu()` (w2895, ffu #653).
-- **The fuzz seeds and fuzz targets are compile-checked on every PR** in `ci.yml`'s Linux `lint` job, step "the fuzz
-  seeds and the fuzz targets compile (w3552)": `cargo check --manifest-path fuzz/seeds/Cargo.toml` and
+- **The fuzz seeds and fuzz targets are compile-checked** by CI (the Linux `lint` job's step "the fuzz seeds and the
+  fuzz targets compile (w3552)" until w7943 folded lint into the jobs and suites; `grep -n fuzz .github/workflows/ci.yml`
+  for where now): `cargo check --manifest-path fuzz/seeds/Cargo.toml` and
   `--manifest-path fuzz/Cargo.toml --bins`, on stable 1.94 with lint's `target/`. Only running them needs nightly
   (libfuzzer-sys builds on stable). A struct change that leaves `fuzz/` unbuildable goes red there, not in the nightly
   fuzz job (P0.12c's `slots` did, ffu #434). After changing a struct `fuzz/` sets, run both locally (ffu #441).
@@ -1015,7 +1025,9 @@ never rewritten (`tools/check_snapshot_compat.sh BASE_REF` holds it in CI). No t
   nothing and restarts your PR's whole CI: 66 of ffu's 85 PR runs in 3 hours were such merges (w7942). `ff-pr push`
   merges main in only on a conflict (`--merge-base` when you need main's new code). A semantic clash that slips past
   your PR's run is caught by main's batch and its `culprit` ([lesson](../evidence-gate/lessons/merge-your-own-pr.md#merge-main-into-your-pr-branch-only-on-a-conflict-w7947-2026-12-03)).
-- Before every push, run `ci_local.sh [PR] <body file>` (section 2) until it prints no `FAIL` (w4917).
+- Before every push, run `ci_local.sh` (section 2) until it prints no `FAIL` (w4917), and the row checks by hand
+  (`row_numbers.py check`, `check_row_docs.py check --body-file <body file>`, section 2's lint block): CI runs those in
+  the gate job, which `ci_local.sh` does not.
 - **Resolve a merge conflict in your ffu slot, not in a partial clone** (w7809): a `--filter=blob:none` clone in
   `$TMPDIR` cannot be fetched from ("lazy fetching disabled ... could not fetch ... from promisor remote"), so its
   merge commit never reaches the slot. Take the slot (`ffu-slot take --wait 9`), merge there, check, `ff-pr push`.
@@ -1362,11 +1374,11 @@ never rewritten (`tools/check_snapshot_compat.sh BASE_REF` holds it in CI). No t
     opened at 09:14Z, kept them and #567 had to renumber (w3844).
     w5488 (ffu #1088) did it again: it took section 62 at the start and opened its PR only when the code was done, by
     which time #1082 and #1086 held 61 and 62, and #1085 and #1087 held 63 and 64, so it moved to 65. Open the draft
-    at your first commit. Then run `ci_local.sh` with the PR number: without it the run treats the branch as a new PR
-    and lint-09 names your own section as clashing with any PR opened after yours (#1089 on 65), which is no clash.
-    With the number, lint-10 (`check_row_docs.py`) reads the pushed PR's files, so a fix you have only committed
-    locally (a new row's table line moved from docs/PLAN.md into the first line of `docs/rows/<Id>.md`) fails until
-    you push it.
+    at your first commit. Then run `row_numbers.py check --base origin/main --prs --pr <your PR>`: without `--pr` it
+    treats the branch as a new PR and names your own section as clashing with any PR opened after yours (#1089 on
+    65), which is no clash. `check_row_docs.py check --pr <n>` reads the pushed PR's files, so a fix you have only
+    committed locally (a new row's table line moved from docs/PLAN.md into the first line of `docs/rows/<Id>.md`)
+    fails until you push it. (`ci_local.sh` no longer runs either: CI runs them in the gate job.)
   - **Run `tools/row_numbers.py check --base origin/main --prs` again right before you merge, not only when you
     claim** (w4272). ffu #810 (alarms, w4264) and #812 (ship hits, w4271) both took snapshot section 28 and merged two
     minutes apart. Each section lives in its own `snapshot/<name>.rs` and `SECTIONS` is sorted at compile time, so git

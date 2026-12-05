@@ -236,7 +236,8 @@ jobs:
         os: [Windows]
     runs-on: [self-hosted, ffu, '${{ matrix.os }}']
     steps:
-      - run: |
+      - shell: bash
+        run: |
           base="${{ github.event.pull_request.base.sha || github.event.before }}"
           echo "$base"
   crosscompare:
@@ -290,6 +291,14 @@ class Expressions(unittest.TestCase):
         with self.assertRaises(ci_local.Unknown):
             ev("format('{1}', 'x')")
 
+    def test_short_circuit_needs_no_value_on_the_skipped_side(self):
+        ev = lambda e: ci_local.evaluate(e, self.CTX)
+        self.assertIs(ev("always() || steps.x.outputs.y == 'z'"), True)
+        self.assertIs(ev("cancelled() && needs.a.result == 'x'"), False)
+        with self.assertRaises(ci_local.Unknown):
+            ev("cancelled() || steps.x.outputs.y")
+        self.assertFalse(ci_local.eval_if("'abc' < 1 || 'abc' == 1", self.CTX))
+
     def test_failure_is_not_known_ahead(self):
         for e in ("failure()", "always() && failure()", "failure() && runner.os == 'macOS'"):
             with self.assertRaises(ci_local.Unknown, msg=e):
@@ -305,6 +314,7 @@ class EnvFile(unittest.TestCase):
                'echo "X=$HOME" >> "$GITHUB_ENV"\n')
         self.assertEqual(ci_local.env_literals(run), {"FFU_TEST_JOBS": "2", "FFU_PACED_JOBS": "1"})
 
+    @unittest.skipUnless(shutil.which("bash"), "no bash")
     def test_the_read_keeps_temp_and_cargo_keys_out(self):
         tmp = Path(tempfile.mkdtemp())
         try:
@@ -370,7 +380,7 @@ class JobChoice(unittest.TestCase):
         for os_name, want in (("Linux", ["check", "check-oracle"]), ("Windows", ["check", "test"]),
                               ("macOS", ["check", "check-oracle"])):
             ci_local.runner_os = lambda o=os_name: o
-            got, _ = ci_local.pick_jobs(ci_local.load_yaml(BATCH)["jobs"], {"batch": False, "inject_float": False})
+            got, _, _ = ci_local.pick_jobs(ci_local.load_yaml(BATCH)["jobs"], {"batch": False, "inject_float": False})
             self.assertEqual(got, want, os_name)
 
     def test_a_mac_runs_its_own_slow_suite_and_matrix_os_is_this_os(self):
@@ -385,12 +395,60 @@ class JobChoice(unittest.TestCase):
         gpu = Path(by["check-02"][2]).read_text(encoding="utf-8")
         self.assertIn("set -eo pipefail", gpu)  # the job's defaults.run.shell: bash
 
-    def test_named_jobs_and_a_pr_base(self):
+    def test_named_jobs(self):
         ci_local.runner_os = lambda: "Windows"
         code, rows, _ = plan(self.tmp, BATCH, "--pr", "5", "--body-file", os.devnull, jobs="test,crosscompare")
         self.assertEqual(code, 0)
         self.assertEqual([r[0] for r in rows], ["RUN", "SKIP"])
         self.assertIn("steps.arrived1.outputs.missing", rows[1][2])
+
+    def test_a_windows_step_with_no_shell_runs_in_pwsh_on_github(self):
+        ci_local.runner_os = lambda: "Windows"
+        wf = "jobs:\n  t:\n    runs-on: windows\n    steps:\n      - run: echo hi\n      - run: echo there\n        shell: bash\n"
+        _, rows, _ = plan(self.tmp, wf, jobs="t")
+        self.assertEqual([r[0] for r in rows], ["SKIP", "RUN"])
+        self.assertIn("NOT RUN: it runs in shell 'pwsh'", rows[0][2])
+
+    def test_a_mac_counts_a_step_ci_runs_on_linux_only(self):
+        ci_local.runner_os = lambda: "macOS"
+        wf = """\
+jobs:
+  check:
+    runs-on: [ffu, Linux]
+    steps:
+      - run: echo always
+      - if: runner.os == 'Linux'
+        run: echo lavapipe
+      - if: runner.os == 'Windows'
+        run: echo warp
+"""
+        _, rows, _ = plan(self.tmp, wf, jobs="")
+        self.assertEqual([r[0] for r in rows], ["RUN", "SKIP", "SKIP"])
+        self.assertTrue(rows[1][2].startswith("NOT RUN: CI runs it on Linux only"), rows[1][2])
+        self.assertTrue(rows[2][2].startswith("its `if:"), rows[2][2])
+
+    def test_a_job_if_it_cannot_read_is_a_not_run_row(self):
+        ci_local.runner_os = lambda: "Linux"
+        wf = """\
+jobs:
+  a:
+    runs-on: [ffu, Linux]
+    steps:
+      - run: echo a
+  b:
+    if: vars.X == 'y'
+    runs-on: [ffu, Linux]
+    steps:
+      - run: echo b
+  c:
+    if: vars.X == 'y'
+    runs-on: [ffu, Windows]
+    steps:
+      - run: echo c
+"""
+        _, rows, _ = plan(self.tmp, wf, jobs="")
+        self.assertEqual([(r[0], r[1]) for r in rows], [("SKIP", "b-00-job"), ("RUN", "a-01-echo-a")])
+        self.assertTrue(rows[0][2].startswith("NOT RUN: the job's `if:"), rows[0][2])
 
 
 def git_bash():
@@ -660,6 +718,41 @@ jobs:
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertNotIn("every step passed", r.stdout)
         self.assertIn("1 step(s) NOT RUN", r.stdout)
+
+
+    def test_temp_folder_env_file_and_precedence_end_to_end(self):
+        rt = self.tmp / "rt"
+        rt.mkdir()
+        (rt / "old").write_text("x", encoding="utf-8")
+        wf = """\
+env:
+  W: workflow
+jobs:
+  check:
+    steps:
+      - run: |
+          test ! -e "$RUNNER_TEMP/old"
+          test "$TMPDIR" = "$RUNNER_TEMP"
+          case $RUNNER_TEMP in */rt) ;; *) exit 5 ;; esac
+          echo "A=from-env-file" >> "$GITHUB_ENV"
+          echo "S=from-env-file" >> "$GITHUB_ENV"
+          echo "TMPDIR=/nope" >> "$GITHUB_ENV"
+      - run: test "$A" = from-env-file && test "$S" = step && test "$W" = workflow && test "$TMPDIR" = "$RUNNER_TEMP"
+        env:
+          S: step
+"""
+        r = self.run_local(wf, "--jobs", "check")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("every step passed", r.stdout)
+
+    def test_no_temp_folder_of_its_own_stops_it(self):
+        env = {k: v for k, v in self.env.items() if k not in ("TMPDIR", "TMP", "TEMP")}
+        (self.repo / ".github" / "workflows" / "ci.yml").write_text("jobs:\n  check:\n    steps:\n      - run: true\n",
+                                                                      encoding="utf-8")
+        r = subprocess.run([git_bash(), str(HERE / "ci_local.sh"), "--list"], cwd=self.repo, env=env,
+                           capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+        self.assertIn("set TMPDIR", r.stderr)
 
 
 if __name__ == "__main__":

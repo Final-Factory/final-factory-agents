@@ -17,6 +17,7 @@ step (its env exported, then its `run:` body). Stdlib only, Python 3.8+.
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import os
 import re
@@ -270,7 +271,7 @@ def _tokens(expr: str):
 
 
 def _truthy(v) -> bool:
-    return not (v is None or v is False or v == "" or v == 0)
+    return not (v is None or v is False or v == "" or v == 0 or v != v)
 
 
 def _number(v) -> float:
@@ -311,6 +312,7 @@ STATUS = {"always": True, "success": True, "cancelled": False}
 class _Eval:
     def __init__(self, expr: str, ctx: dict):
         self.toks, self.i, self.ctx = _tokens(expr), 0, ctx
+        self.dead = 0  # inside an operand && or || does not read: GitHub never evaluates it, so no value is needed
 
     def peek(self, value=None):
         if self.i < len(self.toks) and (value is None or self.toks[self.i][1] == value):
@@ -334,17 +336,24 @@ class _Eval:
         v = self.and_()
         while self.peek("||"):
             self.take()
-            rhs = self.and_()
-            v = v if _truthy(v) else rhs
+            v = self.lazy(self.and_, v) if _truthy(v) else self.and_()
         return v
 
     def and_(self):
         v = self.eq()
         while self.peek("&&"):
             self.take()
-            rhs = self.eq()
-            v = rhs if _truthy(v) else v
+            v = self.eq() if _truthy(v) else self.lazy(self.eq, v)
         return v
+
+    def lazy(self, parse, result=None):
+        """Parse an operand GitHub skips (short-circuit) without needing its values."""
+        self.dead += 1
+        try:
+            parse()
+        finally:
+            self.dead -= 1
+        return result
 
     # GitHub's precedence: < <= > >= bind tighter than == !=.
     def eq(self):
@@ -387,12 +396,14 @@ class _Eval:
                 if not self.peek(")"):
                     self.take(",")
             self.take(")")
-            return self.call(text, args)
+            return None if self.dead else self.call(text, args)
         if text in ("true", "false"):
             return text == "true"
         if text == "null":
             return None
         if text not in self.ctx:
+            if self.dead:
+                return None
             raise Unknown(f"`{text}` has no value in a local run")
         v = self.ctx[text]
         return v() if callable(v) else v
@@ -498,20 +509,20 @@ def pick_jobs(jobs: dict, inputs: dict):
             if "if" in j and not eval_if(str(j["if"]), ctx):
                 continue
         except Unknown as e:
-            unread.append(f"{name} ({e})")
+            unread.append((name, f"NOT RUN: the job's `if: {_strip_comment(str(j['if']))}` cannot be evaluated locally ({e})"))
             continue
         batch.append(name)
-    here = [n for n in batch if runner_os() in job_oses(jobs[n])]
+    target = runner_os()
+    here = [n for n in batch if target in job_oses(jobs[n])]
     note = f"main's batch on {runner_os()}"
     if not here and runner_os() == "macOS":
-        here = [n for n in batch if "Linux" in job_oses(jobs[n])]
+        target = "Linux"
+        here = [n for n in batch if target in job_oses(jobs[n])]
         note = "main's batch on Linux (macOS has no ffu runner since w6836), run on macOS"
-    if unread:
-        note += "; NOT RUN, a job `if:` a local run cannot evaluate: " + ", ".join(unread)
     if not here:
         raise PlanError(f"no job of ci.yml runs on {runner_os()} in main's batch (jobs: {', '.join(jobs)}); "
                         "name them with --jobs")
-    return here, note
+    return here, note, [(n, why) for n, why in unread if target in job_oses(jobs[n])]
 
 
 def dispatch_inputs(doc: dict) -> dict:
@@ -564,11 +575,15 @@ def plan(args) -> int:
     def git(*a):
         return subprocess.run(["git", *a], cwd=repo, capture_output=True, text=True).stdout.strip()
 
+    @functools.lru_cache(maxsize=None)
     def previous_build():
         """CI's previous build for check-release's snapshot, rolling-deploy and sim-switch steps: the commit main was at
         before this change lands (a PR's base, a push's `before`), which is the merge-base with origin/<base>. On main
         itself that is HEAD: then empty, which those steps read as HEAD~1, main's previous merge."""
         mb = git("merge-base", f"origin/{args.base}", "HEAD")
+        if not mb:
+            print(f"ci_local: no origin/{args.base} here, so check-release's previous build falls back to HEAD~1; "
+                  f"run `git fetch origin {args.base}` first", file=sys.stderr)
         return "" if not mb or mb == git("rev-parse", "HEAD") else mb
 
     inputs = dispatch_inputs(doc)
@@ -580,7 +595,7 @@ def plan(args) -> int:
         "github.base_ref": args.base,
         "github.head_ref": "",
         "github.event.pull_request.number": str(args.pr or ""),
-        # never HEAD~1 on a branch: after merging origin/main in, HEAD~1 is the branch itself (w8415 review)
+        # not HEAD~1 on a branch: after merging origin/main in, HEAD~1 is the branch itself (w8415 review)
         "github.event.pull_request.base.sha": previous_build if is_pr else "",
         "github.event.before": "" if is_pr else previous_build,
         "github.token": TOKEN,
@@ -599,10 +614,13 @@ def plan(args) -> int:
     jobs = doc.get("jobs") or {}
     if args.jobs:
         chosen, note = [j.strip() for j in args.jobs.split(",") if j.strip()], "named with --jobs"
+        unread_jobs = []
     else:
-        chosen, note = pick_jobs(jobs, inputs)
+        chosen, note, unread_jobs = pick_jobs(jobs, inputs)
     print(f"ci_local: jobs {', '.join(chosen)} ({note}; ci.yml has {', '.join(jobs)})", file=sys.stderr)
-    rows = []
+    # a job of this OS whose `if:` cannot be read is a NOT RUN row, so the summary counts it
+    rows = [("SKIP", f"{name}-00-job", why, name, "-") for name, why in unread_jobs]
+    linux_jobs_on_mac = runner_os() == "macOS"
     for job in chosen:
         if job not in jobs:
             raise PlanError(f"ci.yml has no job {job!r} (jobs: {', '.join(jobs)})")
@@ -612,8 +630,9 @@ def plan(args) -> int:
         env_file = out / f"github-env-{job}"
         env_file.write_text("", encoding="utf-8")
         from_setup = {}
-        job_shell = (((j.get("defaults") or {}).get("run") or {}).get("shell")) if isinstance(j.get("defaults"), dict) \
-            else None
+        def run_shell(d):
+            return ((d.get("defaults") or {}).get("run") or {}).get("shell") if isinstance(d.get("defaults"), dict) else None
+        job_shell = run_shell(j) or run_shell(doc)
         for n, step in enumerate(j.get("steps") or [], 1):
             if not isinstance(step, dict):
                 raise PlanError(f"job {job} step {n} is not a map")
@@ -627,11 +646,15 @@ def plan(args) -> int:
                 try:
                     if not eval_if(str(step["if"]), ctx):
                         reason = f"its `if: {_strip_comment(str(step['if']))}` is false here"
+                        if (linux_jobs_on_mac and "macOS" not in job_oses(j)
+                                and eval_if(str(step["if"]), dict(ctx, **{"runner.os": "Linux", "matrix.os": "Linux"}))):
+                            # CI runs this job on Linux, where the step runs: a Mac run did not check it (w8415 review)
+                            reason = f"NOT RUN: CI runs it on Linux only (`if: {_strip_comment(str(step['if']))}`)"
                 except Unknown as e:
                     reason = f"NOT RUN: its `if: {_strip_comment(str(step['if']))}` cannot be evaluated locally ({e})"
             if reason is None and runner_os() != "Linux" and not args.all:
                 reason = next((why for test, why in LINUX_ONLY if test(step)), None)
-            shell = step.get("shell") or job_shell
+            shell = step.get("shell") or job_shell or ("pwsh" if runner_os() == "Windows" else None)
             if reason is None and "GITHUB_ENV" in step.get("run", "") and shell not in (None, "bash"):
                 reason = "runner setup (PATH, temp folder)"
             if reason is None and shell not in (None, "bash"):
@@ -648,7 +671,8 @@ def plan(args) -> int:
             if reason is None:
                 try:
                     run = substitute(step["run"], ctx, f"job {job} step {n}")
-                    for scope, d in (("workflow", wf_env), ("job", job_env), ("step", step.get("env") or {})):
+                    for scope, d in (("workflow", wf_env), ("job", job_env), ("setup", from_setup),
+                                     ("step", step.get("env") or {})):
                         for k, v in d.items():
                             env[k] = substitute(str(v), ctx, f"{scope} env {k}")
                 except Unknown as e:
@@ -659,7 +683,6 @@ def plan(args) -> int:
             for pat, rep, _why in REWRITES:
                 run = pat.sub(rep, run)
             run = SLOW_SUITE.sub(f"slow-{runner_os().lower()}", run)
-            env = {**{k: v for k, v in from_setup.items() if k not in env}, **env}
             env["RUNNER_TEMP"] = runner_temp.as_posix()
             env["GITHUB_ENV"] = env_file.as_posix()
             env["GITHUB_EVENT_PATH"] = event_path.as_posix()
@@ -669,13 +692,14 @@ def plan(args) -> int:
                 env.setdefault(k, v)
             flags = "-eo pipefail" if shell == "bash" else "-e"
             script = out / f"{slug}.sh"
-            lines = ["#!/usr/bin/env bash", f"set {flags}", f"cd {sh_quote(repo.as_posix())}"]
+            # $GITHUB_ENV first, so a workflow, job or step `env:` wins over it, as on GitHub
+            lines = ["#!/usr/bin/env bash", f"set {flags}", f"cd {sh_quote(repo.as_posix())}",
+                     f"export GITHUB_ENV={sh_quote(env_file.as_posix())}", ENV_FILE_READ]
             lines += [f"export {k}={TOKEN_SHELL if v == TOKEN else sh_quote(v)}" for k, v in env.items()]
             # CI's temp step (skipped above as runner setup) points every temp folder at the job's own; so does this, at
             # the run's short runner temp in the worker's own temp folder, never /tmp (w8415)
             if not {"TMPDIR", "TMP", "TEMP"} & set(env):
                 lines.append(TEMP_EXPORT)
-            lines.append(ENV_FILE_READ)
             if TOKEN in run or any(TOKEN in v and v != TOKEN for v in env.values()):
                 raise PlanError(f"job {job} step {n} uses github.token inside text; only `KEY: ${{{{ github.token }}}}` "
                                 "env lines are supported")
