@@ -152,6 +152,12 @@ PrintWindow and gdigrab give no frames at 60 fps.
 - The loopback tap comes before the device's output latency, which this route does not measure.
 `ffu --headless <cmd>` is `ffu-headless <cmd>`. Judge motion from a clip, not a still (`/ff-agents:watch-video`'s
 viewing rules hold; its recorder is for Unity players).
+**A clip of the `ffu` window itself (vsync, HUD, the real present path) uses `record_clip.py --pid`** (w8305, BEAST,
+2026-12-04): `ffu.exe` runs as two processes and only one has a window, so take the pid whose `MainWindowHandle` is
+not 0 (`(Get-Process ffu | Where-Object { $_.MainWindowHandle -ne 0 }).Id`, from a `.ps1` file: Bash expands `$_` in
+double quotes). The newest one by `StartTime` is the windowless one ("no visible window for pid"). On BEAST `ddagrab`
+gave no frame and the old ffmpeg has no `gfxcapture`, so `FF_CLIP_GRAB=gdigrab` with the window pinned on top gave a
+clean 60 fps 1920x1080 clip (as watch-video's w5282 note says).
 A connected clip (`--connect ... --clip`) draws the builder's notice, as the window does: a refusal, or FP.20's
 "2 tiles taken" (ffu #654, w2895). Before that PR a clip drew panels but no notice, so no still could show one.
 `--autodrag N` drags an N-tile belt line east from the free tile nearest the view's centre, then releases it.
