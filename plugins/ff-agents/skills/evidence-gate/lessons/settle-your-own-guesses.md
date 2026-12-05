@@ -810,6 +810,14 @@ origin/pre-1.0).
 
 **How to apply.** Before writing a hog: count the cores, check for runners (`list_machines`, the CI runner processes), set the cap and priority in the hog's launch line, and write the time bound beside it. A CI job that suddenly runs many times slower or times out while an agent's load test runs beside it is this, not a code regression: read the machine's load first.
 
+## No load, stress or saturation test on BEAST or LothLaptop (w8505, w8416, 2026-12-05)
+
+**Rule.** Never run a load, stress or CPU-saturation test (busy-loop hogs, full-core runs, a soak meant to pin the CPU) on BEAST, and never on LothLaptop until its overheating is fixed. Pick another idle Windows machine (`list_machines`; `timed_place` asks where a leg runs), or a non-Windows one when the test is not Windows-specific. If none is idle, say so in your report or a `blocked_on`/check-in; never fall back to BEAST or LothLaptop. A brief or plan that names either machine for such a test is wrong: move the test and say you did.
+
+**Why.** lothsahn: "Avoid load tests on beast as it has a failing CPU. Avoid load tests on LothLaptop until the overheating issue is resolved". The last full-core load test on BEAST (w8416, keeping a machine daemon's portal link alive under saturation) took the whole machine offline. LothLaptop shuts off when work runs on it (its standing no build or test work rule).
+
+**How to apply.** Before you launch a hog, name the machine it runs on. If it is beast or lothlaptop, move it. The caps in the lesson above (cores/2, Idle priority, a time bound) still apply on the machine you pick. Lift the LothLaptop half only when lothsahn says its overheating is resolved.
+
 ## A rollback removes only what it can prove it made, and nothing once a start was asked for (w7650, 2026-12-02)
 
 **Rule.** Tooling that installs something and undoes itself on failure (a daemon operation, an installer wrapper):
