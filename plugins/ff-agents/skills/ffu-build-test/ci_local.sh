@@ -129,7 +129,10 @@ args=(plan --repo "$(native "$repo")" --out "$(native "$run_dir")" --runner-temp
 if ! git -C "$repo" merge-base --is-ancestor origin/main HEAD 2> /dev/null; then
   echo "note: HEAD does not hold origin/main; CI tests your PR merged into main, so merge origin/main in first" >&2
 fi
-had_captures=0; [ -e "$repo/lavapipe-captures" ] && had_captures=1
+# The output folders steps make in the checkout (lavapipe-captures, warp-captures, crosscheck-out): those absent before
+# the run move beside the logs after it, so your tree stays clean and `ffu-slot release` is not refused (w8434).
+outputs=""
+for d in lavapipe-captures warp-captures crosscheck-out; do [ -e "$repo/$d" ] || outputs="$outputs $d"; done
 
 # The step timeout: coreutils timeout (Linux, Git Bash; gtimeout from Homebrew's coreutils on macOS), else none.
 step_minutes=${CI_LOCAL_STEP_MINUTES:-60}
@@ -178,10 +181,9 @@ while IFS=$'\t' read -r verdict slug third name mins; do
   fi
 done < "$run_dir/plan.tsv"
 
-# The check job's lavapipe step makes lavapipe-captures/ in the checkout; keep it beside the logs, not in your tree.
-if [ "$had_captures" = 0 ] && [ -d "$repo/lavapipe-captures" ]; then
-  mv "$repo/lavapipe-captures" "$run_dir/" && echo "lavapipe captures: $run_dir/lavapipe-captures"
-fi
+for d in $outputs; do
+  [ -d "$repo/$d" ] && mv "$repo/$d" "$run_dir/" && echo "$d: $run_dir/$d"
+done
 
 [ "$list" = 1 ] && exit 0
 skipped=""; [ "$lacked" != 0 ] && skipped="; $lacked step(s) SKIPPED for what this machine lacks, not passed: CI runs them"

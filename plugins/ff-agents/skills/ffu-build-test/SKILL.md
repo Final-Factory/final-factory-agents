@@ -712,7 +712,7 @@ bash "$FF_SKILLS/ffu-build-test/ci_local.sh" [PR] [BODY_FILE]   # Codex/no FF_SK
 - Local differences, each kept small on purpose: `git fetch --depth=1` runs without `--depth` (it would make the shared
   clone behind an ffu slot shallow); `--target-dir target` becomes your `CARGO_TARGET_DIR`; the workflow's
   `CARGO_INCREMENTAL` and `CARGO_PROFILE_DEV_DEBUG` are left out so your warm target is reused (`--ci-cargo-env` keeps
-  them); the lavapipe step's `lavapipe-captures/` moves out of your tree into the run folder it names.
+  them); the output folders steps make in your tree (`lavapipe-captures/`, `warp-captures/`, `crosscheck-out/`) move into the run folder after it, so `ffu-slot release` is not refused for them (w8434).
 - It does not run `select`, `gate`, `green-mark`, `crosscompare`, `culprit-early` or `release` (pull-request, `needs:`
   or release jobs), nor another OS's jobs; hashcheck and crosscheck by hand, below, when your change touches the sim.
   Since w7642 a pull request's own CI runs only the merge gate (section 4), so `ci_local.sh` is the whole-workspace
@@ -765,6 +765,10 @@ cargo run --release -p ffu-headless -- crosscheck --threads 1,4,16 --golden gold
   2026-12-05) check-oracle-12 printed `SKIP (not passed: 1 test(s) need the crash monitor)` for `ffu-crash`'s
   `long-temp-folder-minidump`, which uses an over-long temp folder on purpose and so always falls back to `/tmp`; the
   other crash-monitor tests passed. Every other step of check, check-oracle and check-release passed (about 30 min).
+  On LothDesktop (a Low-integrity worker, V: Dev Drive, ffu cc78fbc17, w8434) the same test failed with `crash monitor:
+  An attempt was made to access a socket in a way forbidden by its access permissions. (os error 10013)` while ffu's
+  own Windows runner passed it (run 47532263662); that message is a `LACKS` entry too. Every other step of check and
+  test passed there, the WARP goldens included (about 1 h 38 min).
 - Run what your change touches locally; CI runs all of them on Linux and clippy, tests and hashcheck on Windows and ARM
   macOS.
 - **Run one test file as `cargo test --workspace --all-features --locked --test <file> [<name>]`, not `-p <crate> --test <file>`**

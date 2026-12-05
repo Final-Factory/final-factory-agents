@@ -418,6 +418,15 @@ class Classify(unittest.TestCase):
         self.assertIn("2 of 3 in ffu-client/test/crash_upload, 2 in ffu-crash-receiver/test/route", reason)
         self.assertNotIn("later commands", reason)
 
+    def test_a_windows_worker_refused_the_monitor_socket(self):
+        # w8434's LothDesktop run: the os error 10013 form of the same lack.
+        windows = ("crash monitor: An attempt was made to access a socket in a way forbidden by its access "
+                   "permissions. (os error 10013)")
+        reason, why = ci_local.classify_log(CRASH_LOG.replace("crash monitor: Operation not permitted (os error 1)",
+                                                              windows))
+        self.assertIsNotNone(reason, why)
+        self.assertIn("need the crash monitor", reason)
+
     def test_no_gpu_adapter_under_nocapture(self):
         reason, why = ci_local.classify_log("\x1b[1m" + GPU_LOG)
         self.assertIsNotNone(reason, why)

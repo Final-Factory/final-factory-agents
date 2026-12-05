@@ -610,6 +610,10 @@ LACKS = [
     ("no GPU adapter", "a GPU adapter (none here: a locked or headless Mac has none)"),
     ("crash monitor: Operation not permitted (os error 1)",
      "the crash monitor, which may not start here (Operation not permitted: the worker sandbox refuses it)"),
+    # w8415: ffu-crash's long-temp-folder-minidump on a Low-integrity worker on LothDesktop (w8434); ffu's own Windows
+    # runner passed the same test (run 47532263662).
+    ("crash monitor: An attempt was made to access a socket in a way forbidden by its access permissions. (os error 10013)",
+     "the crash monitor, which may not start here (os error 10013: this worker may not open its socket)"),
 ]
 
 SECTION = re.compile(r"^\s+Running (.+?) \(", re.M)  # cargo / run_built_tests.sh / run_tests_parallel.py headers
