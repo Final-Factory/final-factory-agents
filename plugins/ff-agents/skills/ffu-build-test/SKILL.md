@@ -640,15 +640,21 @@ test binaries with `cargo test <spec> --no-run --message-format=json`, take each
 
 **Before every ffu push, run `ci_local.sh` (beside this file) in your checkout, after merging `origin/main` in** (ben,
 w4917: ffu PR #876 went red on a CI step its worker had not run; in w4889 running every step caught a failing
-`ffu-client` test before the push). It reads `.github/workflows/ci.yml` at your HEAD and runs every step of its `lint`
-and `check` jobs as written there, so a step CI adds runs here with no change to the script:
+`ffu-client` test before the push). It reads `.github/workflows/ci.yml` at your HEAD and runs every step of the jobs
+main's batch runs on your OS, as written there, so a job or step CI adds runs here with no change to the script:
 
 ```sh
 bash "$FF_SKILLS/ffu-build-test/ci_local.sh" [PR] [BODY_FILE]   # Codex/no FF_SKILLS: the plugin's skills/ffu-build-test/
 #   PR: the pull request's number (its body is read with gh); BODY_FILE: the file you give `ff-pr push --body-file`.
 #   Before the PR exists, give BODY_FILE alone: the row checks then run as on a new pull request.
-#   --list prints the plan; --jobs lint runs one job (check holds the whole `cargo test --workspace`, the long part)
+#   --list prints the plan; --jobs check-oracle runs named jobs only (comma-separated)
 ```
+
+- **Which jobs** (w8415): by default every job whose `if:` holds for a push to main, that has no `needs:` and that
+  lists your OS in its `runs-on` or matrix. On ffu main 041f7d86 that is `check`, `check-oracle` and `check-release` on
+  Linux, `check` and `test` on Windows. macOS has no ffu job (no runner since w6836), so a Mac runs the Linux jobs,
+  with `--suites ... slow-linux` (or `slow-windows`) rewritten to `slow-macos`. The chosen jobs print on stderr first.
+  ci.yml has no `lint` job since w7943 (its checks are tests in the suites); `--jobs` with a job ci.yml lacks exits 2.
 
 - It prints one `PASS`, `FAIL` or `SKIP` line per step, writes each step's log to `$TMPDIR/step-<job>-<NN>-<name>.log`,
   and prints the last 30 lines of every failed step. Every step runs after a failure too, so one run names every red.
@@ -688,15 +694,27 @@ bash "$FF_SKILLS/ffu-build-test/ci_local.sh" [PR] [BODY_FILE]   # Codex/no FF_SK
     named object (mutex, mapping, event) between Low workers and Medium processes is created first and labelled after.
     Test such a change at both levels, and check that the green run reached the create (its log line), not only an open
     of objects something else made: #1090 went green while every runner fell back to unlabelled objects.
-- **Drift stops it**: a step with an `if:` it cannot evaluate, a `${{ }}` it does not know, a key or a shell it does not
-  expect ends the plan with exit 2 naming the step. Teach `ci_local.py` the new form (and its test), never skip it.
+- **`if:` and `${{ }}` are evaluated as GitHub does** (w8415): `||`, `&&` (each returns an operand), `!`, comparisons,
+  parentheses, `always()`, `success()`, `failure()`, `cancelled()`, `startsWith`, `endsWith`, `contains`, `format`, over
+  github, matrix, runner, inputs (workflow_dispatch defaults), env and strategy. A step that needs what a local run has
+  no value for (`steps.*`, `needs.*`, `job.status`) or syntax it cannot read prints `SKIP ... (NOT RUN: <why>)`, and the
+  summary counts them (`N step(s) NOT RUN for an expression a local run cannot evaluate`). Read each one: it was
+  not checked. Teach `ci_local.py` the form (and its test) if it is a check you need.
+- **Drift stops it**: a step key it does not expect, or a job `--jobs` names that ci.yml lacks, ends the plan with
+  exit 2 naming it. A shell other than bash is a `NOT RUN` skip.
+- **Temp folder** (w8415): every step's `TMPDIR` (and on Windows `TMP`/`TEMP`) is `$TMPDIR/rt`, as CI points them at
+  `runner.temp`. It is short on purpose: the crash monitor's socket path must fit in 100 bytes (`ffu-crash`
+  `SOCKET_PATH_ROOM`) and falls back to `/tmp` otherwise, which a Mac worker's sandbox refuses ("crash monitor:
+  Operation not permitted", every crash-monitor test, w8364). The script warns on macOS when `$TMPDIR/rt` passes 41
+  bytes; then export a shorter `TMPDIR` under your worker root before running it.
 - Local differences, each kept small on purpose: `git fetch --depth=1` runs without `--depth` (it would make the shared
   clone behind an ffu slot shallow); `--target-dir target` becomes your `CARGO_TARGET_DIR`; the workflow's
   `CARGO_INCREMENTAL` and `CARGO_PROFILE_DEV_DEBUG` are left out so your warm target is reused (`--ci-cargo-env` keeps
   them); the lavapipe step's `lavapipe-captures/` moves out of your tree into the run folder it names.
-- It does not run the `test`, `clippy`, `hashcheck`, `crosscompare` or `check-release` jobs (other OSes and release
-  builds); hashcheck and crosscheck by hand, below, when your change touches the sim. Since w7642 a pull request's own
-  CI runs only the merge gate (section 4), so `ci_local.sh`'s check job is the whole-workspace test run before merge.
+- It does not run `select`, `gate`, `green-mark`, `crosscompare`, `culprit-early` or `release` (pull-request, `needs:`
+  or release jobs), nor another OS's jobs; hashcheck and crosscheck by hand, below, when your change touches the sim.
+  Since w7642 a pull request's own CI runs only the merge gate (section 4), so `ci_local.sh` is the whole-workspace
+  test run before merge.
 
 The same steps by hand, for reading or running one:
 

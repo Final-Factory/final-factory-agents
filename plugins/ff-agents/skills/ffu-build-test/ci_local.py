@@ -203,35 +203,253 @@ CARGO_BUILD_ENV = {"CARGO_INCREMENTAL", "CARGO_PROFILE_DEV_DEBUG"}
 # stopped the row-doc step with UnicodeEncodeError there (w4987).
 LOCAL_ENV = {"PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
 
+# Each test job names its own OS's slow suite (check-oracle slow-linux, test slow-windows); run here, it runs this OS's
+# (macOS has slow-macos and no runner since w6836). tools/ci-runners/test_suites.txt holds the suites.
+SLOW_SUITE = re.compile(r"\bslow-(?:linux|windows|macos)\b")
+
+# Every temp folder at RUNNER_TEMP, as the jobs' temp step does on CI: TMPDIR for Unix and Git Bash, TMP and TEMP in
+# Windows' own form for Windows programs.
+TEMP_EXPORT = ('export TMPDIR="$RUNNER_TEMP"; '
+               'if command -v cygpath > /dev/null; then TMP=$(cygpath -w "$RUNNER_TEMP"); export TMP TEMP="$TMP"; fi')
+
 
 def runner_os() -> str:
     return {"win32": "Windows", "darwin": "macOS"}.get(sys.platform, "Linux")
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# GitHub's expression language (`if:` and `${{ }}`): literals, contexts, ! == != < <= > >= && || and parentheses, and
+# the functions ci.yml calls. && and || return an operand, as GitHub's do (`inputs.x && '1' || ''`). A context a local run
+# does not have (steps.*, needs.*, job.status) raises Unknown, and the step or job that reads it is skipped with that
+# reason, never guessed (w8415: ci.yml's `if:` lines read matrix.os, inputs.* and `||` that eval_if could not).
+
+
+class Unknown(Exception):
+    """An expression reads a context a local run has no value for, or uses syntax this reader does not know."""
+
+
+_TOKEN = re.compile(r"\s*(?:(?P<num>\d+(?:\.\d+)?)|(?P<str>'(?:[^']|'')*')|(?P<op>==|!=|<=|>=|&&|\|\||[!<>(),])"
+                    r"|(?P<name>[A-Za-z_][A-Za-z0-9_-]*(?:\.[A-Za-z_*][A-Za-z0-9_-]*)*))")
+
+
+def _tokens(expr: str):
+    out, i = [], 0
+    while i < len(expr):
+        if expr[i:].strip() == "":
+            break
+        m = _TOKEN.match(expr, i)
+        if not m:
+            raise Unknown(f"cannot read {expr[i:i + 20]!r}")
+        i = m.end()
+        kind = m.lastgroup
+        out.append((kind, m.group(kind)))
+    return out
+
+
+def _truthy(v) -> bool:
+    return not (v is None or v is False or v == "" or v == 0)
+
+
+def _cmp_key(v):
+    return v.lower() if isinstance(v, str) else v
+
+
+STATUS = {"always": True, "success": True, "failure": False, "cancelled": False}
+
+
+class _Eval:
+    def __init__(self, expr: str, ctx: dict):
+        self.toks, self.i, self.ctx = _tokens(expr), 0, ctx
+
+    def peek(self, value=None):
+        if self.i < len(self.toks) and (value is None or self.toks[self.i][1] == value):
+            return self.toks[self.i]
+        return None
+
+    def take(self, value=None):
+        t = self.peek(value)
+        if t is None:
+            raise Unknown(f"expected {value or 'a value'}")
+        self.i += 1
+        return t
+
+    def run(self):
+        v = self.or_()
+        if self.i != len(self.toks):
+            raise Unknown(f"unexpected {self.toks[self.i][1]!r}")
+        return v
+
+    def or_(self):
+        v = self.and_()
+        while self.peek("||"):
+            self.take()
+            rhs = self.and_()
+            v = v if _truthy(v) else rhs
+        return v
+
+    def and_(self):
+        v = self.cmp()
+        while self.peek("&&"):
+            self.take()
+            rhs = self.cmp()
+            v = rhs if _truthy(v) else v
+        return v
+
+    def cmp(self):
+        v = self.unary()
+        while self.peek() and self.peek()[1] in ("==", "!=", "<", "<=", ">", ">="):
+            op = self.take()[1]
+            a, b = _cmp_key(v), _cmp_key(self.unary())
+            v = {"==": a == b, "!=": a != b}.get(op) if op in ("==", "!=") else \
+                {"<": a < b, "<=": a <= b, ">": a > b, ">=": a >= b}[op]
+        return v
+
+    def unary(self):
+        if self.peek("!"):
+            self.take()
+            return not _truthy(self.unary())
+        return self.atom()
+
+    def atom(self):
+        kind, text = self.take()
+        if text == "(":
+            v = self.or_()
+            self.take(")")
+            return v
+        if kind == "num":
+            return float(text)
+        if kind == "str":
+            return text[1:-1].replace("''", "'")
+        if kind != "name":
+            raise Unknown(f"unexpected {text!r}")
+        if self.peek("("):
+            self.take()
+            args = []
+            while not self.peek(")"):
+                args.append(self.or_())
+                if not self.peek(")"):
+                    self.take(",")
+            self.take(")")
+            return self.call(text, args)
+        if text in ("true", "false"):
+            return text == "true"
+        if text == "null":
+            return None
+        if text not in self.ctx:
+            raise Unknown(f"`{text}` has no value in a local run")
+        v = self.ctx[text]
+        return v() if callable(v) else v
+
+    @staticmethod
+    def call(name, args):
+        s = [_as_text(a) for a in args]
+        if name in STATUS and not args:
+            return STATUS[name]
+        if name == "startsWith" and len(args) == 2:
+            return s[0].lower().startswith(s[1].lower())
+        if name == "endsWith" and len(args) == 2:
+            return s[0].lower().endswith(s[1].lower())
+        if name == "contains" and len(args) == 2:
+            return s[1].lower() in s[0].lower()
+        if name == "format" and args:
+            return re.sub(r"\{(\d+)\}", lambda m: s[1 + int(m.group(1))], s[0])
+        raise Unknown(f"the function {name}() is not known to ci_local.py")
+
+
+def evaluate(expr: str, ctx: dict):
+    return _Eval(expr, ctx).run()
+
+
 def eval_if(expr: str, ctx: dict) -> bool:
-    expr = expr.strip()
+    expr = _strip_comment(expr).strip()
     if expr.startswith("${{") and expr.endswith("}}"):
         expr = expr[3:-2].strip()
-    ok = True
-    for term in expr.split("&&"):
-        t = term.strip()
-        if t in ("always()", "success()"):
-            continue
-        m = re.fullmatch(r"(runner\.os|github\.event_name)\s*(==|!=)\s*'([^']*)'", t)
-        if not m:
-            raise PlanError(f"an `if:` this script cannot evaluate: {expr!r} (teach eval_if in ci_local.py)")
-        val = ctx["runner.os"] if m.group(1) == "runner.os" else ctx["github.event_name"]
-        ok = ok and ((val == m.group(3)) == (m.group(2) == "=="))
-    return ok
+    return _truthy(evaluate(expr, ctx))
+
+
+def _as_text(v) -> str:
+    if v is None:
+        return ""
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, float) and v.is_integer():
+        return str(int(v))
+    return str(v)
 
 
 def substitute(text: str, ctx: dict, where: str) -> str:
     def one(m):
-        k = m.group(1).strip()
-        if k not in ctx:
-            raise PlanError(f"{where}: `${{{{ {k} }}}}` is not known to ci_local.py; add it to its context")
-        return ctx[k]() if callable(ctx[k]) else ctx[k]
-    return re.sub(r"\$\{\{\s*([^}]*?)\s*\}\}", one, text)
+        try:
+            return _as_text(evaluate(m.group(1), ctx))
+        except Unknown as e:
+            raise Unknown(f"{where}: `${{{{ {m.group(1).strip()} }}}}`: {e}") from None
+    return re.sub(r"\$\{\{\s*(.*?)\s*\}\}", one, text)
+
+
+def flow_list(v) -> list:
+    """A flow list kept as raw text by the YAML reader (`[a, 'b']`), or a block list, or one scalar."""
+    if isinstance(v, list):
+        return [str(x) for x in v]
+    s = str(v or "").strip()
+    if s.startswith("[") and s.endswith("]"):
+        return [_scalar(x) for x in s[1:-1].split(",") if x.strip()]
+    return [s] if s else []
+
+
+OSES = ("Linux", "Windows", "macOS")
+
+
+def job_oses(job: dict) -> list:
+    """The OSes a job runs on: GitHub's OS labels in runs-on, matrix.os expanded."""
+    matrix = ((job.get("strategy") or {}).get("matrix") or {}) if isinstance(job.get("strategy"), dict) else {}
+    out = []
+    for label in flow_list(job.get("runs-on")):
+        if "matrix.os" in label:
+            out += flow_list(matrix.get("os"))
+        else:
+            out.append(label)
+    return [o for o in OSES if o in out]
+
+
+def batch_ctx(inputs: dict) -> dict:
+    """main's batch (a push to main): which jobs ffu CI runs on every merge, the whole-workspace checks."""
+    return {"github.event_name": "push", "github.ref": "refs/heads/main", "runner.os": runner_os(),
+            **{f"inputs.{k}": v for k, v in inputs.items()}}
+
+
+def pick_jobs(jobs: dict, inputs: dict):
+    """The jobs main's batch runs on this OS that need no other job (w8415: ffu's lint job went into the tests, w7943).
+    macOS has no ffu runner since w6836, so a Mac runs the jobs of the Unix runners (Linux), as CI ran them there."""
+    ctx = batch_ctx(inputs)
+    batch = []
+    for name, j in jobs.items():
+        if not isinstance(j, dict) or j.get("needs"):
+            continue
+        try:
+            if "if" in j and not eval_if(str(j["if"]), ctx):
+                continue
+        except Unknown:
+            continue
+        batch.append(name)
+    here = [n for n in batch if runner_os() in job_oses(jobs[n])]
+    note = f"main's batch on {runner_os()}"
+    if not here and runner_os() == "macOS":
+        here = [n for n in batch if "Linux" in job_oses(jobs[n])]
+        note = "main's batch on Linux (macOS has no ffu runner since w6836), run on macOS"
+    if not here:
+        raise PlanError(f"no job of ci.yml runs on {runner_os()} in main's batch (jobs: {', '.join(jobs)}); "
+                        "name them with --jobs")
+    return here, note
+
+
+def dispatch_inputs(doc: dict) -> dict:
+    on = doc.get("on") or doc.get(True) or {}
+    wd = (on.get("workflow_dispatch") or {}) if isinstance(on, dict) else {}
+    out = {}
+    for k, spec in ((wd.get("inputs") or {}) if isinstance(wd, dict) else {}).items():
+        d = (spec or {}).get("default", "") if isinstance(spec, dict) else ""
+        out[k] = {"true": True, "false": False}.get(str(d).lower(), d)
+    return out
 
 
 def sh_quote(v: str) -> str:
@@ -254,8 +472,8 @@ def plan(args) -> int:
     doc = load_yaml(wf.read_text(encoding="utf-8"))
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    runner_temp = out / "runner-temp"
-    runner_temp.mkdir(exist_ok=True)
+    runner_temp = Path(args.runner_temp) if args.runner_temp else out / "runner-temp"
+    runner_temp.mkdir(parents=True, exist_ok=True)
 
     body = ""
     if args.body_file:
@@ -266,20 +484,34 @@ def plan(args) -> int:
         if r.returncode != 0:
             raise PlanError(f"gh pr view {args.pr} failed: {r.stderr.strip()[:200]}")
         body = r.stdout
-    event_path = runner_temp / "event.json"
+    event_path = out / "event.json"
     event_path.write_text(json.dumps({"pull_request": {"number": int(args.pr) if args.pr else None, "body": body}}),
                           encoding="utf-8")
     is_pr = bool(args.pr or args.body_file)
+
+    def git(*a):
+        return subprocess.run(["git", *a], cwd=repo, capture_output=True, text=True).stdout.strip()
+
+    inputs = dispatch_inputs(doc)
     ctx = {
         "runner.os": runner_os(),
+        "matrix.os": runner_os(),
+        "runner.temp": runner_temp.as_posix(),
         "github.event_name": "pull_request" if is_pr else "push",
         "github.base_ref": args.base,
+        "github.head_ref": "",
         "github.event.pull_request.number": str(args.pr or ""),
+        # the previous build's commit (check-release's snapshot, rolling-deploy and sim-switch steps): the PR's base
+        # when checking as a PR, else empty, which those steps read as HEAD~1, as a push's own `before` is
+        "github.event.pull_request.base.sha": (lambda: git("merge-base", f"origin/{args.base}", "HEAD")) if is_pr else "",
+        "github.event.before": "",
         "github.token": TOKEN,
         "github.workspace": repo.as_posix(),
-        "github.sha": lambda: subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, capture_output=True,
-                                             text=True).stdout.strip(),
+        "github.sha": lambda: git("rev-parse", "HEAD"),
         "github.ref": "refs/pull/%s/merge" % args.pr if args.pr else "refs/heads/local",
+        "github.run_attempt": "1",
+        "strategy.job-index": "0",
+        **{f"inputs.{k}": v for k, v in inputs.items()},
     }
 
     wf_env = dict(doc.get("env") or {})
@@ -287,12 +519,20 @@ def plan(args) -> int:
         for k in CARGO_BUILD_ENV:
             wf_env.pop(k, None)
     jobs = doc.get("jobs") or {}
+    if args.jobs:
+        chosen, note = [j.strip() for j in args.jobs.split(",") if j.strip()], "named with --jobs"
+    else:
+        chosen, note = pick_jobs(jobs, inputs)
+    print(f"ci_local: jobs {', '.join(chosen)} ({note}; ci.yml has {', '.join(jobs)})", file=sys.stderr)
     rows = []
-    for job in args.jobs.split(","):
+    for job in chosen:
         if job not in jobs:
             raise PlanError(f"ci.yml has no job {job!r} (jobs: {', '.join(jobs)})")
         j = jobs[job]
+        ctx["github.job"] = job
         job_env = dict(j.get("env") or {})
+        job_shell = (((j.get("defaults") or {}).get("run") or {}).get("shell")) if isinstance(j.get("defaults"), dict) \
+            else None
         for n, step in enumerate(j.get("steps") or [], 1):
             if not isinstance(step, dict):
                 raise PlanError(f"job {job} step {n} is not a map")
@@ -301,27 +541,35 @@ def plan(args) -> int:
                 raise PlanError(f"job {job} step {n} has keys ci_local.py does not know: {sorted(extra)}")
             name = step.get("name") or (step.get("run") or step.get("uses") or "").strip().splitlines()[0]
             slug = f"{job}-{n:02d}-{slugify(name)}"
-            runs_here = eval_if(str(step["if"]), ctx) if "if" in step else True  # every if is read: drift stops here
             reason = next((why for test, why in SKIP if test(step)), None)
-            if reason is None and not runs_here:
-                reason = f"its `if: {step['if']}` is false on {ctx['runner.os']}"
+            if reason is None and "if" in step:
+                try:
+                    if not eval_if(str(step["if"]), ctx):
+                        reason = f"its `if: {_strip_comment(str(step['if']))}` is false here"
+                except Unknown as e:
+                    reason = f"NOT RUN: its `if: {_strip_comment(str(step['if']))}` cannot be evaluated locally ({e})"
             if reason is None and runner_os() != "Linux" and not args.all:
                 reason = next((why for test, why in LINUX_ONLY if test(step)), None)
+            shell = step.get("shell") or job_shell
+            if reason is None and shell not in (None, "bash"):
+                reason = f"NOT RUN: it runs in shell {shell!r}; ci_local.py runs bash only"
+            if reason is None and "run" not in step:
+                raise PlanError(f"job {job} step {n} ({name}) has neither run nor uses")
+            env = {}
+            if reason is None:
+                try:
+                    run = substitute(step["run"], ctx, f"job {job} step {n}")
+                    for scope, d in (("workflow", wf_env), ("job", job_env), ("step", step.get("env") or {})):
+                        for k, v in d.items():
+                            env[k] = substitute(str(v), ctx, f"{scope} env {k}")
+                except Unknown as e:
+                    reason = f"NOT RUN: {e}"
             if reason:
                 rows.append(("SKIP", slug, reason, name, "-"))
                 continue
-            if "run" not in step:
-                raise PlanError(f"job {job} step {n} ({name}) has neither run nor uses")
-            shell = step.get("shell")
-            if shell not in (None, "bash"):
-                raise PlanError(f"job {job} step {n} ({name}) runs in shell {shell!r}; ci_local.py runs bash only")
-            run = substitute(step["run"], ctx, f"job {job} step {n}")
             for pat, rep, _why in REWRITES:
                 run = pat.sub(rep, run)
-            env = {}
-            for scope, d in (("workflow", wf_env), ("job", job_env), ("step", step.get("env") or {})):
-                for k, v in d.items():
-                    env[k] = substitute(str(v), ctx, f"job {job} step {n} {scope} env {k}")
+            run = SLOW_SUITE.sub(f"slow-{runner_os().lower()}", run)
             env["RUNNER_TEMP"] = runner_temp.as_posix()
             env["GITHUB_EVENT_PATH"] = event_path.as_posix()
             env["GITHUB_WORKSPACE"] = repo.as_posix()
@@ -332,6 +580,10 @@ def plan(args) -> int:
             script = out / f"{slug}.sh"
             lines = ["#!/usr/bin/env bash", f"set {flags}", f"cd {sh_quote(repo.as_posix())}"]
             lines += [f"export {k}={TOKEN_SHELL if v == TOKEN else sh_quote(v)}" for k, v in env.items()]
+            # CI's temp step (skipped above as runner setup) points every temp folder at the job's own; so does this, at
+            # the run's short runner temp in the worker's own temp folder, never /tmp (w8415)
+            if not {"TMPDIR", "TMP", "TEMP"} & set(env):
+                lines.append(TEMP_EXPORT)
             if TOKEN in run or any(TOKEN in v and v != TOKEN for v in env.values()):
                 raise PlanError(f"job {job} step {n} uses github.token inside text; only `KEY: ${{{{ github.token }}}}` "
                                 "env lines are supported")
@@ -442,7 +694,8 @@ def main(argv=None) -> int:
     q = sub.add_parser("plan")
     q.add_argument("--repo", required=True)
     q.add_argument("--out", required=True)
-    q.add_argument("--jobs", default="lint,check")
+    q.add_argument("--jobs", default="", help="default: main's batch on this OS, read from ci.yml")
+    q.add_argument("--runner-temp", default="", help="the steps' RUNNER_TEMP and temp folder (default <out>/runner-temp)")
     q.add_argument("--pr", default="")
     q.add_argument("--body-file", default="")
     q.add_argument("--base", default="main")
@@ -456,7 +709,7 @@ def main(argv=None) -> int:
         return classify(args)
     try:
         return plan(args)
-    except PlanError as e:
+    except (PlanError, Unknown) as e:
         print(f"ci_local: {e}", file=sys.stderr)
         return 2
 
