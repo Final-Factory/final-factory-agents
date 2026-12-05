@@ -821,6 +821,9 @@ One file each under `lessons/`: the rule, why (the incident, dated), how to appl
 - [A change whose effect is in the world is shown in the world](lessons/verify-ui-with-full-content-like-a-player.md#a-change-whose-effect-is-in-the-world-is-shown-in-the-world-with-a-setup-where-before-and-after-differ-w4383-2026-11-15):
   shoot the world effect in a setup where before and after differ, both builds (w4383: a panel on a save whose zones
   all faced Up showed nothing; turning the zone showed the ship land Right before and Up after).
+- [FFU UI checks and play-throughs go through real input, never ops](lessons/verify-ui-with-full-content-like-a-player.md#ffu-ui-checks-and-play-throughs-go-through-real-mouse-and-keyboard-input-never-ops-w8338-2026-12-05):
+  drive the `ffu` window with `--ui-script` (ui_drive.rs); an op-driven win verifies no control (w8338: the op
+  play-through missed the hotbar click, w8330, and the rubber-band under load, w8390).
 
 ## Adding a lesson: before every DONE
 

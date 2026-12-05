@@ -79,6 +79,11 @@ code until they pick (UI checklist item 0, w2895 and w4008; FP.21's 32 pages of 
 
 ## The tests a UI change keeps green
 
+A control (a key, a click, a drag) is proven by a real-input script: a `control` section in
+`crates/ffu-client/tests/ui/*.ffs`, run by `crates/ffu-client/tests/it/ui_drive.rs` on CI's gpu suites, or by hand
+with `ffu --new-game 7 --headless-window --ui-script <file>` (w8338; the language is in `crates/ffu-client/src/ui_drive.rs`).
+A new or changed control gets one there.
+
 ```sh
 cargo test --release -p ffu-ui
 ```

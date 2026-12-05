@@ -15,6 +15,12 @@ right-click not mining in his first minutes of a new game, after such checks had
 things.  How did they all get missed?"). FFU work a player sees or does is also played in the real player build on
 Windows, New Game from the title screen, beside FF1 (`evidence-gate` checklist visual.md 5p).
 
+**A play-through or a control check goes through real input** (w8338, lothsahn: "You did a playthrough of the tutorial
+and game and won, but you didn't exercise the UI to do it"). Drive the `ffu` window by mouse and keyboard with
+`ffu --new-game 7 --headless-window --ui-script <file>` (the language is in `crates/ffu-client/src/ui_drive.rs`, the
+scripts in `crates/ffu-client/tests/ui/`). Use ops for setup and for sim goals only, and never report a control as
+working from them (`evidence-gate` checklist ui.md 49).
+
 ## 1. Set it up
 
 ```sh
