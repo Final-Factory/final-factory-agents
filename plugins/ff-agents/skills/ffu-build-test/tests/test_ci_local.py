@@ -1,6 +1,7 @@
 """Tests for ci_local.py and ci_local.sh (w4917): the plan read from a workflow shaped like ffu's ci.yml, the drift
 checks that stop it, and one end-to-end run with a passing and a failing step."""
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -73,12 +74,13 @@ jobs:
 """
 
 
-def plan(root: Path, workflow: str, *extra: str):
+def plan(root: Path, workflow: str, *extra: str, jobs="lint,check"):
     wf = root / "repo" / ".github" / "workflows"
     wf.mkdir(parents=True, exist_ok=True)
     (wf / "ci.yml").write_text(workflow, encoding="utf-8")
     out = root / "out"
-    code = ci_local.main(["plan", "--repo", str(root / "repo"), "--out", str(out), *extra])
+    code = ci_local.main(["plan", "--repo", str(root / "repo"), "--out", str(out), *(["--jobs", jobs] if jobs else []),
+                          *extra])
     rows = []
     if (out / "plan.tsv").exists():
         rows = [l.split("\t") for l in (out / "plan.tsv").read_text(encoding="utf-8").splitlines()]
@@ -130,7 +132,7 @@ class Plan(unittest.TestCase):
         s = Path(next(r[2] for r in rows if r[3] == "numbers (w3640)")).read_text(encoding="utf-8")
         self.assertIn("event=pull_request pr=17", s)
         self.assertIn("refs/heads/main:refs/remotes/origin/main", s)
-        self.assertIn("Plan-edit: x", (out / "runner-temp" / "event.json").read_text(encoding="utf-8"))
+        self.assertIn("Plan-edit: x", (out / "event.json").read_text(encoding="utf-8"))
 
     def test_rewrites_and_token(self):
         _, rows, _ = plan(self.tmp, WORKFLOW, "--pr", "17", "--body-file", os.devnull)
@@ -145,22 +147,309 @@ class Plan(unittest.TestCase):
         _, rows, _ = plan(self.tmp, WORKFLOW)
         s = Path(rows[3][2]).read_text(encoding="utf-8")
         self.assertIn("CARGO_TERM_COLOR", s)
-        self.assertNotIn("CARGO_INCREMENTAL", s)
+        self.assertNotIn("export CARGO_INCREMENTAL", s)
         _, rows, _ = plan(self.tmp, WORKFLOW, "--ci-cargo-env")
         self.assertIn("export CARGO_INCREMENTAL='0'", Path(rows[3][2]).read_text(encoding="utf-8"))
 
     def test_drift_stops_the_plan(self):
         cases = {
-            "an unknown if": WORKFLOW.replace("if: always()\n", "if: github.ref == 'refs/heads/main'\n"),
-            "an unknown expression": WORKFLOW.replace("echo fmt ok", "echo ${{ matrix.os }}"),
             "an unknown key": WORKFLOW.replace("      - run: echo fmt ok", "      - run: echo fmt ok\n        foo: 1"),
-            "another shell": WORKFLOW.replace("shell: bash\n        run: |\n          echo \"# not",
-                                              "shell: pwsh\n        run: |\n          echo \"# not"),
             "a missing job": WORKFLOW.replace("  check:", "  checks:"),
         }
         for what, wf in cases.items():
             code, _, _ = plan(self.tmp, wf)
             self.assertEqual(code, 2, what)
+
+    def test_what_a_local_run_cannot_evaluate_is_skipped_and_named(self):
+        # w8415: one `if:` the old reader could not evaluate stopped the whole plan; now only that step is left out
+        cases = {
+            "an if on a step output": (WORKFLOW.replace("      - run: echo fmt ok\n",
+                                                        "      - run: echo fmt ok\n        if: steps.x.outputs.y != ''\n"),
+                                       "echo fmt ok", "steps.x.outputs.y"),
+            "an expression on a job output": (WORKFLOW.replace("echo fmt ok", "echo ${{ needs.a.outputs.b }}"),
+                                              "echo ${{ needs.a.outputs.b }}", "needs.a.outputs.b"),
+            "another shell": (WORKFLOW.replace("shell: bash\n        run: |\n          echo \"# not",
+                                               "shell: pwsh\n        run: |\n          echo \"# not"),
+                              "fails on purpose", "'pwsh'"),
+        }
+        for what, (wf, name, cited) in cases.items():
+            code, rows, _ = plan(self.tmp, wf)
+            self.assertEqual(code, 0, what)
+            row = next(r for r in rows if r[3] == name)
+            self.assertEqual(row[0], "SKIP", what)
+            self.assertTrue(row[2].startswith("NOT RUN"), row[2])
+            self.assertIn(cited, row[2], what)
+            self.assertEqual(next(r for r in rows if r[3] == "echo check ok")[0], "RUN", what)
+
+    def test_steps_get_the_short_runner_temp_as_their_temp_folder(self):
+        rt = self.tmp / "rt"
+        _, rows, _ = plan(self.tmp, WORKFLOW, "--runner-temp", str(rt))
+        s = Path(next(r[2] for r in rows if r[3] == "echo fmt ok")).read_text(encoding="utf-8")
+        self.assertIn(f"export RUNNER_TEMP={ci_local.sh_quote(rt.as_posix())}", s)
+        self.assertIn(ci_local.TEMP_EXPORT, s)
+        self.assertTrue(rt.is_dir())
+
+
+# Shaped like ffu's ci.yml on 2026-12-05 (main 041f7d86): the jobs main's batch runs, a PR-only job, a job that needs
+# another, and the `if:` lines and expressions the old reader stopped on (w8415).
+BATCH = """\
+on:
+  workflow_dispatch:
+    inputs:
+      inject_float:
+        type: boolean
+        default: false
+      batch:
+        type: boolean
+        default: false
+jobs:
+  select:
+    if: ${{ !(github.event_name == 'push' || github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/') || inputs.batch) }}
+    runs-on: ffu
+    steps:
+      - run: echo select
+  check:
+    if: (github.event_name == 'push' || github.ref == 'refs/heads/main' || inputs.batch)  # the batch on main only
+    strategy:
+      matrix:
+        os: [Linux, Windows]
+    runs-on: [self-hosted, ffu-gpu, X64, '${{ matrix.os }}']
+    defaults:
+      run:
+        shell: bash  # Git Bash on Windows
+    steps:
+      - name: hand a red to the early culprit (w8162)
+        if: always() && matrix.os == 'Linux' && github.ref == 'refs/heads/main' && !inputs.inject_float
+        run: echo culprit
+      - run: echo gpu
+  check-oracle:
+    if: (github.event_name == 'push' || github.ref == 'refs/heads/main' || inputs.batch)
+    runs-on: [ffu, Linux]
+    steps:
+      - run: python3 tools/run_tests_parallel.py --suites fast,slow,slow-linux
+        env:
+          FFU_CROSSCHECK_INJECT_FLOAT: ${{ inputs.inject_float && '1' || '' }}
+  test:
+    if: (github.event_name == 'push' || github.ref == 'refs/heads/main' || inputs.batch)
+    strategy:
+      matrix:
+        os: [Windows]
+    runs-on: [self-hosted, ffu, '${{ matrix.os }}']
+    steps:
+      - shell: bash
+        run: |
+          base="${{ github.event.pull_request.base.sha || github.event.before }}"
+          echo "$base"
+  crosscompare:
+    needs: [check-oracle, test]
+    if: ${{ !cancelled() && (github.event_name == 'push' || inputs.batch) }}
+    runs-on: ffu
+    steps:
+      - if: steps.arrived1.outputs.missing != ''
+        run: echo late
+"""
+
+
+class Expressions(unittest.TestCase):
+    CTX = {"github.event_name": "pull_request", "github.ref": "refs/pull/3/merge", "runner.os": "macOS",
+           "matrix.os": "macOS", "inputs.batch": False, "inputs.inject_float": False}
+
+    def test_ci_yml_if_lines(self):
+        ev = lambda e, **kw: ci_local.eval_if(e, dict(self.CTX, **kw))
+        self.assertTrue(ev("${{ !(github.event_name == 'push' || startsWith(github.ref, 'refs/tags/') || inputs.batch) }}"))
+        self.assertFalse(ev("${{ !(github.event_name == 'push' || inputs.batch) }}", **{"inputs.batch": True}))
+        self.assertFalse(ev("always() && matrix.os == 'Linux' && !inputs.inject_float"))
+        self.assertTrue(ev("always() && matrix.os == 'linux'", **{"matrix.os": "Linux"}))  # GitHub compares case-blind
+        self.assertTrue(ev("!cancelled() && runner.os != 'Windows'"))
+        self.assertTrue(ev("(github.event_name == 'push' || github.ref == 'refs/heads/main')  # a comment",
+                           **{"github.event_name": "push"}))
+
+    def test_and_or_return_an_operand(self):
+        self.assertEqual(ci_local.substitute("[${{ inputs.inject_float && '1' || '' }}]", self.CTX, "t"), "[]")
+        self.assertEqual(ci_local.substitute("[${{ inputs.inject_float && '1' || '' }}]",
+                                             dict(self.CTX, **{"inputs.inject_float": True}), "t"), "[1]")
+        self.assertEqual(ci_local.substitute("${{ format('a{0}b{1}', 1, 'x') }}", self.CTX, "t"), "a1bx")
+
+    def test_unknown_context_or_syntax_raises_unknown(self):
+        for e in ("steps.x.outputs.y != ''", "needs.select.result == 'success'", "github.event.inputs['x']",
+                  "hashFiles('a')"):
+            with self.assertRaises(ci_local.Unknown, msg=e):
+                ci_local.eval_if(e, self.CTX)
+
+    def test_coercion_precedence_and_case(self):
+        ev = lambda e: ci_local.evaluate(e, self.CTX)
+        self.assertIs(ev("'1' == 1"), True)
+        self.assertIs(ev("'0x10' == 16"), True)
+        self.assertIs(ev("null == 0"), True)
+        self.assertIs(ev("true == 1"), True)
+        self.assertIs(ev("'abc' == 1"), False)  # NaN equals nothing
+        self.assertIs(ev("'ABC' == 'abc'"), True)
+        self.assertIs(ev("3 == 2 < 1"), False)  # < binds first: 3 == false
+        self.assertIs(ev("1 == 2 < 3"), True)
+        self.assertIs(ev("StartsWith(github.ref, 'REFS/')"), True)  # function names and string args case-blind
+        self.assertEqual(ev("format('{{{0}}}', 'x')"), "{x}")
+        with self.assertRaises(ci_local.Unknown):
+            ev("format('{1}', 'x')")
+
+    def test_short_circuit_needs_no_value_on_the_skipped_side(self):
+        ev = lambda e: ci_local.evaluate(e, self.CTX)
+        self.assertIs(ev("always() || steps.x.outputs.y == 'z'"), True)
+        self.assertIs(ev("cancelled() && needs.a.result == 'x'"), False)
+        with self.assertRaises(ci_local.Unknown):
+            ev("cancelled() || steps.x.outputs.y")
+        self.assertFalse(ci_local.eval_if("'abc' < 1 || 'abc' == 1", self.CTX))
+
+    def test_failure_is_not_known_ahead(self):
+        for e in ("failure()", "always() && failure()", "failure() && runner.os == 'macOS'"):
+            with self.assertRaises(ci_local.Unknown, msg=e):
+                ci_local.eval_if(e, self.CTX)
+
+
+class EnvFile(unittest.TestCase):
+    def test_literal_setup_writes(self):
+        run = ('>>"%GITHUB_ENV%" echo FFU_TEST_JOBS=2\n'
+               'echo "FFU_PACED_JOBS=1" >> "$GITHUB_ENV"\n'
+               '>>"%GITHUB_ENV%" echo TMP=%RUNNER_TEMP%\n'
+               'echo "TMPDIR=x" >> "$GITHUB_ENV"\n'
+               'echo "X=$HOME" >> "$GITHUB_ENV"\n')
+        self.assertEqual(ci_local.env_literals(run), {"FFU_TEST_JOBS": "2", "FFU_PACED_JOBS": "1"})
+
+    def test_the_read_keeps_temp_and_cargo_keys_out(self):
+        if not git_bash():  # defined further down
+            self.skipTest("no bash")
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            f = tmp / "env"
+            f.write_bytes(b"FOO=1\r\nTMPDIR=/nope\nCARGO_INCREMENTAL=1\nRUSTFLAGS=-x\nbad key=2\nBAR=a b\n")
+            r = subprocess.run([git_bash(), "-c", ci_local.ENV_FILE_READ + '; echo "[$FOO][$BAR][$TMPDIR][${CARGO_INCREMENTAL:-}][${RUSTFLAGS:-}]"'],
+                               env=dict(os.environ, GITHUB_ENV=str(f).replace("\\", "/"), TMPDIR="/keep"),
+                               capture_output=True, text=True)
+            self.assertEqual(r.stdout.strip().splitlines()[-1], "[1][a b][/keep][][]", r.stderr)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+class PreviousBuild(unittest.TestCase):
+    WF = """\
+jobs:
+  check-release:
+    runs-on: ffu-linux
+    steps:
+      - run: echo "before=[${{ github.event.before }}] base=[${{ github.event.pull_request.base.sha }}] ref=${{ github.ref }}"
+"""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.repo = self.tmp / "repo"
+        self.repo.mkdir()
+        g = lambda *a: subprocess.run(["git", "-C", str(self.repo), *a], check=True, capture_output=True, text=True).stdout.strip()
+        self.git = g
+        g("init", "-q", "-b", "main")
+        g("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "a")
+        self.a = g("rev-parse", "HEAD")
+        g("update-ref", "refs/remotes/origin/main", self.a)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def step(self, *extra):
+        _, rows, _ = plan(self.tmp, self.WF, *extra, jobs="check-release")
+        return Path(rows[0][2]).read_text(encoding="utf-8")
+
+    def test_on_main_it_is_left_to_head_1(self):
+        self.assertIn("before=[] base=[] ref=refs/heads/main", self.step())
+
+    def test_on_a_branch_it_is_the_merge_base(self):
+        self.git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "b")
+        self.assertIn(f"before=[{self.a}] base=[]", self.step())
+        body = self.tmp / "b.txt"
+        body.write_text("x", encoding="utf-8")
+        self.assertIn(f"before=[] base=[{self.a}] ref=refs/pull/9/merge", self.step("--pr", "9", "--body-file", str(body)))
+
+
+class JobChoice(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.real = ci_local.runner_os
+
+    def tearDown(self):
+        ci_local.runner_os = self.real
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_main_batch_on_each_os(self):
+        # no `lint` job (w7943 folded it into the tests), no PR-only job, no job that needs another (w8415)
+        for os_name, want in (("Linux", ["check", "check-oracle"]), ("Windows", ["check", "test"]),
+                              ("macOS", ["check", "check-oracle"])):
+            ci_local.runner_os = lambda o=os_name: o
+            got, _, _ = ci_local.pick_jobs(ci_local.load_yaml(BATCH)["jobs"], {"batch": False, "inject_float": False})
+            self.assertEqual(got, want, os_name)
+
+    def test_a_mac_runs_its_own_slow_suite_and_matrix_os_is_this_os(self):
+        ci_local.runner_os = lambda: "macOS"
+        code, rows, _ = plan(self.tmp, BATCH, jobs="")
+        self.assertEqual(code, 0)
+        by = {re.match(r"(.*?-\d\d)-", r[1]).group(1): r for r in rows}
+        oracle = Path(by["check-oracle-01"][2]).read_text(encoding="utf-8")
+        self.assertIn("--suites fast,slow,slow-macos", oracle)
+        self.assertIn("export FFU_CROSSCHECK_INJECT_FLOAT=''", oracle)
+        self.assertEqual(by["check-01"][0], "SKIP")
+        gpu = Path(by["check-02"][2]).read_text(encoding="utf-8")
+        self.assertIn("set -eo pipefail", gpu)  # the job's defaults.run.shell: bash
+
+    def test_named_jobs(self):
+        ci_local.runner_os = lambda: "Windows"
+        code, rows, _ = plan(self.tmp, BATCH, "--pr", "5", "--body-file", os.devnull, jobs="test,crosscompare")
+        self.assertEqual(code, 0)
+        self.assertEqual([r[0] for r in rows], ["RUN", "SKIP"])
+        self.assertIn("steps.arrived1.outputs.missing", rows[1][2])
+
+    def test_a_windows_step_with_no_shell_runs_in_pwsh_on_github(self):
+        ci_local.runner_os = lambda: "Windows"
+        wf = "jobs:\n  t:\n    runs-on: windows\n    steps:\n      - run: echo hi\n      - run: echo there\n        shell: bash\n"
+        _, rows, _ = plan(self.tmp, wf, jobs="t")
+        self.assertEqual([r[0] for r in rows], ["SKIP", "RUN"])
+        self.assertIn("NOT RUN: it runs in shell 'pwsh'", rows[0][2])
+
+    def test_a_mac_counts_a_step_ci_runs_on_linux_only(self):
+        ci_local.runner_os = lambda: "macOS"
+        wf = """\
+jobs:
+  check:
+    runs-on: [ffu, Linux]
+    steps:
+      - run: echo always
+      - if: runner.os == 'Linux'
+        run: echo lavapipe
+      - if: runner.os == 'Windows'
+        run: echo warp
+"""
+        _, rows, _ = plan(self.tmp, wf, jobs="")
+        self.assertEqual([r[0] for r in rows], ["RUN", "SKIP", "SKIP"])
+        self.assertTrue(rows[1][2].startswith("NOT RUN: CI runs it on Linux only"), rows[1][2])
+        self.assertTrue(rows[2][2].startswith("its `if:"), rows[2][2])
+
+    def test_a_job_if_it_cannot_read_is_a_not_run_row(self):
+        ci_local.runner_os = lambda: "Linux"
+        wf = """\
+jobs:
+  a:
+    runs-on: [ffu, Linux]
+    steps:
+      - run: echo a
+  b:
+    if: vars.X == 'y'
+    runs-on: [ffu, Linux]
+    steps:
+      - run: echo b
+  c:
+    if: vars.X == 'y'
+    runs-on: [ffu, Windows]
+    steps:
+      - run: echo c
+"""
+        _, rows, _ = plan(self.tmp, wf, jobs="")
+        self.assertEqual([(r[0], r[1]) for r in rows], [("SKIP", "b-00-job"), ("RUN", "a-01-echo-a")])
+        self.assertTrue(rows[0][2].startswith("NOT RUN: the job's `if:"), rows[0][2])
 
 
 def git_bash():
@@ -267,6 +556,15 @@ class Classify(unittest.TestCase):
         self.assertIn("not passed: 4 test(s) need the crash monitor", reason)
         self.assertIn("2 of 3 in ffu-client/test/crash_upload, 2 in ffu-crash-receiver/test/route", reason)
         self.assertNotIn("later commands", reason)
+
+    def test_a_windows_worker_refused_the_monitor_socket(self):
+        # w8434's LothDesktop run: the os error 10013 form of the same lack.
+        windows = ("crash monitor: An attempt was made to access a socket in a way forbidden by its access "
+                   "permissions. (os error 10013)")
+        reason, why = ci_local.classify_log(CRASH_LOG.replace("crash monitor: Operation not permitted (os error 1)",
+                                                              windows))
+        self.assertIsNotNone(reason, why)
+        self.assertIn("need the crash monitor", reason)
 
     def test_no_gpu_adapter_under_nocapture(self):
         reason, why = ci_local.classify_log("\x1b[1m" + GPU_LOG)
@@ -396,7 +694,7 @@ jobs:
         env:
           FFU_REQUIRE_GPU: "1"
 """
-        r = self.run_local(wf)
+        r = self.run_local(wf, "--jobs", "lint,check")
         out = r.stdout
         self.assertEqual(r.returncode, 1, out + r.stderr)
         self.assertRegex(out, r"SKIP  lint-01-actions-checkout-v4")
@@ -406,6 +704,63 @@ jobs:
         self.assertRegex(out, r"PASS  lint-04-echo-after-the-red-one")
         self.assertRegex(out, r"PASS  check-01-test-ffu-require-gpu-1")
         self.assertTrue((self.tmp / "step-lint-03-red-one.log").exists())
+
+
+    def test_a_not_run_step_keeps_the_summary_from_saying_every_step_passed(self):
+        wf = """\
+jobs:
+  check:
+    steps:
+      - run: echo fine
+      - if: steps.x.outputs.y == 'z'
+        run: echo never
+"""
+        r = self.run_local(wf, "--jobs", "check")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertNotIn("every step passed", r.stdout)
+        self.assertIn("1 step(s) NOT RUN", r.stdout)
+
+
+    def test_temp_folder_env_file_and_precedence_end_to_end(self):
+        rt = self.tmp / "rt"
+        rt.mkdir()
+        (rt / "old").write_text("x", encoding="utf-8")
+        wf = """\
+env:
+  W: workflow
+  V: workflow
+jobs:
+  check:
+    env:
+      J: job
+    steps:
+      - run: |
+          test ! -e "$RUNNER_TEMP/old"
+          test "$TMPDIR" = "$RUNNER_TEMP"
+          case $RUNNER_TEMP in */rt) ;; *) exit 5 ;; esac
+          echo "A=from-env-file" >> "$GITHUB_ENV"
+          echo "S=from-env-file" >> "$GITHUB_ENV"
+          echo "V=from-env-file" >> "$GITHUB_ENV"
+          echo "J=from-env-file" >> "$GITHUB_ENV"
+          echo "TMPDIR=/nope" >> "$GITHUB_ENV"
+      - run: |
+          test "$A" = from-env-file && test "$S" = step && test "$W" = workflow && test "$TMPDIR" = "$RUNNER_TEMP"
+          test "$V" = from-env-file && test "$J" = from-env-file
+        env:
+          S: step
+"""
+        r = self.run_local(wf, "--jobs", "check")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("every step passed", r.stdout)
+
+    def test_no_temp_folder_of_its_own_stops_it(self):
+        env = {k: v for k, v in self.env.items() if k not in ("TMPDIR", "TMP", "TEMP")}
+        (self.repo / ".github" / "workflows" / "ci.yml").write_text("jobs:\n  check:\n    steps:\n      - run: true\n",
+                                                                      encoding="utf-8")
+        r = subprocess.run([git_bash(), str(HERE / "ci_local.sh"), "--list"], cwd=self.repo, env=env,
+                           capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+        self.assertIn("set TMPDIR", r.stderr)
 
 
 if __name__ == "__main__":
