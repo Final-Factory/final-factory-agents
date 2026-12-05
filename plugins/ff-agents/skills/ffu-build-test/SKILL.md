@@ -716,7 +716,8 @@ bash "$FF_SKILLS/ffu-build-test/ci_local.sh" [PR] [BODY_FILE]   # Codex/no FF_SK
   `SOCKET_PATH_ROOM`) and falls back to `/tmp` otherwise, which a Mac worker's sandbox refuses ("crash monitor:
   Operation not permitted", every crash-monitor test, w8364). The script warns on macOS when `$TMPDIR/rt` passes 41
   bytes; then export a shorter `TMPDIR` under your worker root before running it. `RUNNER_TOOL_CACHE` is
-  `$TMPDIR/tool-cache` unless set (`$TMPDIR/rt` is emptied at the start of each run): `pg_cluster.sh` unpacks PostgreSQL there once, not into the step's temp folder,
+  `$TMPDIR/tool-cache` unless set (`$TMPDIR/rt` is emptied at the start of each run, so run one `ci_local.sh` at a
+  time per `TMPDIR`; an unset `TMPDIR` or `/tmp` exits 2): `pg_cluster.sh` unpacks PostgreSQL there once, not into the step's temp folder,
   where `check_temp_leaks.sh` failed check's Postgres step for the leftover `ffu-ci` folder (w8415, m3).
 - Local differences, each kept small on purpose: `git fetch --depth=1` runs without `--depth` (it would make the shared
   clone behind an ffu slot shallow); `--target-dir target` becomes your `CARGO_TARGET_DIR`; the workflow's

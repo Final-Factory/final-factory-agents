@@ -11,10 +11,11 @@
 # PYTHONUTF8=1, as CI's Linux Python writes UTF-8 (w4987: the PR body's emoji stopped the row-doc step on Windows).
 # The jobs are main's batch on this OS, read from ci.yml (w8415): each job whose `if:` holds on a push to main and that
 # needs no other job, on Linux check, check-oracle and check-release, on Windows check and test; macOS has no ffu runner
-# (w6836), so a Mac runs the Linux ones, its own slow suite (slow-macos) in place of slow-linux. A step whose `if:` or
-# `${{ }}` reads what a local run has no value for (steps.*, needs.*) prints SKIP with "NOT RUN" and the expression, and
-# the summary counts them. Steps run with RUNNER_TEMP, TMPDIR, TMP and TEMP at $TMPDIR/rt (the worker's own temp folder,
-# never /tmp), short enough on macOS for the crash monitor's socket path (100 bytes, ffu-crash native.rs).
+# (w6836), so a Mac runs the Linux ones, its own slow suite (slow-macos) in place of slow-linux, and a step CI runs on
+# Linux only is NOT RUN there. A step (or a job: <job>-00-job) whose `if:` or `${{ }}` reads what a local run has no
+# value for (steps.*, needs.*) prints SKIP with "NOT RUN" and the expression, and the summary counts them. Steps run
+# with RUNNER_TEMP, TMPDIR, TMP and TEMP at $TMPDIR/rt, emptied at each run (TMPDIR must be your own temp folder, not
+# /tmp; one run at a time per TMPDIR), short enough on macOS for the crash monitor's socket path (100 bytes).
 # A failed step whose every failed test failed only for what this machine lacks (a GPU adapter, a crash monitor allowed
 # to start: ci_local.py LACKS) prints SKIP with that reason and counts neither as passed nor as failed (w5994: a
 # sandboxed, screen-locked m5). Any other failure in it keeps it FAIL.
@@ -43,7 +44,7 @@ while [ $# -gt 0 ]; do
     --base) extra+=(--base "$2"); shift 2 ;;
     --list) list=1; shift ;;
     --all | --ci-cargo-env) extra+=("$1"); shift ;;
-    -h | --help) sed -n '2,35p' "$0"; exit 0 ;;
+    -h | --help) sed -n '2,36p' "$0"; exit 0 ;;
     -*) echo "ci_local.sh: unknown option $1" >&2; exit 2 ;;
     *)
       if [ -z "$pr" ] && [[ "$1" =~ ^[0-9]+$ ]]; then pr=$1

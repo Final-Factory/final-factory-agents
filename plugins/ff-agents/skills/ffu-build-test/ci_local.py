@@ -684,7 +684,6 @@ def plan(args) -> int:
                 run = pat.sub(rep, run)
             run = SLOW_SUITE.sub(f"slow-{runner_os().lower()}", run)
             env["RUNNER_TEMP"] = runner_temp.as_posix()
-            env["GITHUB_ENV"] = env_file.as_posix()
             env["GITHUB_EVENT_PATH"] = event_path.as_posix()
             env["GITHUB_WORKSPACE"] = repo.as_posix()
             env["CI_LOCAL"] = "1"
@@ -692,10 +691,15 @@ def plan(args) -> int:
                 env.setdefault(k, v)
             flags = "-eo pipefail" if shell == "bash" else "-e"
             script = out / f"{slug}.sh"
-            # $GITHUB_ENV first, so a workflow, job or step `env:` wins over it, as on GitHub
-            lines = ["#!/usr/bin/env bash", f"set {flags}", f"cd {sh_quote(repo.as_posix())}",
-                     f"export GITHUB_ENV={sh_quote(env_file.as_posix())}", ENV_FILE_READ]
-            lines += [f"export {k}={TOKEN_SHELL if v == TOKEN else sh_quote(v)}" for k, v in env.items()]
+            # GitHub's order (the runner's StepsRunner): workflow and job env, then $GITHUB_ENV over them, then the
+            # step's own env and the runner's keys over that
+            top = set(step.get("env") or {}) | {"RUNNER_TEMP", "GITHUB_EVENT_PATH", "GITHUB_WORKSPACE",
+                                                "CI_LOCAL"}
+            export = lambda k, v: f"export {k}={TOKEN_SHELL if v == TOKEN else sh_quote(v)}"
+            lines = ["#!/usr/bin/env bash", f"set {flags}", f"cd {sh_quote(repo.as_posix())}"]
+            lines += [export(k, v) for k, v in env.items() if k not in top]
+            lines += [f"export GITHUB_ENV={sh_quote(env_file.as_posix())}", ENV_FILE_READ]
+            lines += [export(k, v) for k, v in env.items() if k in top]
             # CI's temp step (skipped above as runner setup) points every temp folder at the job's own; so does this, at
             # the run's short runner temp in the worker's own temp folder, never /tmp (w8415)
             if not {"TMPDIR", "TMP", "TEMP"} & set(env):

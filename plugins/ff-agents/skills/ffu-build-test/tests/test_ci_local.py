@@ -314,8 +314,9 @@ class EnvFile(unittest.TestCase):
                'echo "X=$HOME" >> "$GITHUB_ENV"\n')
         self.assertEqual(ci_local.env_literals(run), {"FFU_TEST_JOBS": "2", "FFU_PACED_JOBS": "1"})
 
-    @unittest.skipUnless(shutil.which("bash"), "no bash")
     def test_the_read_keeps_temp_and_cargo_keys_out(self):
+        if not git_bash():  # defined further down
+            self.skipTest("no bash")
         tmp = Path(tempfile.mkdtemp())
         try:
             f = tmp / "env"
@@ -727,8 +728,11 @@ jobs:
         wf = """\
 env:
   W: workflow
+  V: workflow
 jobs:
   check:
+    env:
+      J: job
     steps:
       - run: |
           test ! -e "$RUNNER_TEMP/old"
@@ -736,8 +740,12 @@ jobs:
           case $RUNNER_TEMP in */rt) ;; *) exit 5 ;; esac
           echo "A=from-env-file" >> "$GITHUB_ENV"
           echo "S=from-env-file" >> "$GITHUB_ENV"
+          echo "V=from-env-file" >> "$GITHUB_ENV"
+          echo "J=from-env-file" >> "$GITHUB_ENV"
           echo "TMPDIR=/nope" >> "$GITHUB_ENV"
-      - run: test "$A" = from-env-file && test "$S" = step && test "$W" = workflow && test "$TMPDIR" = "$RUNNER_TEMP"
+      - run: |
+          test "$A" = from-env-file && test "$S" = step && test "$W" = workflow && test "$TMPDIR" = "$RUNNER_TEMP"
+          test "$V" = from-env-file && test "$J" = from-env-file
         env:
           S: step
 """
