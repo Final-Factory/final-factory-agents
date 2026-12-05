@@ -60,6 +60,12 @@ whole verification. The repo's own `CLAUDE.md` is binding and longer; this skill
   `git merge origin/main` ran in the game sandbox instead (no harm: `origin/main` does not exist there). Then
   `ffu-slot take --branch <yours>` again. A plain `cd "$FFU_DIR"` is not enough: with `FFU_DIR` empty, `cd ""` succeeds
   and stays where it is; `${FFU_DIR:?…}` makes an empty or unset value an error.
+  A `take` output saved to a file (`out=$(ffu-slot take ...) && printf '%s\n' "$out" > slot.env`) is a remembered
+  path too (w8372, 2026-12-05): after `ffu-slot release`, a later `take --wait 5` timed out, the `&&` kept the old
+  file, and its `cd` plus a `sed -i` ran in slot3, which worker 54f1fc77 then held on w8390 (only line endings moved;
+  restored with `git checkout -- <file>` after `git diff` showed no change). Delete the file on release, and use only a
+  `take` or `where` that just succeeded. A one-line fix to a branch you already pushed needs no slot: a sparse
+  `git clone --filter=blob:none --sparse --branch <yours>` in `$TMPDIR`, commit, push, delete it.
 - **Never pipe or redirect the `eval "$(ffu-slot take|where ...)"` line** (w7916, after w7626): `eval "$(ffu-slot take
   --branch <b>)" 2>&1 | tail -2` runs the eval in a pipeline subshell, so `FFU_DIR` and `CARGO_TARGET_DIR` never reach
   your shell. In w7626 the next `cd "$FFU_DIR"` was `cd ""`, which succeeded, and `ff-pr push` ran in the game sandbox:
