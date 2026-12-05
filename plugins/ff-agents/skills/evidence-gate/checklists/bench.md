@@ -338,3 +338,6 @@ Mechanics: the game repo's `Documentation/Bench-Lock.md`.
       --query-gpu=timestamp,utilization.gpu,clocks.gr,pstate --format=csv -lms 500` beside the legs; if the clock
       never reaches its boost range, rerun with locked clocks (`nvidia-smi -lgc`, needs admin) or on a GPU-bound
       machine before you judge a cost.
+- [ ] **A load, stress or saturation test is not placed on BEAST or LothLaptop** (w8505, w8416, [lesson](../lessons/settle-your-own-guesses.md#no-load-stress-or-saturation-test-on-beast-or-lothlaptop-w8505-w8416-2026-12-05);
+      lothsahn: "Avoid load tests on beast as it has a failing CPU. Avoid load tests on LothLaptop until the overheating issue is resolved").
+      Read the brief or plan for the machine the hogs run on. beast or lothlaptop: move it to another idle machine, or report that none is idle.
