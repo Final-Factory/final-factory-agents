@@ -626,6 +626,11 @@ control, and a redesign goes out as 2 or 3 clearly different options built from 
     `decided_override` when their note settles only the feature), add their card answer as a
     `Brief (who, date): "..."` line, and quote it on the `Window overlaps:` line.
 
+49. **An FFU UI or play-through claim names the real-input run that proves it (w8338).** It gives the `--ui-script`
+    file, the number of controls, and the number failed or `known`. A run driven by ops, the agent API or `ffu-mcp`
+    tools verifies no control: an op-driven tutorial win missed a dead hotbar click (w8330)
+    ([lesson](../lessons/verify-ui-with-full-content-like-a-player.md#ffu-ui-checks-and-play-throughs-go-through-real-mouse-and-keyboard-input-never-ops-w8338-2026-12-05)).
+
 19. **The Deck tour is a stand-in (w770).** It forces its own window size and a scripted Deck, so it cannot show Steam's
     layout choice, the Proton first-frame resolution, the Steam client version or touch. A Deck UI change says "verified on
     a real Deck" or "not verified on a real Deck" ([deck.md](deck.md)). For a stored bad size use `-ffDeckTourSize none

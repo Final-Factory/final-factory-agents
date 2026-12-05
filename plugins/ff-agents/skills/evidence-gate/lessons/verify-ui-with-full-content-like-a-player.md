@@ -521,3 +521,34 @@ the same ship landed facing Right before (turned with the zone) and Up after.
   `ff-agent screenshot`. `ff-agent`'s `--pid` and `--wait` go after the subcommand (`ff-agent cmd "..." --wait --pid N`).
 - Outside the game repo, `ui_layout.py`, `ui_look.py pack` and `pr_evidence.py` need `FF_GAME_REPO=<the checkout>` to
   find `hud-pins.json`.
+
+## FFU UI checks and play-throughs go through real mouse and keyboard input, never ops (w8338, 2026-12-05)
+
+**Rule.** An FFU play-through, or a check that a control works, drives the real `ffu` window by mouse and keyboard:
+`ffu --new-game 7 --headless-window --ui-script <file>` (or `--title` to start at the title screen). A play-through
+done with ops, the agent API or `ffu-mcp` tools shows that the sim can be won. It verifies no control, key or panel.
+
+**Why (w8338, lothsahn: "You did a playthrough of the tutorial and game and won, but you didn't exercise the UI to do
+it. Figure out how to test and use the UI to verify that hte UI works for all the controls").** An earlier worker played
+the FFU tutorial and the game to a win through ops and reported the UI as played. When w8338 drove the same steps by
+real input, it found four problems the op run could not see:
+- a left click on a hotbar slot did not pick it (w8330);
+- E did nothing until the ship reached the followed sector;
+- under heavy load the ship rubber-banded and the laser's reports were refused (w8390);
+- J (place as a blueprint) gave no sign in the world, and the first probe counted the wrong list.
+
+**How to apply.**
+- The harness: `crates/ffu-client/src/ui_drive.rs` documents the script language. Scripts live in
+  `crates/ffu-client/tests/ui/*.ffs` and the tests in `crates/ffu-client/tests/it/ui_drive.rs`.
+  - Input: `click #<id>` or `click "<label>"`, `key ctrl+shift+Z`, `drag`, `scroll`, `hover`, `steer` (WASD flight)
+    and world targets (`@ore:"Bauxite Ore"+10,0`).
+  - Read-back: `expect` and `expect-not` on drawn nodes, text, items, buildings, blueprints and the camera.
+  - Each `control "name"` section checks one control and the run goes on after a failure; `known "why"` marks a filed
+    failure.
+- The events are synthetic SDL events pushed into the real window loop. Each pointer position is the centre of a node
+  in the UI tree that was actually drawn (`ffu_ui::census`), so a control hidden, covered or moved off screen fails.
+- Headless runs need a GPU (CI's gpu-fast and gpu-slow suites). `FFU_UI_TRACE=1` logs every input event.
+- A new control gets a `control` section in a script. A broken one gets a `known` line naming the request that fixes
+  it, and that line comes out with the fix.
+- The runs are real time against a 20 UPS server: on a badly overloaded machine (load average 50+ on 16 cores) the
+  window falls behind its server. Run the scripts one at a time, and give server round trips `timeout 60s`.
