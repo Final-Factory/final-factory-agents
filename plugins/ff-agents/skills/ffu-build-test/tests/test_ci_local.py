@@ -147,7 +147,7 @@ class Plan(unittest.TestCase):
         _, rows, _ = plan(self.tmp, WORKFLOW)
         s = Path(rows[3][2]).read_text(encoding="utf-8")
         self.assertIn("CARGO_TERM_COLOR", s)
-        self.assertNotIn("CARGO_INCREMENTAL", s)
+        self.assertNotIn("export CARGO_INCREMENTAL", s)
         _, rows, _ = plan(self.tmp, WORKFLOW, "--ci-cargo-env")
         self.assertIn("export CARGO_INCREMENTAL='0'", Path(rows[3][2]).read_text(encoding="utf-8"))
 
@@ -274,6 +274,86 @@ class Expressions(unittest.TestCase):
                   "hashFiles('a')"):
             with self.assertRaises(ci_local.Unknown, msg=e):
                 ci_local.eval_if(e, self.CTX)
+
+    def test_coercion_precedence_and_case(self):
+        ev = lambda e: ci_local.evaluate(e, self.CTX)
+        self.assertIs(ev("'1' == 1"), True)
+        self.assertIs(ev("'0x10' == 16"), True)
+        self.assertIs(ev("null == 0"), True)
+        self.assertIs(ev("true == 1"), True)
+        self.assertIs(ev("'abc' == 1"), False)  # NaN equals nothing
+        self.assertIs(ev("'ABC' == 'abc'"), True)
+        self.assertIs(ev("3 == 2 < 1"), False)  # < binds first: 3 == false
+        self.assertIs(ev("1 == 2 < 3"), True)
+        self.assertIs(ev("StartsWith(github.ref, 'REFS/')"), True)  # function names and string args case-blind
+        self.assertEqual(ev("format('{{{0}}}', 'x')"), "{x}")
+        with self.assertRaises(ci_local.Unknown):
+            ev("format('{1}', 'x')")
+
+    def test_failure_is_not_known_ahead(self):
+        for e in ("failure()", "always() && failure()", "failure() && runner.os == 'macOS'"):
+            with self.assertRaises(ci_local.Unknown, msg=e):
+                ci_local.eval_if(e, self.CTX)
+
+
+class EnvFile(unittest.TestCase):
+    def test_literal_setup_writes(self):
+        run = ('>>"%GITHUB_ENV%" echo FFU_TEST_JOBS=2\n'
+               'echo "FFU_PACED_JOBS=1" >> "$GITHUB_ENV"\n'
+               '>>"%GITHUB_ENV%" echo TMP=%RUNNER_TEMP%\n'
+               'echo "TMPDIR=x" >> "$GITHUB_ENV"\n'
+               'echo "X=$HOME" >> "$GITHUB_ENV"\n')
+        self.assertEqual(ci_local.env_literals(run), {"FFU_TEST_JOBS": "2", "FFU_PACED_JOBS": "1"})
+
+    def test_the_read_keeps_temp_and_cargo_keys_out(self):
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            f = tmp / "env"
+            f.write_bytes(b"FOO=1\r\nTMPDIR=/nope\nCARGO_INCREMENTAL=1\nRUSTFLAGS=-x\nbad key=2\nBAR=a b\n")
+            r = subprocess.run([git_bash(), "-c", ci_local.ENV_FILE_READ + '; echo "[$FOO][$BAR][$TMPDIR][${CARGO_INCREMENTAL:-}][${RUSTFLAGS:-}]"'],
+                               env=dict(os.environ, GITHUB_ENV=str(f).replace("\\", "/"), TMPDIR="/keep"),
+                               capture_output=True, text=True)
+            self.assertEqual(r.stdout.strip().splitlines()[-1], "[1][a b][/keep][][]", r.stderr)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+class PreviousBuild(unittest.TestCase):
+    WF = """\
+jobs:
+  check-release:
+    runs-on: ffu-linux
+    steps:
+      - run: echo "before=[${{ github.event.before }}] base=[${{ github.event.pull_request.base.sha }}] ref=${{ github.ref }}"
+"""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.repo = self.tmp / "repo"
+        self.repo.mkdir()
+        g = lambda *a: subprocess.run(["git", "-C", str(self.repo), *a], check=True, capture_output=True, text=True).stdout.strip()
+        self.git = g
+        g("init", "-q", "-b", "main")
+        g("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "a")
+        self.a = g("rev-parse", "HEAD")
+        g("update-ref", "refs/remotes/origin/main", self.a)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def step(self, *extra):
+        _, rows, _ = plan(self.tmp, self.WF, *extra, jobs="check-release")
+        return Path(rows[0][2]).read_text(encoding="utf-8")
+
+    def test_on_main_it_is_left_to_head_1(self):
+        self.assertIn("before=[] base=[] ref=refs/heads/main", self.step())
+
+    def test_on_a_branch_it_is_the_merge_base(self):
+        self.git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "b")
+        self.assertIn(f"before=[{self.a}] base=[]", self.step())
+        body = self.tmp / "b.txt"
+        body.write_text("x", encoding="utf-8")
+        self.assertIn(f"before=[] base=[{self.a}] ref=refs/pull/9/merge", self.step("--pr", "9", "--body-file", str(body)))
 
 
 class JobChoice(unittest.TestCase):
@@ -565,6 +645,21 @@ jobs:
         self.assertRegex(out, r"PASS  lint-04-echo-after-the-red-one")
         self.assertRegex(out, r"PASS  check-01-test-ffu-require-gpu-1")
         self.assertTrue((self.tmp / "step-lint-03-red-one.log").exists())
+
+
+    def test_a_not_run_step_keeps_the_summary_from_saying_every_step_passed(self):
+        wf = """\
+jobs:
+  check:
+    steps:
+      - run: echo fine
+      - if: steps.x.outputs.y == 'z'
+        run: echo never
+"""
+        r = self.run_local(wf, "--jobs", "check")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertNotIn("every step passed", r.stdout)
+        self.assertIn("1 step(s) NOT RUN", r.stdout)
 
 
 if __name__ == "__main__":

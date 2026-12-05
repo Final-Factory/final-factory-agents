@@ -645,8 +645,8 @@ main's batch runs on your OS, as written there, so a job or step CI adds runs he
 
 ```sh
 bash "$FF_SKILLS/ffu-build-test/ci_local.sh" [PR] [BODY_FILE]   # Codex/no FF_SKILLS: the plugin's skills/ffu-build-test/
-#   PR: the pull request's number (its body is read with gh); BODY_FILE: the file you give `ff-pr push --body-file`.
-#   Before the PR exists, give BODY_FILE alone: the row checks then run as on a new pull request.
+#   PR / BODY_FILE: run as on that pull request (or, BODY_FILE alone, a new one) instead of a push to main.
+#   The row checks are not among the steps it runs (they are in the gate job): run them by hand, below.
 #   --list prints the plan; --jobs check-oracle runs named jobs only (comma-separated)
 ```
 
@@ -695,8 +695,11 @@ bash "$FF_SKILLS/ffu-build-test/ci_local.sh" [PR] [BODY_FILE]   # Codex/no FF_SK
     Test such a change at both levels, and check that the green run reached the create (its log line), not only an open
     of objects something else made: #1090 went green while every runner fell back to unlabelled objects.
 - **`if:` and `${{ }}` are evaluated as GitHub does** (w8415): `||`, `&&` (each returns an operand), `!`, comparisons,
-  parentheses, `always()`, `success()`, `failure()`, `cancelled()`, `startsWith`, `endsWith`, `contains`, `format`, over
-  github, matrix, runner, inputs (workflow_dispatch defaults), env and strategy. A step that needs what a local run has
+  parentheses, `always()`, `success()`, `cancelled()`, `startsWith`, `endsWith`, `contains`, `format`, over
+  github, matrix, runner, inputs (workflow_dispatch defaults), env and strategy; comparisons coerce types as GitHub
+  does (`'1' == 1`, strings case-blind). `failure()` depends on the steps before it, which a plan made ahead cannot
+  know, so its step is NOT RUN. `github.event.before` (check-release's previous build) is `HEAD~1` on main and
+  `git merge-base origin/<base> HEAD` on a branch. A step that needs what a local run has
   no value for (`steps.*`, `needs.*`, `job.status`) or syntax it cannot read prints `SKIP ... (NOT RUN: <why>)`, and the
   summary counts them (`N step(s) NOT RUN for an expression a local run cannot evaluate`). Read each one: it was
   not checked. Teach `ci_local.py` the form (and its test) if it is a check you need.
@@ -707,12 +710,14 @@ bash "$FF_SKILLS/ffu-build-test/ci_local.sh" [PR] [BODY_FILE]   # Codex/no FF_SK
   `SOCKET_PATH_ROOM`) and falls back to `/tmp` otherwise, which a Mac worker's sandbox refuses ("crash monitor:
   Operation not permitted", every crash-monitor test, w8364). The script warns on macOS when `$TMPDIR/rt` passes 41
   bytes; then export a shorter `TMPDIR` under your worker root before running it. `RUNNER_TOOL_CACHE` is
-  `$TMPDIR/tool-cache` unless set: `pg_cluster.sh` unpacks PostgreSQL there once, not into the step's temp folder,
+  `$TMPDIR/tool-cache` unless set (`$TMPDIR/rt` is emptied at the start of each run): `pg_cluster.sh` unpacks PostgreSQL there once, not into the step's temp folder,
   where `check_temp_leaks.sh` failed check's Postgres step for the leftover `ffu-ci` folder (w8415, m3).
 - Local differences, each kept small on purpose: `git fetch --depth=1` runs without `--depth` (it would make the shared
   clone behind an ffu slot shallow); `--target-dir target` becomes your `CARGO_TARGET_DIR`; the workflow's
   `CARGO_INCREMENTAL` and `CARGO_PROFILE_DEV_DEBUG` are left out so your warm target is reused (`--ci-cargo-env` keeps
-  them); the output folders steps make in your tree (`lavapipe-captures/`, `warp-captures/`, `crosscheck-out/`) move into the run folder after it, so `ffu-slot release` is not refused for them (w8434).
+  them); a bash step's writes to `$GITHUB_ENV` reach the job's later steps (temp-folder and cargo keys excepted), and a
+  skipped setup step's literal `KEY=VALUE` writes (Windows `FFU_TEST_JOBS=2`) are passed on too; CI's hand-off of a
+  red to `culprit_early.py` is skipped; the output folders steps make in your tree (`lavapipe-captures/`, `warp-captures/`, `crosscheck-out/`) move into the run folder after it, so `ffu-slot release` is not refused for them (w8434).
 - It does not run `select`, `gate`, `green-mark`, `crosscompare`, `culprit-early` or `release` (pull-request, `needs:`
   or release jobs), nor another OS's jobs; hashcheck and crosscheck by hand, below, when your change touches the sim.
   Since w7642 a pull request's own CI runs only the merge gate (section 4), so `ci_local.sh` is the whole-workspace
@@ -739,7 +744,8 @@ cargo run --release -p ffu-headless -- hashcheck --golden golden/hashcheck.txt
 cargo run --release -p ffu-headless -- crosscheck --threads 1,4,16 --golden golden/crosscheck
 ```
 
-- **Run the whole lint block before every push, `check_row_docs.py` included** (w4510; `ci_local.sh` does). It needs only python and git on
+- **Run the whole lint block before every push, `check_row_docs.py` included** (w4510; `ci_local.sh` runs the rest,
+  not `row_numbers.py check` or `check_row_docs.py check`, which CI runs in the gate job). It needs only python and git on
   Windows, macOS and Linux; no CI-only tool. It enforces docs/PLAN.md "Taking a row": a row's status or new row goes in
   `docs/rows/<Id>.md` and its FF1 notes in `docs/oracle/<Id>.md`, never an added PLAN.md table line or ff1-oracle.md
   line, unless the PR body has a line `Plan-edit: <why>`. CI reads that body from the PR event, so pass the same file

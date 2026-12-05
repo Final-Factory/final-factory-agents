@@ -3,7 +3,7 @@
 #
 # Run it from an ffu checkout (an ffu slot: `eval "$(ffu-slot take ...)"`), after merging origin/main in, as CI tests a
 # pull request merged into main. It reads .github/workflows/ci.yml at your HEAD (ci_local.py), so the steps cannot
-# drift from CI's; a step it cannot read stops it with exit 2 and names the step. Each step prints one line,
+# drift from CI's; a step key it does not know stops it with exit 2 and names the step. Each step prints one line,
 # PASS, FAIL or SKIP (runner upkeep, with the reason), and logs to $TMPDIR/step-<job>-<NN>-<name>.log; a failed step
 # prints its last lines. Every step runs, after a failure too, so one run names every red. A step that runs past its
 # `timeout-minutes`, else CI_LOCAL_STEP_MINUTES (default 60), is ended and prints TIMEOUT, so no step hangs the run
@@ -19,10 +19,11 @@
 # to start: ci_local.py LACKS) prints SKIP with that reason and counts neither as passed nor as failed (w5994: a
 # sandboxed, screen-locked m5). Any other failure in it keeps it FAIL.
 #
-#   PR         the pull request number: row_numbers.py and check_row_docs.py check as on that PR, and its body is read
-#              with gh unless BODY_FILE is given
-#   BODY_FILE  the PR body (the file you give `ff-pr push --body-file`); with it and no PR, the steps check as on a new
-#              pull request. With neither, they check as on a push to main (check_row_docs.py then has nothing to read)
+#   PR         a pull request number: the steps see a pull_request event (event.json, github.event_name, and
+#              check-release's previous build is the PR's base); its body is read with gh unless BODY_FILE is given
+#   BODY_FILE  the PR body (the file you give `ff-pr push --body-file`); with it and no PR, a new pull request.
+#              With neither, a push to main. The row checks (row_numbers.py, check_row_docs.py) live in the gate
+#              job's build step, which reads needs.select and so is NOT RUN here: run them by hand (SKILL.md)
 #   --jobs J   the jobs to run, comma-separated (default: main's batch on this OS, above; --list shows them)
 #   --list     print the plan and run nothing
 #   --all      also run the steps that pass only on Linux (sweep_target_test.sh)
@@ -41,7 +42,7 @@ while [ $# -gt 0 ]; do
     --base) extra+=(--base "$2"); shift 2 ;;
     --list) list=1; shift ;;
     --all | --ci-cargo-env) extra+=("$1"); shift ;;
-    -h | --help) sed -n '2,28p' "$0"; exit 0 ;;
+    -h | --help) sed -n '2,33p' "$0"; exit 0 ;;
     -*) echo "ci_local.sh: unknown option $1" >&2; exit 2 ;;
     *)
       if [ -z "$pr" ] && [[ "$1" =~ ^[0-9]+$ ]]; then pr=$1
@@ -67,6 +68,8 @@ mkdir -p "$run_dir"
 # monitor's socket (ffu-crash-<pid>-<ms>.sock, about 36 bytes) must fit in 100 bytes below that; longer, the monitor
 # falls back to /tmp, which a Mac's agent sandbox refuses ("crash monitor: Operation not permitted", w5591, w8364).
 runner_temp="$tmp/rt"
+# emptied at each run, as a runner empties RUNNER_TEMP at each job: an earlier run's leftovers would fail the leak checks
+[ "$list" = 1 ] || rm -rf "$runner_temp"
 mkdir -p "$runner_temp"
 if [ "$(uname -s)" = Darwin ] && [ "${#runner_temp}" -gt 41 ]; then
   echo "note: $runner_temp is ${#runner_temp} bytes, over the 41 the crash monitor's socket path leaves; its tests may fall back to /tmp" >&2
@@ -189,7 +192,7 @@ done
 skipped=""; [ "$lacked" != 0 ] && skipped="; $lacked step(s) SKIPPED for what this machine lacks, not passed: CI runs them"
 [ "$unread" != 0 ] && skipped="$skipped; $unread step(s) NOT RUN for an expression a local run cannot evaluate (their SKIP lines name it)"
 if [ "$fails" = 0 ]; then
-  if [ "$lacked" = 0 ]; then echo "ci_local: every step passed ($n in the plan; scripts in $run_dir)"
+  if [ "$lacked" = 0 ] && [ "$unread" = 0 ]; then echo "ci_local: every step passed ($n in the plan; scripts in $run_dir)"
   else echo "ci_local: no step failed$skipped ($n in the plan; scripts in $run_dir)"; fi
   exit 0
 fi
