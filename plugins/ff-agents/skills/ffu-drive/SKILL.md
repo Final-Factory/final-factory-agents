@@ -128,6 +128,10 @@ copy left out the ship (all measured). What worked was a dxcam full-screen grab 
 6. Wake the display first (w7810, BEAST): with the monitor asleep, `cam.grab()` returned None every time ("no frame")
    while the window drew 60 fps. Call `SetThreadExecutionState(ES_DISPLAY_REQUIRED|ES_CONTINUOUS)` and nudge the mouse
    one pixel (`mouse_event` MOVE +1, then -1), wait about 3 s, then grab; that gave the full 1920x1080 client (measured).
+7. Grab after 30 s, not before (w8362, ffu #1808, lothdesktop): a `--new-game` window's client came back black in every
+   dxcam grab for the first 20 to 30 s after launch, then drew; keys sent at 34 s landed and the grabs showed them.
+   `--still` and the F12 offscreen shot leave out the narrator's subtitle, so a subtitle check needs this live grab
+   (all measured).
 
 **Windowed fps A/B** (a change only the window draws, such as our ship): run `ffu --size 1920x1080 --seconds 60` with a
 fresh `--saves` folder per leg. At exit the window prints one stats line, `{"mode":"window","adapter":...,"fps":...,
