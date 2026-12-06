@@ -1,6 +1,6 @@
 ---
 name: measure-against-what-the-player-sees
-description: "A placement or alignment metric is measured against what the player sees (the drawn hull's surface, the visible edge, the drawn position), never against the system's own notion of the answer (the simulated hit point, the value the code computed). A metric that compares the code with itself reads 0 while the bug is on screen. A check, a fix's proof or a merge review's verdict proves the outcome a player sees, in every state the change touches, on the path it claims: a toggle on and off in a built player, combat by an enemy's health dropping (never a target acquired), a HUD layout with chat lines and the map up at 1920x1080, 1280x800 and 1280x720; a red check made green by changing the check is the suspect, and a merge with no review job is a named miss (w2976)."
+description: "A placement or alignment metric is measured against what the player sees (the drawn hull's surface, the visible edge, the drawn position), never against the system's own notion of the answer (the simulated hit point, the value the code computed). A metric that compares the code with itself reads 0 while the bug is on screen. A check, a fix's proof or a merge review's verdict proves the outcome a player sees, in every state the change touches, on the path it claims: a toggle on and off in a built player, combat by an enemy's health dropping (never a target acquired), a HUD layout with chat lines and the map up at 1920x1080, 1280x800 and 1280x720; a red check made green by changing the check is the suspect, and a merge with no review job is a named miss (w2976). A player-facing fix's DONE rests on a built player of the merged commit, run the person's way with every variant their words imply (a rebind before and during a step, a new game, the release config), its still or clip attached; the symptom still on screen by another cause is not done (w8562)."
 date: 2026-10-07
 ---
 
@@ -102,3 +102,48 @@ review (game repo, w2976's investigation report):
   UI, layout or combat suspect's verdict rests on these outcomes.
 - Checklists: [merge](../checklists/merge.md) ("A fix is proven by the outcome, in every state") and
   [UI](../checklists/ui.md) item 11 (chat lines, the map, three sizes).
+
+## A player-facing fix is done when the person's own path shows it gone, in a built player of the merged commit (w8562, 2026-12-06)
+
+**Rule.** Before `DONE` on a fix a player sees (a look, a text, a prompt, a control), run it the way the person who
+reported it will meet it, and attach what you saw:
+
+- **A built player of what merged.** The FF1 player build, or the FFU release binary (`cargo run --release`), of the
+  merge commit or of master/main after it. A run of the PR branch counts only while nothing has been merged into the
+  branch since that run; when the base was merged in (by you, `ff-pr push`, or the person) and it touches the same screen,
+  run it again. An editor run, a test or a still from the branch before that merge proves the branch, not what merged.
+- **The person's path, started their way.** Their launch line or menu route (FFU: `--new-game random --name <x>` in a
+  real window; FF1: a new game from the main menu with the tutorial on), up to the moment the report names.
+- **The variants the report implies.** Read the person's words for the cases they cover and run each: a keybind fix with
+  the keys rebound *before* the new game reaches the step and *while* the step is on screen; a new game and a loaded
+  save; the release config (FFU) or the player build (FF1), never only debug or the editor; gamepad and another language
+  when the text has those forms; both games when the person's words name both. A variant you leave out is named in the
+  report with why.
+- **The symptom, not the cause, decides.** If the run still shows what the person described, in their words, it is not
+  done, whatever the cause: a different code path, a transition, a slow start. Fix it in this request or say it is still
+  open and ask; do not call the request done and hand the rest of the symptom to a follow-up.
+- **The still or clip goes in the report**, inline, for each variant (a clip when it moves or changes over time).
+
+Where the fix *ships* (a Steam branch, a build) is still a separate claim, checked by running that build:
+[what is in a player's build is checked by running it](whats-in-a-players-build-is-checked-by-running-it.md).
+
+**Why.** Two fixes were called done and lothsahn still saw the bug in play. Read from their transcripts and PRs, both
+*did* run a built player, so "no player run" is not the miss; what the runs left out is:
+
+1. *w7590, FFU ship's white background.* The Windows window run (w7621, on lothdesktop) proved fix commit cc4744bc against
+   main 5a89a19b. Before #1466 merged (merge commit 8968c06fa, 2026-12-03), main was merged into the PR with w7591's new
+   white-hole arrival, and that merged result was never run in a window before the first DONE. lothsahn, 12-04: "In FFU
+   there's a white background around the player's ship. This should be gone". The recheck built main in release and
+   started it his way: the plate was gone, but the arrival's white ball covered the ship for 6.5 s in one run and was
+   still up 25 s after launch in another, which the worker's own report said looks like a white background around the ship. It still said DONE, with the white handed to a follow-up (w8049). **The merged commit unrun, then the symptom
+   still on screen called done because its cause was different.**
+2. *w6647, FF1 tutorial "Press WASD to move" (game PR #4458, merged 2026-11-28).* A built player of 789f89e958 (w6701)
+   showed `[Up] [Q] [S] [D]` after a rebind made while the step was up, at three sizes, and the DONE said honestly that it
+   was in no Steam build yet. lothsahn, 12-06: "It says WASD but that's not correct if they rebound keys". Not run: a
+   rebind made *before* a new game reaches the step, and a build players run; gamepad was covered by a unit test only.
+   Why he still sees WASD is w8560's open question (not settled here). **One variant of several the report implied.**
+
+**How to apply.** Before the DONE, list the person's path and each variant their words imply as rows (path, build and
+commit you ran, what you saw, the still), run every row in the built player, and put the table and stills in the report.
+A row you could not run is a `still open:` line or a named gap, never a silent omission. Checklist:
+[done](../checklists/done.md), item 2a.
