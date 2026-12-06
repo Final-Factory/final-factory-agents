@@ -1016,6 +1016,17 @@ never rewritten (`tools/check_snapshot_compat.sh BASE_REF` holds it in CI). No t
   (`crosscheck::tests::the_world_scenarios_end_on_their_fixtures_worlds`), and fixtures are never rewritten. Set
   such a field only where no fixture is built (`scenario::factory`, `ff1import`), and run
   `tools/check_snapshot_compat.sh origin/main` and that crosscheck test before pushing.
+- **A change to what the FF1 importer restores moves world-ff1 from its first traced tick, so run the crosscheck
+  before pushing** (w8714, ffu #2033). #1976 (w8620: `ff1import.rs` restoring Advanced Mining Stations' saved bonus
+  progress) moved `golden/crosscheck/world-ff1.csv` from tick 3 and #1977 (w8619: the per-station ore-rate window, a
+  sim change) from tick 5; neither re-pinned it, both merged on a green gate, and main's batch went red at bfd27a767.
+  The importer builds world-ff1's start, so anything it restores differently is in the first hashes. After a change
+  under `crates/ffu-oracle/src` or `crates/ffu-sim/src`, run
+  `cargo run --release -p ffu-headless -- crosscheck --threads 1 --golden golden/crosscheck`, count the rows that are
+  not `"golden":"match"`, and re-pin a trace you meant to move with its cause proof (the w5489 rule in section 1).
+  Since ffu #2033 the gate runs that crosscheck itself for such a change (`gate_select.py`'s `crosscheck` output, the
+  `the_gate_crosscheck` test with `FFU_GATE_CROSSCHECK=1`), so an unpinned move is red before the merge, about a
+  minute into the tests: run it first and save the round trip.
 
 ## 4. Land it: PR, CI with gh, merge your own
 
