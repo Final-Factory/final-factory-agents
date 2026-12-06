@@ -155,6 +155,17 @@ whole verification. The repo's own `CLAUDE.md` is binding and longer; this skill
   BEAST the queue turned the ticket away with a note to call `mcp__machine__timed_place` first (w1969), a note without
   the word "refused", and the loop waited 14 min on an exited holder. Use `until grep -qiE "time now|refused" "$log" ||
   ! ps -p $TPID > /dev/null`, and on a big computer call `timed_place` before the script takes its ticket.
+  Start the holder (`bench_queue.py timed`) in the background with `timeout` 7200000 (w8705, biscuit, 2026-12-06): its
+  task clock runs through the CI drain too. A holder given 40 min waited 19 min for CI and was stopped 21 min into its
+  30 min turn; the ticket freed with no message, and the next rounds ran beside 16 other rustc (`cargo build -p ffu-sim
+  --release` 197.6 s against 44.2 s, a `-Ztime-passes` dev build 89.8 s against 42.5 s). Print `bench_queue.py status`
+  and `pgrep -c -x rustc` before every round, so a round without the ticket shows in its own row.
+- **Reading `cargo --timings`, and sccache on a slot** (w8705, cargo 1.94): the HTML's `UNIT_DATA` has no `rmeta_time`
+  (fields: i, name, version, mode, target, features, start, duration, unblocked_units, unblocked_rmeta_units,
+  sections); take a unit's rmeta-ready time as the earliest start among its `unblocked_rmeta_units`. A slot on biscuit
+  sets `RUSTC_WRAPPER` to sccache 0.20.1 and `CARGO_INCREMENTAL=0` (the note below that sccache is not used was BEAST,
+  w3764), so a timed edit needs text never built before: one counter across all legs, or sccache answers a repeat from
+  its cache. `-Ztime-passes` output comes through sccache unchanged.
 - **A big new building kind breaks ffu-ui and ffu-client tests that size sectors for every kind** (w5695, ffu #1177).
   Adding the 21 by 43 Dark Star Gate failed six tests outside ffu-sim, found only by `ci_local.sh`:
   - ffu-client `place.rs`, the pick test, which places every tool in a 128 by 160 grid. The gate covered the Dyson
