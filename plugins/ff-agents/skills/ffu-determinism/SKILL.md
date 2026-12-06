@@ -58,6 +58,12 @@ $B/ffu-headless bisect "$TMPDIR/a" "$TMPDIR/b"
   the fault above gave `"first_tick":300,"subsystems":["belts"],"fields":["building 5 field delivered: 0 vs 1"]` in
   one replay of 100 ticks.
 - Op logs and hash files stream a record at a time, so a day-long recording needs no more memory than a short one.
+- A recording replays to its hashes only on the sim build that made it: a later sim change meant to change play moves
+  every hash after the first tick it touches, and that is not a desync (w8455: w8054's E4 left its recording at tick
+  20905799 on every build after #1665's fleet flight). Each recording holds `build.txt` (`sim_build=<id> commit=<sha>`,
+  w8510); `replay`, `run --ops`, `bisect` and `ffu-server replay-station` warn on stderr and print
+  `"build_matches":false` with `"recorded_build"` when another build reads it, and never refuse. Replay an old
+  recording on its own commit (`docs/oracle/w8054/README.md`, "Which build replays each leg").
 - A served sector: `ffu-server --dir "$TMPDIR/sec" --start factory:2000:1 --listen 127.0.0.1:0 --ticks 2000` runs it
   and reports its port; `ffu-server follow --connect ADDR --seconds 30` follows it on its own copy and exits 1 on a
   hash mismatch it did not plant. `--plant-fault-every N` (built with `--features fault-injection`) corrupts the
