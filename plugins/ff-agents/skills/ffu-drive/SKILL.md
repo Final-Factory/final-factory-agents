@@ -284,6 +284,17 @@ near-match. The PR's `## Evidence` carries `Reference capture:` and `Art languag
   --seconds 5`: its last JSON line (`"mode":"clip"`) has `render_and_readback_ms` p50, mean and p99 over 300 frames
   (`--fps` is refused without `--connect`). Check one still of the framing first: the default gallery view at a low
   tilt is a thin line of models (lothdesktop Arc B580, measured).
+- **A `--clip` frame-time A/B needs `--warm 0` on a snapshot with a queued op, and no encoder beside it** (w8680,
+  ffu #1998, lothdesktop Arc B580). `--warm` defaults to 64 ticks for a still or a clip: a snapshot whose op is queued
+  about 3 s on (w8556's `portal_fold.snap`, the pickup on tick 66) had already played it, and every frame showed empty
+  sky with `"buildings":0`. Check one frame of each leg before you time. With the real ffmpeg the per-frame
+  `render_and_readback_ms` ran 13 ms for the first dozen frames, then 24 to 39 ms at the median once x264 took the
+  cores, with run-to-run swings of 5 ms. A stand-in `ffmpeg.exe` first on PATH that only reads stdin to the end (ten
+  lines of Rust, `rustc -O`) gave 11.5 ms with p95 12.7 (measured). Even so, on a busy xlarge computer under the
+  exclusive ticket, the median over 12 interleaved rounds carried about 0.3 ms of noise (builds that draw the same
+  frame differed by up to 0.36 ms), so this route cannot settle a 0.2 ms question there. The summary line covers the
+  whole clip: for a time window, print each frame's time yourself (one `eprintln!` after `render.push` in
+  `stills.rs`, the same line on every build).
 - **Time motion (a spin rate, a period) from the offscreen clip, not a connected one** (w8020). A connected clip
   (`--connect`/`--continue ... --clip`) schedules frames on wall time: on a busy machine it falls behind (its end
   line's `late`: 531 of 900 on BEAST), then draws late frames back to back to catch up, so motion in the video looks
