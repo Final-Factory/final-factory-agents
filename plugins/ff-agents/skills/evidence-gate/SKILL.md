@@ -588,6 +588,11 @@ One file each under `lessons/`: the rule, why (the incident, dated), how to appl
   layout with chat lines and the map up at 1920x1080, 1280x800 and 1280x720. A red check made green by changing the
   check is the suspect, and a merge with no review job is a named miss (w2976: four regressions of Loth's 2026-11-03
   playtest passed the nightly and its merge review; checklists merge.md and ui.md item 11).
+- [A player-facing fix is done when the person's own path shows it gone, in a built player of the merged commit](lessons/measure-against-what-the-player-sees.md#a-player-facing-fix-is-done-when-the-persons-own-path-shows-it-gone-in-a-built-player-of-the-merged-commit-w8562-2026-12-06):
+  before DONE, run the FF1 player build or the FFU release binary of what merged, started the person's way, plus each
+  variant their words imply (a rebind before and during the step, a new game, the release config), and attach the still
+  or clip; the symptom still on screen by another cause is still open (w8562: w7590 and w6647 called done, lothsahn still
+  saw both; checklist done.md item 2a).
 - [Check every kind of object shared presentation draws](lessons/check-every-kind-of-object-shared-presentation-draws.md):
   a change to the selection boxes, highlights, icons or panels is verified on every kind of object
   they draw, spinning and moving ones included, and a discriminating component is counted against

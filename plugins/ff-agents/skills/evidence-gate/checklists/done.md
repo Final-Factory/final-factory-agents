@@ -19,6 +19,15 @@ holds, or the report says what is left instead of DONE.
    A built-player run counts only from the player you launched: its pid from your `launch --detach`, its session
    file from `player_slots.py mine` ([w1856](../lessons/research-the-route-before-you-say-cant.md#drive-only-the-player-you-launched-w1856-2026-10-23):
    the newest session file was another worker's player).
+2a. **A player-facing fix ran the person's way, in a built player of what merged** (w8562). Before DONE on a fix a player
+   sees: you ran the FF1 player build or the FFU release binary of the merge commit (or master/main after it; a branch
+   run counts only if nothing was merged into the branch after it), started the way the person starts it, up to the
+   moment they reported; and each variant their words imply (keys rebound before the new game reaches the step and while
+   it is up, a new game, the release config, gamepad, another language, both games if they name both) is a row with what
+   you saw and its still or clip inline, or a named gap. If the run still shows what they described, by any cause, it is
+   `still open`, not a follow-up ([lesson](../lessons/measure-against-what-the-player-sees.md#a-player-facing-fix-is-done-when-the-persons-own-path-shows-it-gone-in-a-built-player-of-the-merged-commit-w8562-2026-12-06);
+   where it ships is item 8a). w7590's DONE stood on a window run of the branch before main's new white-hole arrival was
+   merged in, and w6647's on a rebind made only while the step was up; lothsahn still saw both bugs.
 3. **Steps after the merge.** Each step the brief asks for after the merge (a paired audit, a
    release's first-hour check, the patch notes posted) ran, and the report says how it went
    ([say DONE per request](../lessons/say-done-per-request.md)).
