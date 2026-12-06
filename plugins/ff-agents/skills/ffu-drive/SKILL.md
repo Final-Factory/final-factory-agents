@@ -270,6 +270,20 @@ near-match. The PR's `## Evidence` carries `Reference capture:` and `Art languag
   over the recessed core (lit FF1 0.57, 0.44, 0.53 against FFU 1.06, 0.72, 0.70). A knob taking the sun off glowing
   texels fixed that core but flattened the fusion reactors' ring lines, which FF1's sun does light: only shadow maps
   tell a recessed glow from an exposed one (w5162).
+- **A still of a building a player cannot place yet comes from a free-build snapshot shot with `--continue`** (w8688,
+  ffu #2029, the Circuit Module). The build menu lists only items with no feature toggle and a new game charges for
+  buildings, so `--new-game` cannot show it. Place it through the agent API: `ffu --headless serve --start
+  new:<seed>:free_build` with `set {op: place, kind, param, x, y, dir}`, `step`, then `save` to
+  `<saves>/world-<seed>/snap-<tick as 20 digits>.bin`; shoot on the player's route with `ffu --continue --name <x>
+  --saves <saves> --size 1920x1080 --seconds 4 [--view x,y,zoom] --still out.png` (the player's camera, ship and HUD).
+  Say beside the still that it was placed this way.
+- **Before you bake an FF1 building, read its prefab for `GreenChannelEmissionPropertyAuthoring`** (w8688): it bakes
+  the material's `_EmissionAG` glow black, so bake with `tools/ff1_state.py <model>.gltf --dark <material>` unless an
+  FF1 system lights it. Lit, the Circuit Module drew a washed-out mint block beside FF1's blue chip.
+- **Check a critic's colour or shape finding on an imported model against the export before you re-bake** (w8688):
+  print the mesh's up-facing triangles with their palette UVs and the palette's texels. The critic's "blue plate
+  missing beside the port" was FF1's hard shadow on a face the mesh has in grey, and its "traces paler" were the same
+  texel as port bars that matched FF1. A finding the pack does not hold (shadow softness) is the renderer's: hand it up.
 - **Stills or timings that come out byte-identical mean the change never reached the frame: print its inputs first**
   (w5162, ffu #971; w5170, ffu #973). A shadow-reach change gave identical stills because three imported trailer models
   report about 1000 tiles of height (`model.max[2]`), which widened the map 8x (texel 0.209 tiles against URP's 0.0265);
