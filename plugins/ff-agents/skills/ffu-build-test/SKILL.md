@@ -37,6 +37,16 @@ whole verification. The repo's own `CLAUDE.md` is binding and longer; this skill
   outside the worker fences. Clone ffu into your own temp folder (`git clone https://github.com/Final-Factory/ffu.git
   "$TMPDIR/ffu"`, `CARGO_TARGET_DIR="$TMPDIR/ffu-target"`, inside ffw) and build there, as the refusal message says. Exit 4
   still means wait for a free slot.
+- **A wait loop for a slot tests the exit code, and keeps asking** (w8704, 2026-12-06, lothdesktop). `ffu-slot where`
+  and a failed `ffu-slot take` print `false` on stdout, so `[ -n "$(ffu-slot take ...)" ]` or `[ -n "$(ffu-slot where)" ]`
+  says "taken" with no slot held (it did twice). Write `ffu-slot take --wait 9 --branch <b> >/dev/null 2>&1; if ffu-slot
+  where >/dev/null 2>&1; then ...`. Your place in the line holds only while you ask: during a 15 min `wake_me` check-in
+  the freed slot went to the worker behind (ffbcb182). With several waiters, loop `take --wait 9` in one background
+  command (`timeout` 7200000) and read the slot with `ffu-slot where` when it ends.
+- **Other slots' cargo builds run beside your exclusive bench ticket** (w8704): 3 cargo and 6 to 9 rustc processes were
+  sampled during its ffu-sim-only rounds, and one of five equal rounds took 550 s against 295 to 367 s. In a cargo
+  timing leg, sample `tasklist` (cargo, rustc, players) every 15 s per round, run an extra round, and report the counts.
+  After leg edits in a dev build, a release "no-op" run first rebuilds the edited crates: run it twice.
 - **Your slot may be given away while you wait** (w5885): stopped or waiting past 30 min unused, it goes to the next
   worker that needs one. Your work is never lost: your next `take` says `your slot slotN went to another worker ...;
   your work there is on branch rescue/ffu-slot/...` (pushed to origin). Take a slot again and merge that branch, or
