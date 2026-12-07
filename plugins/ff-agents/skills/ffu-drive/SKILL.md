@@ -150,7 +150,7 @@ f1baf2d43, measured unless said): a fresh `ffu-server --start world:ride --liste
 `hover @screen:50%,60%`, `click @screen:58%,62%`, `wait 2s`, `dump`. `wait 500ms` hung the script: give waits in whole
 seconds. The client has no `--help`; its flags are in `crates/ffu-client/src/main.rs`.
 - The keys are Shift+L for Station Move Mode and L for Station Land Mode, in FFU (`keymap.rs`, `docs/play.md`) and in
-  FF1 (`StationOrderInput.cs`). A brief that says the reverse is wrong: check before you film.
+  FF1 (its station order input code). A brief that says the reverse is wrong: check before you film.
 - Land makes an order only when the click is on free tiles of ANOTHER station's grid (`docs/oracle/w8484.md`). From the
   hauler's own view (`--station 1`) the click made no order and drew no notice. Film it with `--station 2` and click a
   free tile there.
@@ -158,8 +158,8 @@ seconds. The client has no `--help`; its flags are in `crates/ffu-client/src/mai
 - In world:ride the station's body is never seen travelling: a Move or Land order shows as its marks, dashed line,
   chevrons and the route panel's rows only, and the status reads "Waiting at ..." throughout. Say so beside the clip.
 - The FF1 side, in a built player that has no focus: an injected L or Ctrl+Z does not reach it. Press the HUD's Land
-  button with a pointer click and send undo as `ffauto:stationgroup.undo`, and say both in the report. A route row's Go
-  does nothing on the current stop (`HaulerCommandNetworkOperation.cs`), so film Go with two stops.
+  button with a pointer click and send undo as the game's own station-group undo command (drive-game), and say both in the report. A route row's Go
+  does nothing on the current stop, so film Go with two stops.
 - `watch_video.py` on BEAST needs `uv run -q --no-project --with numpy --with pillow --with imageio-ffmpeg --with
   opencv-python-headless python`; a bare `python` stops with "No module named 'numpy'". Its vfx flags on a padded
   side-by-side clip (STUTTER, POP_OUT) come from the held last frame, not the game.
