@@ -173,6 +173,15 @@ not 0 (`(Get-Process ffu | Where-Object { $_.MainWindowHandle -ne 0 }).Id`, from
 double quotes). The newest one by `StartTime` is the windowless one ("no visible window for pid"). On BEAST `ddagrab`
 gave no frame and the old ffmpeg has no `gfxcapture`, so `FF_CLIP_GRAB=gdigrab` with the window pinned on top gave a
 clean 60 fps 1920x1080 clip (as watch-video's w5282 note says).
+**Fleet ability clips** (w8740, BEAST, 2026-12-06, ffu main f1baf2d43; all measured):
+- A `record_clip.py --pid` clip has no sound track (all ten of w8740's had 0 audio streams): say sound was not judged.
+  A speaker loopback on a shared computer mixes in other sandboxes' games.
+- `--start fleet` has one charge per ship kind, and aggressive ships fly off at the Stingers: one fresh launch per
+  take, cast within about 10 s. A spent or absent fleet answers "No ships ready for this ability".
+- `--start fleet:krillos` opened with 3 Krillos (fleet panel 3/10), one short of a charge (`ready_ships`,
+  `crates/ffu-sim/src/sector/abilities.rs`), so Obliterator Disk never armed. `--start fleet:knights,krillos` has 4;
+  press F (Passive stance) right after launch, or they die at the Stingers before the cast.
+- Real input (`keybd_event`, `mouse_event`) reaches the window only while it is in front: pin it topmost first.
 A connected clip (`--connect ... --clip`) draws the builder's notice, as the window does: a refusal, or FP.20's
 "2 tiles taken" (ffu #654, w2895). Before that PR a clip drew panels but no notice, so no still could show one.
 `--autodrag N` drags an N-tile belt line east from the free tile nearest the view's centre, then releases it.
