@@ -143,6 +143,28 @@ A `window_shot.ps1` call takes about 5 s, so a dozen stills need about a minute 
 a zoomed-out view (`--view x,y,8`): a world:N:2:3 station keeps its buildings in a strip at one corner, so the default
 zoom 24 at a station's centre shows empty floor (w3754: three blank stills). `--autopilot --fly-speed 10` flies
 world:16's 534-tile tour in about 53 s.
+**Filming a station order (Move, Land, route Go, Ctrl+Z) in the window with a `.ffs` script** (w8786, BEAST, ffu main
+f1baf2d43, measured unless said): a fresh `ffu-server --start world:ride --listen 127.0.0.1:P` per take, then
+`ffu-wNNN --connect 127.0.0.1:P --station 1 --hauler 1 --route --look looks/ffu.look --size 1920x1080 --seconds N
+--ui-script take.ffs`, filmed with `record_clip`'s gdigrab route by the window's pid. Script lines that worked: `key l`,
+`hover @screen:50%,60%`, `click @screen:58%,62%`, `wait 2s`, `dump`. `wait 500ms` hung the script: give waits in whole
+seconds. The client has no `--help`; its flags are in `crates/ffu-client/src/main.rs`.
+- The keys are Shift+L for Station Move Mode and L for Station Land Mode, in FFU (`keymap.rs`, `docs/play.md`) and in
+  FF1 (`StationOrderInput.cs`). A brief that says the reverse is wrong: check before you film.
+- Land makes an order only when the click is on free tiles of ANOTHER station's grid (`docs/oracle/w8484.md`). From the
+  hauler's own view (`--station 1`) the click made no order and drew no notice. Film it with `--station 2` and click a
+  free tile there.
+- Keep clicks off the Trip Preview panel, or they land on the panel and no order is made.
+- In world:ride the station's body is never seen travelling: a Move or Land order shows as its marks, dashed line,
+  chevrons and the route panel's rows only, and the status reads "Waiting at ..." throughout. Say so beside the clip.
+- The FF1 side, in a built player that has no focus: an injected L or Ctrl+Z does not reach it. Press the HUD's Land
+  button with a pointer click and send undo as `ffauto:stationgroup.undo`, and say both in the report. A route row's Go
+  does nothing on the current stop (`HaulerCommandNetworkOperation.cs`), so film Go with two stops.
+- `watch_video.py` on BEAST needs `uv run -q --no-project --with numpy --with pillow --with imageio-ffmpeg --with
+  opencv-python-headless python`; a bare `python` stops with "No module named 'numpy'". Its vfx flags on a padded
+  side-by-side clip (STUTTER, POP_OUT) come from the held last frame, not the game.
+- Other sandboxes' windows covered takes twice though the window was filmed alone: look at a contact sheet of every
+  take before you pair it.
 **Riding a mobile station in `ffu --world --window --ship`** (w8772, BEAST, ffu main f6c0897ad, all measured):
 `ffu-server --start world:ride`, then the window with `--view 2,1,40 --size 1280x720`. X boards hauler 1 when it is
 within reach of the ship (the exit line's `"ride":{"riding":1,"rides":1,"drives":N}` proves it; the route is on, so the
