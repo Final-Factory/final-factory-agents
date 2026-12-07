@@ -101,6 +101,22 @@ on a mismatch, a ledger error, an unbalanced window or a short fleet). Measured 
     `grep -n 'SNAPSHOT_VERSION: u32' crates/ffu-sim/src/snapshot.rs`): build the world's commit instead. In w3469
     (2026-11-08, FP.6 on lothdesktop, ffu main eaf82b73) the world wrote v16 and the client read up to v11, and every
     Welcome was refused.
+- **Several windowed clients on one server, for stills of what each player sees** (w8776, BEAST, 2026-12-06, ffu main
+  4d064cff4; three players and `/color`):
+  - Every new ship starts on the same tile (`flying <Name> ... from 15.5,6.5`), so the ships hide each other. Give each
+    window a `--ui-script` that moves it apart (`key A hold 350ms`, `key D hold 350ms`) and zooms in
+    (`scroll @screen:50%,30% 3`; 2 in the window that must show all three).
+  - Join order is not start order: a window took from 3 to 100 s to join on a busy machine, and the second started
+    joined third (measured). Start the next client only when the one before printed `flying <Name>` on stderr.
+  - A ui-script cannot take a still, and the window closes when the script ends. Put `log "MARK"` after each step and a
+    long `wait` after it, have the shell wait for `ui_script: MARK` in the client's stderr, then grab with ffu-drive's
+    `window_shot.ps1 -ProcessName <your copy of ffu.exe, one name per client>`.
+  - The real mouse pointer over a window hovers a belt (an inspector panel and a yellow bracket in the still): end each
+    step with `hover @screen:27%,3%` (the HUD's top bar).
+  - One of five runs lost a window to `GPU device lost (... driver implementation is at fault)` right after it joined;
+    the same run passed when started again.
+  - A player's own minimap marker is white and their own ship has no outline in their own window: a picked colour's
+    minimap dot and outline show only in another player's window.
 - **A window or clip you start in the background (`nohup ffu ... &`) can outlive its `--seconds`**: before ffu #469
   (w3646), a `--connect ... --clip` run that never joined kept redialling for good. In w3469 it passed try 141 (about
   5 min) past `--seconds 75`, wrote no clip and no JSON line, and `ff-leftovers list` did not show it, because `nohup
