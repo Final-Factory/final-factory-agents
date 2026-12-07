@@ -143,6 +143,17 @@ A `window_shot.ps1` call takes about 5 s, so a dozen stills need about a minute 
 a zoomed-out view (`--view x,y,8`): a world:N:2:3 station keeps its buildings in a strip at one corner, so the default
 zoom 24 at a station's centre shows empty floor (w3754: three blank stills). `--autopilot --fly-speed 10` flies
 world:16's 534-tile tour in about 53 s.
+**Riding a mobile station in `ffu --world --window --ship`** (w8772, BEAST, ffu main f6c0897ad, all measured):
+`ffu-server --start world:ride`, then the window with `--view 2,1,40 --size 1280x720`. X boards hauler 1 when it is
+within reach of the ship (the exit line's `"ride":{"riding":1,"rides":1,"drives":N}` proves it; the route is on, so the
+hauler leaves the base and comes back: a `rides:0` run is a miss, start again on a fresh server). Riding, WASD or the
+arrows drive and E/Q turn (`keymap.rs` maps both to `Key::Left`..; `ride.rs`). Send keys with `keybd_event` only while
+the window is foreground. Three traps: `--look` lost the GPU device at start ("GPU device lost", 5 frames in 150 s,
+thousands `skipped`), so the window showed stale frames, and a 1920x1080 window did the same: run it flat at 1280x720
+(60 fps, `skipped` 0) and read `frames`/`skipped` in the exit line before you trust a still. On BEAST's scaled screen
+(3840x2160 at 175 %) a dxcam grab cropped to the client rect was offset (the view's centre sat at the crop's bottom
+edge): PrintWindow (`window_shot.ps1`, or `PrintWindow(h, dc, 3)`) gave the true picture. A ship an earlier client left
+on the server stays drawn (the octagon marker): start a fresh server per leg.
 **Timing a live window's picture against its sound on Windows** (w6369, subtitles against the narrator's voice):
 `av_capture.py` beside this file. It grabs the window's client rect by Desktop Duplication (dxcam) on a 60 Hz grid,
 records the speakers' loopback (soundcard), and puts both on one `perf_counter` clock. FFU draws through Vulkan, so
