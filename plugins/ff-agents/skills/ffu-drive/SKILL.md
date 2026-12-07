@@ -204,6 +204,18 @@ clean 60 fps 1920x1080 clip (as watch-video's w5282 note says).
   `crates/ffu-sim/src/sector/abilities.rs`), so Obliterator Disk never armed. `--start fleet:knights,krillos` has 4;
   press F (Passive stance) right after launch, or they die at the Stingers before the cast.
 - Real input (`keybd_event`, `mouse_event`) reaches the window only while it is in front: pin it topmost first.
+**Filming a death and its "Where you died" waypoint, or a pause-menu load, with a `.ffs` script** (w8849, BEAST,
+2026-12-07, ffu main 233d2d1a5; all measured):
+- Die more than 10 tiles from where the ship respawns. A private marker of ours is removed once our ship is within
+  `ARRIVAL_TILES` (10) of it (`crates/ffu-client/src/waypoints.rs`, FF1's arrival radius), and the respawn point is the
+  sector's middle, where a start puts the ship. Dying there, the waypoint was made at the death and gone before the map
+  opened: six takes read as a missing-waypoint bug until a debug build showed the marker added and then removed. Fly
+  off first (`key d hold 3s`), then die.
+- An empty ship leaves no wreck and so no waypoint: loot something first (`click @wreck`, `click #wreck.take_all`).
+- `#respawn.now` does nothing until its countdown ends (`expect #respawn.now timeout 40s`, then wait about 12 s), and
+  the map (`key M`) does not open under the respawn card: respawn first, then open the map.
+- `--saves` is refused together with `--connect`. A click on `#load.row.N` loads that save at once.
+- End the clip before `--seconds` closes the window: a clip that outlasts it ends on whatever window was behind.
 A connected clip (`--connect ... --clip`) draws the builder's notice, as the window does: a refusal, or FP.20's
 "2 tiles taken" (ffu #654, w2895). Before that PR a clip drew panels but no notice, so no still could show one.
 `--autodrag N` drags an N-tile belt line east from the free tile nearest the view's centre, then releases it.
