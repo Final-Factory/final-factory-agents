@@ -98,9 +98,10 @@ CLAUDE.md still listed them as "active".)
    `docs/ffauto-command-reference.md` drifted from the runner's dispatch table; regenerate it
    (never hand-edit the generated doc) and include it in the docs commit.
 
-6. **Commit (and push if the user asked) in coherent chunks.** Group by doc area with clear messages
-   (`docs: correct stale <area> — <what>`). Per repo policy, push only when the user OKs; on a shared
-   branch `git fetch` + rebase before every push. Update the shared `project-memory` skill through
+6. **Commit in coherent chunks on a branch, open a PR and merge it yourself on green CI** (the
+   repo's "merge your own PR" rule). Group by doc area with clear messages
+   (`docs: correct stale <area> — <what>`). Merge `origin/master` in only on a conflict; never
+   rebase a pushed branch. Update the shared `project-memory` skill through
    `publish-skills` if you learned a durable fact about where docs drift or a corrected premise.
 
 7. **Report a tight disposition.** Summarize: what was stale and fixed, what was verified-current,

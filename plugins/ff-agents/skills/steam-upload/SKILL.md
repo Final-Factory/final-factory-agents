@@ -103,7 +103,7 @@ or expired) does Ben type the password and approve Steam Guard, at steamcmd's ow
 
 Standing rule (Ben, 2026-09-25): every manual build is made on the M5, because it builds both the
 PC and the Mac versions, and the upload runs there too. (Releases are built on ffbox: `ci-release`.) Do not build or upload from BEAST,
-even though BEAST has a steamcmd (`C:\steamworks\sdk	ools\ContentBuilderuilder`) with a cached
+even though BEAST has a steamcmd (`C:\steamworks\sdk\tools\ContentBuilder\builder`) with a cached
 `slims20` entry: its desktop Steam is logged into the same account and the live play clients there use
 that session, so a steamcmd login on BEAST can knock them off. A Windows-only upload would also leave
 the branch's Mac depot out of step with the Windows one.

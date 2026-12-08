@@ -145,7 +145,7 @@ the game's folder and deletes nothing there. Settings file format: `{"version":1
 (`Documentation/User-Data-Folder.md`). Put the leg itself in a script file in `$TMPDIR` and run it: a script run never asks.
 
 ⚠️ **`game_data.py run -- bash ...` on Windows starts WSL's bash, not Git Bash** (w1403, beast slot4, 2026-10-16): Python resolves a bare
-`bash` to `C:\Windows\System32ash.exe`, where `python` is not found, so the wrapped Deck/station tour never ran ("python: command
+`bash` to `C:\Windows\System32\bash.exe`, where `python` is not found, so the wrapped Deck/station tour never ran ("python: command
 not found" in its log) and every census came back empty with exit 0. Name Git Bash by its full path:
 `python scripts/game_data.py run --name <leg> -- "C:/Program Files/Git/usr/bin/bash.exe" specs/w1064-craft-queue-grouping/run_station_tour.sh ...`
 (`cygpath -m "$(which bash)"` prints it). `-- env VAR=x python ...` and `-- python ...` are not affected.
@@ -424,7 +424,7 @@ landing-blocked alerts four stations sharing one pad raised in 29 game minutes (
   `Path.GetTempPath()` is the system temp (`C:/Users/<you>/AppData/Local/Temp`). That is outside the worker root, where
   nothing may be deleted. Write the absolute path of your own `ffa-<session>` folder into the `execute_code` text.
 - **Count game time, not `HeartbeatData.TickCount`.** TickCount jumped by hundreds of thousands between reads; it is not
-  a heartbeat counter. Use `FFTimeData.simulationElapsedTime * 16` (the 16 UPS heartbeat). A writer that runs on
+  a heartbeat counter. Use `FFTimeData.simulationElapsedTime * SimulationRate.DefaultUpdatesPerSecond` (20 UPS since w4404, 16 before). A writer that runs on
   `Time.unscaledTime` needs a 1x run on a free-running editor: LinkedBlueprintUpdater's 0.5 s poll and 1.5 s settle, or
   WarningIconButton's 3 s raise delay (`frameCount` advanced about 4 frames per heartbeat here). Count its effect
   directly instead of inferring it: the file's `GetLastWriteTimeUtc`, or the indicator's `gameObject.activeSelf`.
@@ -554,9 +554,8 @@ as att_czxzut77aptx, att_bewwrewxiy7h and att_8u6r6t4e4kw9.
     to find structures (for example, whether a save has mobile stations or holo pads).
 - **Check the version you shot.** BEAST's Steam install reported `gameVersion` 0.50.0.83 on `/v1/hello`
   while develop was at 92. Say which build the frame came from.
-- **Close the player with `(Get-Process -Id <pid>).CloseMainWindow()` in PowerShell**, or `kill <pid>`
-  (not `ff-leftovers end` before the w1222 fix: on Windows it ended the worker's own Claude; evidence-gate
-  `lessons/clean-up-after-yourself.md`). The harness hook blocks `taskkill` from Bash. The slot's build stays until the daemon's pass takes it (w913: no `player_slots.py prune`).
+- **Close the player with `(Get-Process -Id <pid>).CloseMainWindow()` in PowerShell**, or `kill <pid>`,
+  or `ff-leftovers end` before DONE. The harness hook blocks `taskkill` from Bash. The slot's build stays until the daemon's pass takes it (w913: no `player_slots.py prune`).
 - **The game's own key art is in the repo**: `Assets/Art/Textures/Final Factory_Artworks_02/{Building,Exploration}/PNG/*_Art_01.png`
   (9000x2700). Ben OK'd it for event covers: "you can also just generate something based on the
   illustrations for the game". A 4800x2700 crop is 16:9. The option recommended for the Build 92 event was a crop

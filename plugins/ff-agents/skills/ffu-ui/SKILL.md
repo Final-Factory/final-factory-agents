@@ -88,17 +88,17 @@ A new or changed control gets one there.
 cargo test --release -p ffu-ui
 ```
 
-- `tests/bounds.rs`: `check_tree` (the root is the screen, every node has area and stays inside the screen and its
+- `crates/ffu-ui/tests/it/bounds.rs`: `check_tree` (the root is the screen, every node has area and stays inside the screen and its
   parent, text at least 9 px), `check_focus` (only buttons take focus, Tab wraps, arrows reach every node) and
   `check_access` (the accesskit tree matches), at 1280x800, 1920x1080 and 3840x2160 and in every one of FF1's 11
   locales (en, de, es, fr, it, ja, ko, pt-BR, ru, uk, zh); `every_locale_draws_every_character` fails a glyph a
   bundled font lacks. Two tests plant text too wide for its box and text under 9 px, to prove the checks fail.
-- `tests/press.rs`: Remove submits a remove and the building is gone the next tick; Rotate turns it, keeping kind and
+- `crates/ffu-ui/tests/it/press.rs`: Remove submits a remove and the building is gone the next tick; Rotate turns it, keeping kind and
   parameter; four rotates come back to the start; Close and a click off the buttons submit nothing.
 - A new panel gets the same: lay it out with `layout_in(spec, width, height, locale)` for each locale (the
-  inspector's spec is `inspector_in`), run `tests/bounds.rs`'s `check_tree`, `check_focus` and `check_access` helpers
+  inspector's spec is `inspector_in`), run `tests/it/bounds.rs`'s `check_tree`, `check_focus` and `check_access` helpers
   on it at the three sizes, and give each button a press test.
-- **A disabled control is a Row, not a dimmed Button** (w3968, ffu #656). `tests/gate.rs`'s
+- **A disabled control is a Row, not a dimmed Button** (w3968, ffu #656). `tests/it/gate.rs`'s
   `every_panel_passes_the_ui_gate` holds every `Role::Button` to taking focus. A pager arrow at the last page drawn as
   a dimmed, unfocusable Button failed it 66 times ("button hold.prev takes no focus"). Draw it with `role = Role::Row`,
   `focusable = false`, fill `BAR_BACK` and `ink(.., MUTED)` (the shared `wreck::pager`), and make its press return
@@ -204,10 +204,10 @@ Measure each of these on the still beside the mock before a critic round; each o
 - **Text sizes relative to each other**: info rows (Status, Power, Facing) are 12 px under the buttons' 13 px, in a
   2 px-gap column (`inspector::INFO_PX`); at 14 px and the panel's gap they stood 37 px apart against the mock's 20.
 - **A fitted text keeps its box height**: taffy's measured width can differ from the rounded box, so a fitted text
-  wrapped one line more and spilled 1 px (`tests/bounds.rs`). The shape pass lowers px until the height fits.
+  wrapped one line more and spilled 1 px (`tests/it/bounds.rs`). The shape pass lowers px until the height fits.
 - **Layout per mock, not per building class**: a store (Cargo Hold) shows grid, rule and detail row and no Rotate,
   Copy, Remove, because its mock shows none; the critic graded the added row BROKEN under "add no layouts they don't
-  show". An empty store still needs a non-empty sub line ("0 in hold"): `tests/gate.rs` fails a label with no text.
+  show". An empty store still needs a non-empty sub line ("0 in hold"): `tests/it/gate.rs` fails a label with no text.
 - **Bottom room**: 6 px margin under the last button row, so the brackets do not crowd the panel's edge.
 - Give the critic the round before as the "before" so it can check that nothing moved.
 - **Match a glass colour on the glass alone, never on a whole panel's median** (w4215, three ui-critic rounds): r197's
@@ -223,7 +223,7 @@ Measure each of these on the still beside the mock before a critic round; each o
 - **The HUD has its own scale**: r197 draws the HUD at 1.5x at 1080 lines and 1.2x on the Deck's 800 (measured), not
   the panels' `scale_for` (1.11 at 800). Lay a HUD tree out with `hud_layout` (`hud_scale`), and set a size the mock
   draws differently at 800 with `by_height(height, at_1080, at_800)` (`lib.rs`). Gate HUD panels at that scale
-  (`tests/gate.rs` `hud_panels`, `gate_hud`). Measure every text and box at both mock sizes, not only at 1080: the
+  (`tests/it/gate.rs` `hud_panels`, `gate_hud`). Measure every text and box at both mock sizes, not only at 1080: the
   chip text, the map's coordinates and the speed card were 10, 8 and 46 px at 800 against the mock's 13, 12 and 36.
 - **Taffy resolves a nested absolute node's right and bottom insets against the screen** (measured): only left and
   top insets place an absolute node below the root. Place a slot's key or count with left and top insets, or keep the
@@ -260,7 +260,7 @@ Measure each of these on the still beside the mock before a critic round; each o
   left auto with a right margin. A heat test world: an Assembler joins an Antimatter Station's grid only when placed
   after it (40 steps) facing its slot, and the station passes 100 near tick 19,782 (ffu-client `alerts.rs` world test).
 - **The alert row wraps at 4 a line; lift grey art on its fill, never dim it** (w4264, ffu #810, three ui-critic
-  rounds). Five tiles in one line overlapped `hud.station` at 1280x800 in `tests/gate.rs`. `hud.rs` `ALERT_COLUMNS` is
+  rounds). Five tiles in one line overlapped `hud.station` at 1280x800 in `tests/it/gate.rs`. `hud.rs` `ALERT_COLUMNS` is
   4 (FF1's AttackWarnings grid), and the extra tiles go on lines above, right-aligned, so the bottom line never moves
   (`hud.alerts.line{n}`). The hotbar's dimmed `GREY_ICON` on the alert tile's maroon fill measured 1.6:1, which the
   critic graded UGLY. Alert tiles draw grey as luminance lifted 0.2 in linear light (`ui.wgsl` kind 6, `extra.x` 2),
@@ -274,7 +274,7 @@ Measure each of these on the still beside the mock before a critic round; each o
   silhouettes. `Spec::dim` (render.rs: the GREY_ICON tint with `extra.x` 0, no shader change) keeps each icon's hue at
   about 1/6 to 1/10 of a held tile's brightness. Round 4 graded it OK.
 - **Count a tab row's width in the longest locale before you add tabs** (w4423). Two more icon tabs pushed the Crafting
-  panel's row past the panel at 1280x800, by 2 px in en and 20 px in pt-BR, and `tests/gate.rs` failed 429 times
+  panel's row past the panel at 1280x800, by 2 px in en and 20 px in pt-BR, and `tests/it/gate.rs` failed 429 times
   (`craft.tab.build_logistics leaves its parent`). The fix lets the icon tabs shrink only when the row overflows
   (`flex_shrink` 1 and `min_size.width` 20 on the icon tabs, 0 on the text tab). Add every new tab's pages to
   gate.rs's views.
@@ -346,7 +346,7 @@ Measure each of these on the still beside the mock before a critic round; each o
   (`**Reference capture:**`) it still failed. A `ui.wgsl` change in an ffu PR asks for both: name the mock still as the
   reference and the HUD's two colours and its one accent.
 - **pr_evidence's Unity-census lines** (Overlaps, Moved, Pinned, Style delta E, Critic pack id, Window overlaps) have no
-  ffu source (w4345): write each "not measured (no Unity census)" with the stand-in, `crates/ffu-ui/tests/gate.rs` and a
+  ffu source (w4345): write each "not measured (no Unity census)" with the stand-in, `crates/ffu-ui/tests/it/gate.rs` and a
   layout test that opening the panel moves no other HUD node.
 - FF1's hotbar defaults are `GameInitializer.StartHotbarItems` in FF1's main scene.
 - **Check an ffu PR's Evidence with `pr_evidence.py --repo Final-Factory/ffu --pr N`, after `gh pr create`** (w4302, ffu

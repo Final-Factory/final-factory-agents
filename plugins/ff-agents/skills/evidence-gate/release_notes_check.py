@@ -282,8 +282,8 @@ def pr_tokens(subjects, toggle_ids, live):
 def match_pr(bullet, pr, rare):
     """The words a bullet shares with a PR that few other PRs in the range use ("barge", not "open"), and whether
     the bullet names the PR itself (#1666, w243)."""
-    named = {a or b for a, b in re.findall(r"#(\d+)|(w\d{3,4})", bullet)}
-    request_ids = {r.lower() for r in re.findall(r"w\d{3,4}", pr["title"] + " " + pr["text"], re.I)}
+    named = {a or b for a, b in re.findall(r"#(\d+)|\b(w\d{3,})\b", bullet)}
+    request_ids = {r.lower() for r in re.findall(r"\bw\d{3,}\b", pr["title"] + " " + pr["text"], re.I)}
     cites = str(pr["number"]) in named or bool(named & request_ids)
     shared = tokens(bullet) & pr["tokens"] & rare
     return cites, shared

@@ -17,7 +17,6 @@ Pick up exactly where the previous session left off. `/handoff` wrote a resume p
    If it does not exist, do NOT guess. Say so, then offer the fallbacks in order:
    - the dated `SESSION HANDOFF` at the top of the active feature's `specs/<NNN>-*/plan.md`
      (find the feature via `.specify/feature.json` if present),
-   - the project memory index (`MEMORY.md`) for an `ACTIVE` pointer,
    - `git log --oneline -15` plus `git status` to infer recent work.
    Ask the user which to use rather than inventing a task.
 

@@ -1,15 +1,15 @@
 ---
 name: project-unified-16ups-smooth-presentation
-description: "Ben's design goal: one 16 UPS baseline for single-player and multiplayer with smooth per-frame presentation. Feature 057 owns the program; read its plan for where the staged work stands."
+description: "Ben's design goal: one simulation rate for single-player and multiplayer (planned as 16 UPS; 20 UPS since w4404) with smooth per-frame presentation. Feature 057 owns the program; read its plan for where the staged work stands."
 metadata:
   node_type: memory
   type: project
   modified: 2026-08-02
 ---
 
-# Unified 16 UPS with smooth presentation
+# Unified simulation rate with smooth presentation
 
-Ben's design direction is one 16 UPS baseline for both single-player and multiplayer, while
+Ben's design direction is one simulation rate (planned as 16 UPS; 20 UPS since w4404, `SimulationRate.DefaultUpdatesPerSecond`) for both single-player and multiplayer, while
 player movement, rendering, UI progress, and every other visible action remain smooth. The player
 should never perceive the simulation rate.
 
@@ -18,7 +18,7 @@ Feature `specs/057-unified-rate-smooth-presentation/` is the staged program:
 1. Smooth the local player and camera.
 2. Smooth world entities, including belts and projectile particles.
 3. Smooth UI values that currently step on heartbeats.
-4. Flip single-player from 60 UPS to 16 UPS after auditing heartbeat-count-based constants.
+4. Flip single-player from 60 UPS to the shared rate after auditing heartbeat-count-based constants (done: 16 UPS, then 20 UPS in w4404).
 
 The architectural boundary is strict: authoritative simulation stays discrete, deterministic,
 and fixed-point; presentation runs every rendered frame and may use floats, but must never feed
