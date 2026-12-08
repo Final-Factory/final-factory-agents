@@ -122,8 +122,9 @@ pipeline) stays out of scope. The full procedure is the `ff-agents:ci-release` s
 4. **Verify — never claim success without proof.** Two channels, and there is no third:
    - **The Unity MCP bridge**, on a machine that has an editor open. Pin the instance whose path
      matches this project (`mcpforunity://instances` → `set_active_instance`), trigger a
-     recompile (`refresh_unity`), confirm zero `error CS` in `read_console`, then run the fast
-     EditMode suite (`FFEditorTests`) via `run_tests`/`get_test_job` and confirm it passes.
+     recompile (`refresh_unity`), confirm zero `error CS` in `read_console`, then run the EditMode
+     tests your change touches (`python scripts/test_select.py` prints the `run_tests` arguments;
+     never the whole suite locally, w4735) via `run_tests`/`get_test_job` and confirm they pass.
    - **ffbox batchmode**, when you are running as a Discord turn on the build server. There is
      no editor and no bridge there. Run `ffverify` and read its JSON report; the container is
      fresh, so the compile is cold and a green result cannot be stale. The harness runs the same

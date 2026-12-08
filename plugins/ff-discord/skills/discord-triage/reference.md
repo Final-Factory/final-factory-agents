@@ -20,7 +20,7 @@ If **any** gate fails, the verdict is ESCALATE. No exceptions, no "it's probably
 2. **Localized**: roughly ≤3 files, no new public API, no data-format or save-layout change,
    no change to a system's execution group or ordering.
 3. **Outside every forbidden zone** (below).
-4. **Verifiable**: the fast EditMode suite (`FFEditorTests`) passes AND the change is
+4. **Verifiable**: the EditMode tests the change touches (`scripts/test_select.py`) pass AND the change is
    confirmed compiled — through **the Unity MCP bridge or ffbox batchmode**, named explicitly
    because those are the only two channels that prove it. A regression test covering the bug is
    strongly preferred; if the bug cannot be covered by a test, that is a signal to ESCALATE.
@@ -94,7 +94,8 @@ Give the agent the complete report text, the log excerpt, your root-cause analys
 4. **Verify** through whichever channel this run has:
    - *MCP bridge*: confirm the recompile (`refresh_unity`, poll `editor/state` until
      `is_compiling` is false and the domain reload is newer than the edit, then `read_console`
-     for `error CS`), then run `FFEditorTests` and require green. A `PASSED` result without a
+     for `error CS`), then run the tests `python scripts/test_select.py` selects (never the whole
+     suite locally, w4735) and require green. A `PASSED` result without a
      confirmed fresh domain reload is worthless — see `CLAUDE.md`.
    - *ffbox batchmode*: run `ffverify` and read its JSON report. The container is fresh, so the
      compile is cold and a `PASSED` cannot be stale. The harness re-runs it after you exit
