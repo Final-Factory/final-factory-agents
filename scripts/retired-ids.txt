@@ -1,0 +1,2 @@
+# Incident ids cut on purpose (scripts/check_ids.py, w8914). One a line: the id, a space, then why the rule
+# that named it went (and the PR that cut it). Moving a rule to a reference file keeps its id and needs no line here.

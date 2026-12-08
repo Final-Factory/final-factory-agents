@@ -110,6 +110,25 @@ jobs:
       - name: Lessons (shape and cap, w741)
         run: python3 scripts/check_lessons.py
 
+      # Byte budgets that only go down (w8914): each skill, role and checklist, the description totals, the lessons.
+      - name: Size budgets (w8914)
+        run: python3 scripts/check_sizes.py && python3 -m unittest scripts/test_check_sizes.py -v
+
+      # A cut keeps the incident ids its rules rest on, or retires them with a reason (w8914).
+      - name: Incident ids a cut keeps (w8914)
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          set -eu
+          if [ "$EVENT_NAME" = "pull_request" ]; then BASE=$(git merge-base "$PR_BASE_SHA" HEAD); else BASE="$PUSH_BEFORE_SHA"; fi
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BASE" 2>/dev/null; then
+            BASE=$(git rev-parse HEAD~1 2>/dev/null || true)
+          fi
+          if [ -z "$BASE" ]; then echo "single-commit history; skipping"; exit 0; fi
+          python3 scripts/check_ids.py --base "$BASE"
+
       - name: Descriptions reach the listing whole (w1479)
         run: python3 scripts/check_frontmatter.py && python3 -m unittest scripts/test_check_frontmatter.py -v
 

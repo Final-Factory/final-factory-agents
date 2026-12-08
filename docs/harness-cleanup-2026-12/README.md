@@ -63,4 +63,10 @@ The work log for each PR is below, with its before and after sizes. Items still 
 
 | Stage | PR | What | Status |
 |---|---|---|---|
-| plan | this | post summary, Fable 5.2 plan, audits | open |
+| plan | ffa #1185 | post summary, Fable 5.2 plan, audits | merged |
+| 1 | ffa #1186 | stale facts: one compile verdict, 20 UPS, w1222 shipped, ffu CI facts, handoff and update-docs merge on green; 30 files, 983,567 → 985,550 B (facts added where they were wrong) | merged |
+| 1 | ffa #1187 | ff-discord one posting rule (w2711), touched tests (w4735); ff-speckit dead hook dispatch cut, no "STOP and ask" for workers; speckit skills 113,185 → 85,532 B | merged |
+| 1 | ff-factory #2073 | worker brief: per-call cost 345k → 94k (docs/spend.md), one wait rule | CI |
+| 1 | FinalFactory #4686 | game CLAUDE.md: 400+ ISystems, compile check names editor-ops, develop and w1469 leftovers | CI |
+| 2 | ffa (this branch) | `scripts/check_sizes.py` + `budgets.json` (75 files, 3 totals, caps that only go down; new skill over 16,000 B fails), `scripts/check_ids.py` + `retired-ids.txt` | open |
+| 6 | w8917 | LensScout, on its own portal (handed up) | filed |
