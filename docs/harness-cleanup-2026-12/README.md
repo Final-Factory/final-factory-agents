@@ -64,3 +64,4 @@ The work log for each PR is below, with its before and after sizes. Items still 
 | Stage | PR | What | Status |
 |---|---|---|---|
 | plan | this | post summary, Fable 5.2 plan, audits | open |
+| LensScout (w8917) | lens-scout #59 (private repo) | new CLAUDE.md, 0 → 3,996 B, capped at 6,000 B by a test; 32 Unreal lessons that lived only in the ledger moved to the skill's `lessons.md`, read on a named trigger; README's copy of the skill's traps cut, 18,727 → 16,489 B; skill 10,999 → 11,014 B, capped at 16,000 B; the portal's Lens worker brief, 34,258 → 33,209 B, now points at CLAUDE.md (w8918) | merged |
