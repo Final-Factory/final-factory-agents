@@ -1,6 +1,6 @@
 ---
 name: deep-thinker
-description: Hard-problem specialist on Opus 5.5 at xhigh effort (a fresh, unanchored context one effort level above the driver; Fable 5.1 is the explicit escalation) — design/spec authoring, adversarial review of a plan or a change, and root-causing bugs that resisted a first pass. Use when the problem needs lateral thinking rather than more searching. Returns a proposal with evidence; the parent verifies and owns the decision. NOT for lookups (use scout/Explore) or mechanical edits (use mech-executor).
+description: Hard-problem specialist on Opus 5.5 at xhigh effort (a fresh, unanchored context, above the driver's own effort; Fable 5.1 is the explicit escalation) — design/spec authoring, adversarial review of a plan or a change, and root-causing bugs that resisted a first pass. Use when the problem needs lateral thinking rather than more searching. Returns a proposal with evidence; the parent verifies and owns the decision. NOT for lookups (use scout/Explore) or mechanical edits (use mech-executor).
 model: opus
 effort: xhigh
 tools: Read, Grep, Glob, Bash, Write, Edit, WebSearch, WebFetch

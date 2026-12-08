@@ -48,8 +48,9 @@ way. Tests under `Assets/Tests/` that only exercise existing simulation behavior
 ## Step 3: verify
 
 - Pin the MCP instance (`mcpforunity://instances`, match this project's path,
-  `set_active_instance`), `refresh_unity`, wait for the fresh domain reload, and check
-  `read_console` for `error CS`. A green suite alone does not prove your code compiled. Confirm
+  `set_active_instance`), `refresh_unity`, and apply editor-ops' compile-verdict rule: a
+  domain reload newer than your edit AND no `error CS` since it. A green suite alone does not
+  prove your code compiled. Confirm
   every new `.cs` got its `.meta`.
 - Run the tests your change touches: `python scripts/test_select.py` prints the `run_tests`
   arguments (exact `test_names`); on FULL SUITE it prints the merge gate's list, which you run

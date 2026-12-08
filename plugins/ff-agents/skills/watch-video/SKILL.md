@@ -146,8 +146,8 @@ Recording notes:
   heartbeat (a beam that must appear "within one heartbeat"), fire it yourself and nudge the camera one unit
   (`ffauto:camera.focus|x+1|..`, then back) just before the command and again the moment a polled flag flips (e.g.
   `station.state`'s `coreFlying`): each nudge is a one-frame jump in the clip (mean grey-frame diff of consecutive
-  frames), and its reply carries the `heartbeat` it ran on. At 16 UPS a heartbeat is 3.75 frames of a 60 fps clip; two
-  nudges 310 heartbeats apart predicted f1352.5 and showed at f1351. Polling ~220 times a second shows as `STUTTER`;
+  frames), and its reply carries the `heartbeat` it ran on. At 20 UPS (w4404) a heartbeat is 3 frames of a 60 fps clip (3.75 at the
+  old 16 UPS); two nudges 310 heartbeats apart at 16 UPS predicted f1352.5 and showed at f1351. Polling ~220 times a second shows as `STUTTER`;
   take an unpolled clip beside it.
 - **The build audit's players have no window** (w2790, lothdesktop, 2026-11-01): the game repo's
   `scripts/audit/run_build_multiplayer_audit.sh` starts its host and client with `-batchmode`, `--graphics` too, so

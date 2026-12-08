@@ -32,8 +32,9 @@ enter/exit play mode, and never improvise recovery — on anything unexpected, S
    `error CS|Compilation failed|PostProcessing failed|Will not reload` AND require a fresh
    `Reloading assemblies after finishing script compilation` marker. Empty grep WITHOUT the
    fresh marker is NOT proof of a live rebuild — report `STALE_ASSEMBLY_RISK` and do not
-   proceed to tests. NEVER use `read_console` for the compile verdict (it returns stale/empty
-   buffers during domain-reload churn).
+   proceed to tests. This is editor-ops' compile-verdict rule (step 3 of its compile check);
+   the log grep is the route here because `read_console` can return stale or empty buffers
+   during domain-reload churn.
 5. **Require Burst enabled and idle BEFORE any run.** With Burst off, jobs run managed: no
    `BC` error can be produced (a green suite proves nothing about the Burst compile) and the
    run is ~10x slower, enough to trip the framework's default 180 s per-test watchdog. Via

@@ -63,7 +63,9 @@ nothing to live sessions until you publish:
    drift — run it before committing.
 
    (`.agents/plugins/marketplace.json` carries no versions — nothing to bump there.)
-3. Commit and push.
+3. Commit on a branch, open a pull request into `master` and merge it yourself once the
+   `validate` check is green; never push to `master` directly (w741: 80 of 92 commits since
+   2026-09-25 went straight to master with no check run). publish-skills has the details.
 4. On each machine: `sh registerAgents.sh` — it pulls the marketplace and updates the plugins
    for both Claude Code and Codex. (By hand that is
    `claude plugin marketplace update final-factory-agents` — the git pull — then

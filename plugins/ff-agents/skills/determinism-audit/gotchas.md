@@ -1300,7 +1300,7 @@ the host flies rings of 400 to 1600 tiles. What it took:
   refused). Copy the
   local ones out while the run goes: start a background loop that copies `UserData/saves/<name>*.zip` into `$TMPDIR`
   once each file's size has held steady for 5 s.
-- **Size "N minutes after the join" in heartbeats at 16 UPS, not from goto timeouts.** `movement.goto` with
+- **Size "N minutes after the join" in heartbeats at the game's rate (20 UPS since w4404; 16 in this run), not from goto timeouts.** `movement.goto` with
   `devunlock` flies about 250 u/s and finishes well inside its timeout (1,700 tiles in ~70 s). So w2386's first run
   ended 12.5 minutes after the join instead of 15. Its final hold of 6,400 heartbeats became 10,400.
 - **Lists on master builds without saves: a grid of `nearby` probes** (w2889, 2026-11-02, BEAST host with a

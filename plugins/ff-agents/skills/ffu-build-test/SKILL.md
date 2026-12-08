@@ -173,8 +173,7 @@ whole verification. The repo's own `CLAUDE.md` is binding and longer; this skill
 - **Reading `cargo --timings`, and sccache on a slot** (w8705, cargo 1.94): the HTML's `UNIT_DATA` has no `rmeta_time`
   (fields: i, name, version, mode, target, features, start, duration, unblocked_units, unblocked_rmeta_units,
   sections); take a unit's rmeta-ready time as the earliest start among its `unblocked_rmeta_units`. A slot on biscuit
-  sets `RUSTC_WRAPPER` to sccache 0.20.1 and `CARGO_INCREMENTAL=0` (the note below that sccache is not used was BEAST,
-  w3764), so a timed edit needs text never built before: one counter across all legs, or sccache answers a repeat from
+  sets `RUSTC_WRAPPER` to sccache 0.20.1 and `CARGO_INCREMENTAL=0` (BEAST slots do not use sccache, w3764), so a timed edit needs text never built before: one counter across all legs, or sccache answers a repeat from
   its cache. `-Ztime-passes` output comes through sccache unchanged.
 - **A big new building kind breaks ffu-ui and ffu-client tests that size sectors for every kind** (w5695, ffu #1177).
   Adding the 21 by 43 Dark Star Gate failed six tests outside ffu-sim, found only by `ci_local.sh`:
@@ -643,7 +642,7 @@ whole verification. The repo's own `CLAUDE.md` is binding and longer; this skill
 - **Never delete an ffu slot's checkout or target, and `ffu-slot release` once your work is pushed** (w3764): the target
   is the next worker's warm build; FF Factory's clean-up caps it at 16 GB (incremental first) and drops a slot's target
   after 7 days unheld (rule `ffu-slot-target`, ff-factory docs/ffu-sandboxes.md). A slot with uncommitted or unpushed
-  work stays yours while you are stopped. sccache is not used: it got 0 Rust cache hits (measured, BEAST, w3764).
+  work stays yours while you are stopped. sccache: biscuit slots use it (w8705, above); BEAST slots do not (0 Rust cache hits, measured, w3764).
 - **Delete your temp-folder targets and clones before DONE** (Ben, 2026-11-08, w3686: "Please address this problem with a harness
   update so you're cleaning up after yourself"). On 2026-11-08, cargo targets were 19% of the 102.6 GB in V:\ffw\tmp
   (measured). Once your PR is merged, or before a long wait you will not build through, run
@@ -820,7 +819,8 @@ cargo run --release -p ffu-headless -- crosscheck --threads 1,4,16 --golden gold
   feature variants (w5796). `--test <file>` with `--workspace` runs every crate's test of that name (`world_cells` is
   in two crates; add `<name>` or accept both). A crate's lib or bin unit tests have no `--test` target: run them from
   the warm build with `tools/run_built_tests.sh <package>` (below), or with `-p` and accept the rebuild.
-- **Run the lint job's `keep_sorted.py` too; it is a separate CI job** (w4039, ffu #724). Kind, op and section lists sit
+- **Run `keep_sorted.py` too** (w4039, ffu #724; since w7943 ffu-lint's fast test
+  `the_kind_op_and_section_lists_are_in_name_order` runs it in every pull request's gate). Kind, op and section lists sit
   between `// keep-sorted start` and `// keep-sorted end` (w3864). A match arm with an `if` guard inside such a block
   fails it ("a guarded arm goes outside the sorted list", run 43371893957): put the guarded arm above the
   `keep-sorted start` line, where it still matches first. The other five checks passed locally and missed it.
@@ -884,21 +884,21 @@ cargo run --release -p ffu-headless -- crosscheck --threads 1,4,16 --golden gold
   The lock goes in each test binary that renders, not each crate: `ffu-ui`'s `tests/bounds.rs` had none and died with
   signal 11 on biscuit once FP.19 lengthened one of its three rendered tests (CI job 130956215311). Its `gpu()` now
   returns the guard with the device; a new rendered test binds both, `let Some((_one, g)) = gpu()` (w2895, ffu #653).
-- **The fuzz seeds and fuzz targets are compile-checked** by CI (the Linux `lint` job's step "the fuzz seeds and the
-  fuzz targets compile (w3552)" until w7943 folded lint into the jobs and suites; `grep -n fuzz .github/workflows/ci.yml`
-  for where now): `cargo check --manifest-path fuzz/seeds/Cargo.toml` and
-  `--manifest-path fuzz/Cargo.toml --bins`, on stable 1.94 with lint's `target/`. Only running them needs nightly
+- **The fuzz seeds and fuzz targets are compile-checked** by CI (w3552; since w7943 ffu-lint's slow-linux test
+  `the_fuzz_seeds_and_targets_compile` in main's batch, before it the Linux `lint` job's step):
+  `cargo check --manifest-path fuzz/seeds/Cargo.toml` and
+  `--manifest-path fuzz/Cargo.toml --bins`, on stable 1.94, into `target/fuzz-check`. Only running them needs nightly
   (libfuzzer-sys builds on stable). A struct change that leaves `fuzz/` unbuildable goes red there, not in the nightly
   fuzz job (P0.12c's `slots` did, ffu #434). After changing a struct `fuzz/` sets, run both locally (ffu #441).
   The same step runs `--locked`: a new dependency of a crate `fuzz/` builds (FP.19 gave `ffu-agent` `ffu-ui`) must
-  land in `fuzz/Cargo.lock` too, or lint goes red. `cargo metadata --manifest-path fuzz/Cargo.toml` updates it;
+  land in `fuzz/Cargo.lock` too, or the gate's step "fuzz/Cargo.lock follows the crates' manifests" goes red (w8686). `cargo metadata --manifest-path fuzz/Cargo.toml` updates it;
   never revert the lock change `tools/fuzz.sh` makes (w2895, ffu #653).
 - `ffu-client` has no library target: `cargo test -p ffu-client --lib` fails with "no library targets found", and a
   `grep "test result"` of it prints nothing, which reads as a pass (w2895 FP.22). Its unit tests run with `--bins`.
   One test by name: `cargo test -p ffu-client --bin ffu -- <filter>`; an `FFU_BLESS=1` run with `--lib` blesses
   nothing (w5134).
 - Fuzzing needs nightly and cargo-fuzz (`tools/fuzz.sh [seconds] [target ...]`); BEAST and lothdesktop have neither, and there the script stops before fuzzing yet reports "crashes" with no artifacts: check `cargo fuzz --version` first and write "not run" in the PR (w2895). Run new targets on
-  FFBox (fuzz.yml runs only there since w4076, `ffu-ffbox`) by dispatching the nightly job on your branch: `gh workflow run fuzz.yml -R Final-Factory/ffu --ref <branch>
+  FFBox (fuzz.yml runs only there since w4076, runner group `FFBox-ffu`) by dispatching the nightly job on your branch: `gh workflow run fuzz.yml -R Final-Factory/ffu --ref <branch>
   -f seconds=600 -f targets="a b"`. Each target's result is its `stat::number_of_executed_units` line in
   `gh run view <id> --log` (w2895 P0.14c, run 42208794602: four targets in about 45 minutes with the build). A new
   target adds a `[[bin]]` in `fuzz/Cargo.toml`, a name in each of `tools/fuzz.sh`'s target lists, and a check that each of
@@ -1083,11 +1083,13 @@ never rewritten (`tools/check_snapshot_compat.sh BASE_REF` holds it in CI). No t
   an error, commit the merge with your fix, push and wait on CI again.
 - Push your branch, `gh pr create -R Final-Factory/ffu --base main --title ... --body-file ...`, with
   `Request: wNNN` (or `Part of: wNNN`) in the body.
-- CI runs on ffu's own runners, one job at a time each: `ffu-linux` (biscuit's four and FFBox's ffu containers),
-  `ffu-linux-biscuit` (biscuit alone), `ffu-gpu` (any machine with a real GPU: `check` asks for `[self-hosted, ffu-gpu,
-  X64]` since ffu #1290, w6781, so it runs on biscuit, LothDesktop or BEAST, whichever is free), `ffu-ffbox` (FFBox
-  alone: `lint`, a PR's `gate`, `check-oracle`, the fuzz nightly), `ffu-windows` (BEAST, LothDesktop), `ffu-macos` (the M3). A job waits while its machine is
-  off; a queue of several minutes is normal. Which runner carries which label: `docs/ci-runners.md`.
+- CI runs on ffu's own runners, one job at a time each. A job picks its machines by `ffu` (or `ffu-gpu` for a GPU job)
+  and GitHub's own OS label (w7959): `[ffu, Linux]` is biscuit and FFBox, `[self-hosted, ffu, Windows]` BEAST and
+  LothLaptop, `ffu-linux-biscuit` biscuit alone. A PR's `select` and `gate` take any `ffu` runner, Linux or Windows
+  (w7903). `check` asks for `[self-hosted, ffu-gpu, X64, <os>]` (w6781): biscuit for Linux, LothDesktop or LothLaptop
+  for Windows. No macOS runner since w6836: ARM macOS is checked by hand on m5. Never add a runner on m5 (Ben's own
+  Mac) without asking him. A job waits while its machine is off; a queue of several minutes is normal. Which runner
+  carries which label: `docs/ci-runners.md`.
 - **Moving an ffu CI job to a new OS or runner: run each step's exact command line from ci.yml there, wrappers
   included** (w6781, ffu #1290). w6781 measured `check`'s tests, goldens and Postgres ledger on LothDesktop (Windows)
   as bare commands, without the step's `tools/ci-runners/build_gate.sh --need 6` prefix. The first CI run on BEAST then
@@ -1108,17 +1110,19 @@ never rewritten (`tools/check_snapshot_compat.sh BASE_REF` holds it in CI). No t
   not gated. `gpu-fast` (the default in ffu-render, ffu-client, ffu-ui, ffu-platform) and `gpu-slow` run on `ffu-gpu`
   runners, and no GPU test may be OS-gated. A test leaves its default suite by one line in `test_suites.txt` (a binary,
   or `<binary>::<test>`); one that takes more than a few seconds alone goes in `slow`; none asserts on wall-clock time.
-  A pull request runs `fast` on any runner labelled `ffu` (Linux or Windows) and `gpu-fast` (`gate-gpu`); main runs
-  every suite on every OS. Lint's `python3 tools/ci-runners/test_suites.py check` fails a test in two suites, anything
+  A pull request runs `fast` on any runner labelled `ffu` (Linux or Windows) and no GPU suite (w8135); main runs
+  every suite on every OS it has a runner for. ffu-lint's test `the_test_suites_are_sound`
+  (`tools/ci-runners/test_suites.py check`) fails a test in two suites, anything
   slow, GPU or OS-specific in `fast`, an OS-gated test outside its `slow-<os>` suite, and an OS-gated GPU test.
 - **A pull request runs a merge gate; the whole suite runs once per batch on main** (lothsahn, w7642, 2026-12-02:
   "Urgently bring FF1's scheme to FFU to make the factory go faster"; ffu #1486; the game repo's master batch, ported).
   A pull request's ci.yml run is `select` (`tools/ci-runners/gate_select.py`: the crates your files touch plus their
   direct dependents; ci.yml, Cargo.lock, `.cargo/`, `tools/ci-runners/` select every crate; `docs/` and other
-  `.github/` files none), `lint` (as before; it holds the whole-workspace clippy, so every crate compiles), `gate` (on
-  FFBox, the selected crates' test binaries, no GPU, no doctests) and the Linux `hashcheck` only when the change reaches
-  ffu-headless's crates or `golden/`. `check` (the GPU goldens), `check-oracle`, `check-release`, the Windows `test`,
-  `clippy` and `hashcheck`, and `crosscompare` run on main, one run at a time with the newest push waiting. Merge
+  `.github/` files none) and `gate` (on any `ffu` runner: the whole-workspace test build with clippy inside it, so
+  every crate compiles, or ffu-lint alone when no crate is selected; then the fast suite of the selected crates' test
+  binaries and ffu-lint's, no GPU, no doctests; ffu-headless's determinism tests when the change reaches the sim).
+  `check` (the GPU goldens), `check-oracle`, `check-release`, the Windows `test` and `crosscompare` run in main's
+  batch, at most once an hour (w8666), one run at a time with the newest batch waiting. Merge
   your own PR on a green gate with `gh pr merge` (or `ff-pr merge`) as before; nothing is enqueued.
   A red leg on main starts `culprit-plan` and `culprit`: the failed parts (test, release, clippy, hash) are bisected
   over the merges since the last green main, on biscuit or on a Windows runner when only Windows is red, and the
@@ -1127,7 +1131,7 @@ never rewritten (`tools/check_snapshot_compat.sh BASE_REF` holds it in CI). No t
   request, merges it on green and tells your request. Do not revert it yourself: wait for that revert PR to merge
   (`blocked_on` it), then land the fix again from main. Revert by hand only when FF Factory tells you its revert could
   not open or cannot merge. So rely on the PR's own CI: main's train runs the slow, OS-specific and cross-OS legs, and `culprit` names the PR that broke them.
-  Do not dispatch `ci.yml` (`verify=true`, or `batch=true` once ffu #1606 is in) on your PR branch as a routine step (w7944: 10 such runs held
+  Do not dispatch `ci.yml` (`verify=true` or `batch=true`) on your PR branch as a routine step (w7944: 10 such runs held
   5 of 8 shared runners while 22 PRs waited). A full-batch dispatch needs a reason named in your request (a CI-workflow change that can't be
   tested otherwise), at most one per PR; for a platform worry use the matching `ci_local.sh` job. What the gate selected is printed in
   the `select` job's log. Before w7642 every PR ran the full set: 198 job-minutes per merged PR (measured,
@@ -1142,16 +1146,6 @@ never rewritten (`tools/check_snapshot_compat.sh BASE_REF` holds it in CI). No t
   (fuzz.yml's step does): FFBox's Ubuntu 22.04 gcc 11.4 ASan reported a false stack-use-after-scope in zstd's
   zstd_opt.c:899 that biscuit's gcc 15.2 and clang 14 do not (runs 43456030183, 43456036792; tools/fuzz.sh builds C
   with clang there).
-- **A run whose only jobs left are `ffu-macos` ones, queued for over half an hour, means the M3 is off**: check
-  `gh api repos/Final-Factory/ffu/actions/runners` (ffu-m3, ffu-m3-2 `offline`) and the portal journal (grep `m3`)
-  before you wait on it. ffu's main has no branch protection. A PR that touches no `crates/ffu-sim` and no platform
-  `cfg` merges on green Linux and Windows legs, and says so: "the macOS legs never ran" (w2895, 2026-11-05: M3 offline
-  from 11:57Z, ffu #222 queued 5 h). Never add a runner on m5 (Ben's own Mac) without asking him.
-  - While the M3 is off, a push to the same PR can make no run start. The earlier run, still queued on its `ffu-macos`
-    legs, holds the `ci-<ref>` concurrency group, and the new run sits `pending` with no jobs. FF Factory then reports
-    "no CI run exists". `gh run cancel` leaves the earlier run queued.
-    `gh api -X POST repos/Final-Factory/ffu/actions/runs/<old id>/force-cancel` ends it, and the new run is queued
-    within a minute (w3168, ffu #302, measured).
 - **Two PRs that each add a row to a fixed-size table merge clean and break main together; the fix PR is red on
   snapshot compat by construction** (w4271). #798 (w4241, `Hull`) and #808 (w4247, `Enemy`) each added a `Word` and a
   row to ffu-ui's `WORDS: [[&str; 11]; 115]`. Git merged both, and main stopped compiling at 41a68c5b (E0308, "expected
@@ -1216,9 +1210,6 @@ never rewritten (`tools/check_snapshot_compat.sh BASE_REF` holds it in CI). No t
   filtered out: ci.yml pull_request paths-ignore [docs/**] ...` and `next: ff-pr merge (no CI to wait for)`, and
   `ff-pr merge` merges with `--match-head-commit`. A PR that also changes one file outside `docs/` still waits for its
   CI (`CI is expected: ci.yml runs: <file> is outside ...`), and a red run is still red: never merge around those.
-  Only an ff-pr older than #1067 (its merge says `no workflow run on this head yet` with no `CI is expected:`) needs the
-  hand route: `gh pr view <n> -R Final-Factory/ffu --json files --jq '.files[].path'` lists only `docs/` paths, then
-  `gh pr merge <n> -R Final-Factory/ffu --merge --match-head-commit <head>` (w4073 ffu #754, w4973 ffu #938).
 - **A Windows test job red with every test passed and `temp leak check: ... MSBuildTemp`** was the build, not a test:
   SDL3's `-sys` crates build through cmake and MSBuild when a runner rebuilds its target. The test jobs build with
   `cargo test ... --no-run` before `check_temp_leaks.sh` since ffu #249 (w2895); keep any new checked step that way.
@@ -1244,13 +1235,13 @@ never rewritten (`tools/check_snapshot_compat.sh BASE_REF` holds it in CI). No t
   failed, is the runner's machine, not a test** (w3152, ffu #286: biscuit dropped its portal link three times at
   07:34-07:39Z on 2026-11-06; lothdesktop at 100% CPU lost ffu-lothdesktop-2). Check `portal_logs` (journal, grep the
   machine), then re-run the failed jobs and say why: that is not a flaky-test rerun. `gh run rerun --failed` needs a
-  finished run; one held open by queued macOS legs needs `gh run cancel`, then `force-cancel` (above).
+  finished run.
   - A job can also fail with no steps at all and no message. `gh run view --json jobs` lists no steps for it, and its
     log (`gh api .../jobs/<id>/logs`) answers `BlobNotFound`. That job never ran: its machine dropped too. In w3499,
     repeat run 42477727359 attempt 1 on ffu-beast-4 failed after 10 min. Over the same window, the journal showed
     `machine beast disconnected` six times from 11:56 to 12:04Z. A rerun went 50/50.
-- **Dispatch the repeat.yml runs your PR links only after `ff-pr push`** (w3842, ffu #573). `ff-pr push` merges
-  origin/main into the branch, so the head moves. Four ×50 runs at f8fb0d0 went stale when the merge brought in main's
+- **Dispatch the repeat.yml runs your PR links only after `ff-pr push`** (w3842, ffu #573). When `ff-pr push` merges
+  origin/main in (only on a conflict, or with `--merge-base`; w7947), the head moves. Four ×50 runs at f8fb0d0 went stale when the merge brought in main's
   changes to `shard.rs`, `replica.rs` and `owner_term.rs`, and they were cancelled and dispatched again at c1d5253.
   Push with ff-pr first, then dispatch on the branch, so the runs test what merges.
 - **To reproduce a stall flake on BEAST, suspend one child process at a time, not the whole tree** (w3842). Stopping
@@ -1279,10 +1270,10 @@ never rewritten (`tools/check_snapshot_compat.sh BASE_REF` holds it in CI). No t
   deleted from a sandbox since w6815, master, main and release branches never).
 - **CI time on biscuit is compiling, not testing** (w3152, measured): the old single Linux `check` job took 11.8 min
   alone and 32.3 min with 4 copies at once, because every compile step slowed about 4x on the 16 cores while the tests
-  barely moved. So Linux runs `lint`, `check` and `check-release` as separate jobs on separate runners (ffu #286). A
+  barely moved. So Linux runs `check` and `check-release` as separate jobs on separate runners (ffu #286; the `lint` job is gone since w7943). A
   new Linux step goes in the job whose build it reuses; never add a step that builds a new profile or feature set to
   `check`.
-- **`check`'s tests run through `tools/run_tests_parallel.py`, and the oracle tests run in `check-oracle` on FFBox**
+- **`check`'s tests run through `tools/run_tests_parallel.py`, and the oracle tests run in `check-oracle` on any Linux ffu runner (w8042)**
   (w5321, ffu #1031, #1035, #1039; lothsahn: "How do we make check run in 10 minutes?"). Before the change `check`
   took 18.7-36.8 min. Over the 10 pull request runs after #1039 its median was 6.8 min (4.0-12.7), and
   `check-oracle`'s was 6.6 min over 8 runs (measured).
@@ -1298,7 +1289,7 @@ never rewritten (`tools/check_snapshot_compat.sh BASE_REF` holds it in CI). No t
     package has no built binary. `--no-doc` leaves the doctests to the other job.
   - **Why the oracle moved:** the test step is CPU-bound, and its wall time follows the summed binary time divided by
     the workers. Four checks at once on biscuit double every binary. ffu-oracle and ffu-bots (no GPU) were about half
-    the summed time, so they run in `check-oracle` on `ffu-ffbox`. That job keeps a warm workspace cache scope of its
+    the summed time, so they run in `check-oracle` (any Linux ffu runner since w8042). That job keeps a warm workspace cache scope of its
     own, which rebuild-caches.yml refills from main.
   - **Where the remaining time goes:** the test step is now about 190-200 s. The outliers come from the build: a cold
     runner compiled all 372 crates in 13 min, and a partial rebuild took 6.4 min. Read a slow run's step times first:
@@ -1316,7 +1307,7 @@ never rewritten (`tools/check_snapshot_compat.sh BASE_REF` holds it in CI). No t
   that is fast on Windows and slow only on Linux, in a request-reply loop, is this first.
 - Read CI by commit, not by `gh pr checks` (a vault token cannot read checks):
   `gh run list -R Final-Factory/ffu --commit <sha>` and, on red, `gh run view <id> -R Final-Factory/ffu --log-failed | tail -80`.
-  While the run's `ffu-macos` legs sit queued (m3 runners offline) the run stays "in progress" and `--log-failed`
+  While any of the run's legs is still queued or running, the run stays "in progress" and `--log-failed`
   (or `--job <id> --log`) answers "logs will be available when it is complete". Read a finished job anyway:
   `gh run view <id> -R Final-Factory/ffu --json jobs --jq '.jobs[]|"\(.databaseId) \(.name) \(.conclusion)"'`, then
   `gh api repos/Final-Factory/ffu/actions/jobs/<job id>/logs --allow-escape-sequences | sed 's/\x1b\[[0-9;]*m//g' > "$TMPDIR/job.log"`
@@ -1357,9 +1348,9 @@ never rewritten (`tools/check_snapshot_compat.sh BASE_REF` holds it in CI). No t
   - **A PR whose CI queues for an hour behind busy runners goes stale while it waits** (w3487, ffu #428). #428 turned
     CONFLICTING twice after its legs went green: main took snapshot version 13 (#425), then the agent API's new `set`
     ops (#434). Each conflict cost a whole new CI run. Check `gh pr view <n> --json mergeable` (retry while `UNKNOWN`)
-    as soon as the run's last non-macOS leg finishes, not only before the merge. When it is `CONFLICTING`, merge
-    `origin/main` straight away, rerun the local checks and push. Then force-cancel the old run (above): its remaining
-    legs no longer count.
+    as soon as the run's last leg finishes, not only before the merge. When it is `CONFLICTING`, merge
+    `origin/main` straight away, rerun the local checks and push. The push cancels the old run
+    (ci.yml's concurrency group, w7947).
   - When your PR renames or removes a constant (`HOLD_CAP` became `HOLD_MAX`), grep the code main just brought in for
     the old name. Take main's side of the conflict hunk, then substitute the new name.
 - **A Windows test red that reads only `error: test failed, to rerun pass -p ffu-server --test dilation`, with no test

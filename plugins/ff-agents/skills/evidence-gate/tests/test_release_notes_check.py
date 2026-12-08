@@ -283,6 +283,18 @@ class SyncMergeOnTheBumpBranch(unittest.TestCase):
         self.assertEqual(["toggled-off"], [p[0] for p in problems])
 
 
+class NamesThePr(unittest.TestCase):
+    """A bullet that names the PR's request id or number cites it (the regexes once held literal backspace bytes
+    where a word boundary belonged, so a request id never matched; w8914)."""
+
+    def test_request_id_and_number(self):
+        pr = {"number": 1666, "title": "w8914: harness cleanup", "text": "", "tokens": set()}
+        self.assertTrue(rnc.match_pr("Fixed the thing (w8914)", pr, set())[0])
+        self.assertTrue(rnc.match_pr("Fixed the thing (#1666)", pr, set())[0])
+        self.assertFalse(rnc.match_pr("Fixed the thing (w89145)", pr, set())[0])
+        self.assertFalse(rnc.match_pr("Fixed the thing", pr, set())[0])
+
+
 class Cli(Fixture):
     def test_exit_codes(self):
         bad = Path(self._folder.name) / "bad.md"

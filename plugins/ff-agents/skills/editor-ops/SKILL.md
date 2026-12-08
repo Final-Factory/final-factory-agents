@@ -551,8 +551,14 @@ alone. **Verify through the MCP bridge, not by watching files**:
    NEWER than your edit. Poll it again only if not; a poll loop of short calls is what costs
    (w1478: 7.7% of worker calls were waits back in under 30 s). (A "Connection closed" error from `refresh_unity` usually IS the domain reload —
    poll state, don't retry blindly.)
-3. **Check for compile errors**: `read_console` filtered for `error CS`. Zero entries after a
-   fresh domain reload = compiled. On failure the console entry contains the exact file/line.
+3. **The compile verdict (the one rule; the roles and CLAUDE.md point here).** Compiled means
+   BOTH: a domain reload newer than your edit (step 2's `last_domain_reload_after_unix_ms`, or a
+   fresh `Reloading assemblies after finishing script compilation` line in `Editor.log` after
+   the offset you recorded), AND no `error CS|Compilation failed|PostProcessing failed|Will not
+   reload` since then (grep `Editor.log` from that offset, or `read_console` with
+   `filterText: "error CS"`; it reads from the start of its buffer, see the caveat below). A
+   failed compile reloads nothing, so no errors WITHOUT a fresh reload is not a verdict: report
+   it as a stale-assembly risk. On failure the entry gives the exact file and line.
 4. Where a **behavioral signal** is available (a new log line, a changed test count, a changed
    result), prefer confirming it too. Identical-as-before behavior after a "fix" usually means
    the old assembly is still running.
