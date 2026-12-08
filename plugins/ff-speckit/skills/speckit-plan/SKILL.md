@@ -23,40 +23,10 @@ Claude Code supplies user arguments as `$ARGUMENTS`; in Codex, use the text acco
 When displaying a generated skill command, use `/{command}` for Claude Code and `${command}` for
 Codex. The bare command name in `EXECUTE_COMMAND:` remains tool-neutral.
 
-## Pre-Execution Checks
+## Hooks
 
-**Check for extension hooks (before planning)**:
-- Check if `.specify/extensions.yml` exists in the project root.
-- If it exists, read it and look for entries under the `hooks.before_plan` key
-- If the YAML cannot be parsed or is invalid, skip hook checking silently and continue normally
-- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-- When constructing skill commands from hook command names, replace dots (`.`) with hyphens (`-`). For example, `speckit.git.commit` → `/speckit-git-commit` in Claude Code or `$speckit-git-commit` in Codex.
-- For each executable hook, output the following based on its `optional` flag:
-  - **Optional hook** (`optional: true`):
-    ```
-    ## Extension Hooks
-
-    **Optional Pre-Hook**: {extension}
-    Command: `/{command}` (Claude Code) / `${command}` (Codex)
-    Description: {description}
-
-    Prompt: {prompt}
-    To execute: `/{command}` (Claude Code) / `${command}` (Codex)
-    ```
-  - **Mandatory hook** (`optional: false`):
-    ```
-    ## Extension Hooks
-
-    **Automatic Pre-Hook**: {extension}
-    Executing: `/{command}` (Claude Code) / `${command}` (Codex)
-    EXECUTE_COMMAND: {command}
-
-    Wait for the result of the hook command before proceeding to the Outline.
-    ```
-- If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+None are enabled (`.specify/extensions.yml`, checked 2026-12-08), so this fork dropped Spec Kit's
+hook dispatch (plugins/ff-speckit/README.md says how to bring it back).
 
 ## Outline
 
@@ -72,40 +42,6 @@ Codex. The bare command name in `EXECUTE_COMMAND:` remains tool-neutral.
    - Phase 1: Generate data-model.md, contracts/, quickstart.md
    - Phase 1: Preserve this repository's static shared agent context (see Phase 1, step 4)
    - Re-evaluate Constitution Check post-design
-
-## Mandatory Post-Execution Hooks
-
-**You MUST complete this section before reporting completion to the user.**
-
-Check if `.specify/extensions.yml` exists in the project root.
-- If it does not exist, or no hooks are registered under `hooks.after_plan`, skip to the Completion Report.
-- If it exists, read it and look for entries under the `hooks.after_plan` key.
-- If the YAML cannot be parsed or is invalid, skip hook checking silently and continue to the Completion Report.
-- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-- When constructing skill commands from hook command names, replace dots (`.`) with hyphens (`-`). For example, `speckit.git.commit` → `/speckit-git-commit` in Claude Code or `$speckit-git-commit` in Codex.
-- For each executable hook, output the following based on its `optional` flag:
-  - **Mandatory hook** (`optional: false`) — **You MUST emit `EXECUTE_COMMAND:` for each mandatory hook**:
-    ```
-    ## Extension Hooks
-
-    **Automatic Hook**: {extension}
-    Executing: `/{command}` (Claude Code) / `${command}` (Codex)
-    EXECUTE_COMMAND: {command}
-    ```
-  - **Optional hook** (`optional: true`):
-    ```
-    ## Extension Hooks
-
-    **Optional Hook**: {extension}
-    Command: `/{command}` (Claude Code) / `${command}` (Codex)
-    Description: {description}
-
-    Prompt: {prompt}
-    To execute: `/{command}` (Claude Code) / `${command}` (Codex)
-    ```
 
 ## Completion Report
 
@@ -190,5 +126,4 @@ Command ends after Phase 2 planning. Report branch, IMPL_PLAN path, and generate
 
 - [ ] Plan workflow executed and design artifacts generated
 - [ ] plan.md has a filled `## Save compatibility` section (saved state touched or "none" with proof, upgrade step or proven no-op, loads to prove)
-- [ ] Extension hooks dispatched or skipped according to the rules in Mandatory Post-Execution Hooks above
 - [ ] Completion reported to user with branch, plan path, and generated artifacts
