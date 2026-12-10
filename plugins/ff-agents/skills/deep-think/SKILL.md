@@ -92,7 +92,7 @@ assumptions as facts. Re-read it before sending.
   ships in this plugin (`ff-agents`); no repo-local setup is needed. Its value is a fresh context
   that has not seen your conclusions, at a deeper effort than the driver. **Escalation:** if an
   Opus 5.5 xhigh pass comes back without settling a problem that still matters, re-run the same
-  brief once with the Agent tool's `model: "fable"` override (Fable 5.1, Anthropic's model for
+  brief once with the Agent tool's `model: "fable"` override (Fable 5.2, Anthropic's model for
   the hardest, longest-running work) and say in the result which model answered.
 - **Codex**: spawn the repo-local `deep-thinker` adapter on `gpt-6-astra` at extra-high effort (`model_reasoning_effort: xhigh`)
   (`.codex/agents/deep-thinker.toml`). Never invoke the `claude` CLI. Record the runtime/model

@@ -63,6 +63,13 @@ class CheckFfuSkills(unittest.TestCase):
         p = self.problems(GOOD + "\nPin with `mcp__UnityMCP__set_active_instance` first.\n", with_ffu=False)
         self.assertTrue(any("Unity MCP" in x for x in p), p)
 
+    def test_a_unity_tool_in_a_reference_fails(self):
+        refs = self.skill.parent / "references"
+        refs.mkdir()
+        (refs / "more.md").write_text("Pin with `mcp__UnityMCP__set_active_instance` first.\n", encoding="utf-8")
+        p = self.problems(GOOD, with_ffu=False)
+        self.assertTrue(any("Unity MCP" in x for x in p), p)
+
     def test_a_game_repo_script_fails(self):
         p = self.problems(GOOD + "\nRun `python scripts/nightly/player_slots.py launch`.\n", with_ffu=False)
         self.assertTrue(any("FF1 game-repo tool" in x for x in p), p)
