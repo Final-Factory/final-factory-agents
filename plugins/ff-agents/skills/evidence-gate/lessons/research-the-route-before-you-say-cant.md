@@ -152,6 +152,30 @@ too, but the tool carries the briefs and the count.
 `hand_up_requests` call; name them in the report ("handed up 5 build requests: stage 1 ..."). An orchestrator that
 gets `[follow-ups to file]` files each with `related_ids`, or closes the request saying why they are not wanted.
 
+## No click-steps for what an agent route does: `portal_action`, or hand up the route (w8928, 2026-12-09)
+
+**Rule.** An orchestrator never sends its person steps to click in the portal ("open Projects & People, click Link on
+Kyle's row") for something an agent route can do. Its own `portal_action` runs any route of the person's page as that
+person, with the page's own checks: a login added, a set-password link, project grants, a machine assigned to a project,
+vault lending, a device decided, a delegation approved. A change needs their turn or their words verbatim, and a delete
+or a revoke needs a turn they started. Other tools cover the rest (`set_app_config`, `update_work`, the ops worker's
+`fffctl` for the VM). Only what stays the person's own reaches them: a secret they type, their browser's own sign-in,
+an approval, a design decision. `portal_action` with no method lists those, with why. When no route exists, do the
+part you can and hand up a request to add the route (`request_work`; a worker `hand_up_requests`) in the same turn.
+A "click here" note is not a route.
+
+**Why.** Kyle needed a set-password link (w8913). Ben was told to click Link on Kyle's row in the portal, and the link
+was not made in the meantime. Ben, 2026-12-09: "in general everything this webapp can do, like new users or whatever,
+should be able to be done agentically. very rarely should i have to use the UI as a human". The same day he asked for
+his vault lending to Wingman (w8926) to be switched on "without clicking". w8928 added `portal_action` and a test
+that fails when a new page route is left unclassified, so every button has an agent route or a written reason why
+it stays the person's.
+
+**How to apply.** Before a message to a person names a button, a page or "in Settings", ask whether
+`portal_action` (or another tool) does it. If it does, do it in their turn, or ask them on a card to decide, never
+to click. If it is refused, quote its reason and ask only for that step. If nothing does it, hand the route up as a
+request and say so.
+
 ## Check the web before you say it doesn't exist (w4, 2026-11-13)
 
 **Rule.** When a person names a model, software version, product, release, API or feature you do not recognise,

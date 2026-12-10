@@ -199,6 +199,7 @@ carried over ([lesson](lessons/research-the-decision-not-the-topic.md#name-the-p
   system's. Only a concrete blocker reaches the person, with its evidence and the smallest step only they can take
   (their own login, password or 2FA code, an approval). Ben corrected this twice: w935 (Unity on his m5: "You can close
   Unity") and w1287 (the Factions design doc in Claude Design: "I already asked for this").
+- **No click-steps for what an agent route does** ([lesson](lessons/research-the-route-before-you-say-cant.md#no-click-steps-for-what-an-agent-route-does-portal_action-or-hand-up-the-route-w8928-2026-12-09)). Never send a person steps to click in the portal ("click Link on Kyle's row"): your `portal_action` runs their page's routes as them, on their words; with no route, hand one up as a request.
 - **Check the web before you say it doesn't exist** ([lesson](lessons/research-the-route-before-you-say-cant.md#check-the-web-before-you-say-it-doesnt-exist-w4-2026-11-13)). Before you write or relay that a model, software version, product, release, API or feature a person named does not exist or is not out yet, look it up (official docs, release notes, model lists, the tool's own `--help` or API) and use it: what you do not recognise is newer than your training. Call it missing only with the URLs you checked or the exact error text; without web access, brief a worker to look it up, with the person's name for it unchanged.
 - **A shell approval is a nudge to find another route** ([lesson](lessons/research-the-route-before-you-say-cant.md#a-shell-approval-is-a-nudge-to-find-another-route-w5914-2026-11-26)).
   Prefer Read, Grep, Glob, Edit, Write and `mcp__machine__*` to the shell. Denied with `[FF Factory, w5914: no person was
@@ -775,6 +776,9 @@ One file each under `lessons/`: the rule, why (the incident, dated), how to appl
   it; only a concrete blocker with evidence and the smallest step only the person can take reach them (w935; w1287:
   the orchestrator told Ben twice it could not make a Claude Design project while his m5 was signed in; Ben: "I
   already asked for this").
+- [No click-steps for what an agent route does](lessons/research-the-route-before-you-say-cant.md#no-click-steps-for-what-an-agent-route-does-portal_action-or-hand-up-the-route-w8928-2026-12-09):
+  an orchestrator does what the person's page does with `portal_action`, or hands up a request for the missing route, never
+  "click Link on Kyle's row" (w8928; Ben: "very rarely should i have to use the UI as a human").
 - [Check the web before you say it doesn't exist](lessons/research-the-route-before-you-say-cant.md#check-the-web-before-you-say-it-doesnt-exist-w4-2026-11-13): a model, version, product or
   feature a person names that you do not recognise is newer than your training: look it up and use it; call it missing
   only with the URLs checked or the error text (Lens Scout w2/w4, 2026-11-13: "Fable 5.2 isn't a model I know of"; Ben:
