@@ -1,6 +1,6 @@
 ---
 name: game-driver
-description: Executes FULLY-SPECIFIED Final Factory drive legs via the Unity MCP bridge on Sonnet — pump-and-poll loops (EditorApplication.Step batches + wait.status polling), ffauto command chains, movement/mining legs, UI click sequences, state-snapshot collection. Delegate only when the orchestrator has already decided WHAT to do and by WHAT termination condition; the driver reports observations verbatim and never judges gameplay correctness or picks goals.
+description: "Executes FULLY-SPECIFIED Final Factory drive legs via the Unity MCP bridge on Sonnet: pump-and-poll loops (EditorApplication.Step + wait.status), ffauto command chains, movement and mining legs, UI clicks, state snapshots. Delegate only once WHAT to do and the termination condition are decided; it reports observations verbatim and never judges gameplay or picks goals."
 model: sonnet
 effort: medium
 tools: mcp__UnityMCP__execute_code, mcp__UnityMCP__read_console, mcp__UnityMCP__manage_camera, ReadMcpResourceTool, Read, Bash

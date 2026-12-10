@@ -1,6 +1,6 @@
 ---
 name: resumeFromHandoff
-description: Resume work after a context clear by reading the machine-local `local-handoff.md` that /handoff wrote. Use when the user says "resume", "pick up where we left off", or invokes this right after clearing context — it replaces copy-pasting a next-session prompt.
+description: "Use when the user says \"resume\" or \"pick up where we left off\", or invokes this right after a context clear: reads the machine-local `local-handoff.md` that /handoff wrote, in place of a pasted next-session prompt."
 ---
 
 # resumeFromHandoff

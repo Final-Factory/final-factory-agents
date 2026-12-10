@@ -1,6 +1,6 @@
 ---
 name: ffu-ui
-description: Build and verify UI in Final Factory Universe (FFU), the Rust engine in Final-Factory/ffu - `ffu-ui`'s retained tree as data (roles, bounds, Tab order, the arrow focus graph, the accesskit tree), the agent API's `ui_tree`, headless stills of a panel at several sizes, its bounds, focus, minimum text size and locale tests, and buttons that submit sim ops. Use before changing or reviewing any FFU panel, inspector or HUD, and before calling a UI change verified; it replaces unity-ui there.
+description: "Use before changing or reviewing any FFU panel, inspector or HUD, and before calling an FFU UI change verified (Final-Factory/ffu): `ffu-ui`'s retained tree as data (roles, bounds, Tab order, the focus graph, accesskit), the agent API's `ui_tree`, headless stills of a panel at several sizes, bounds, focus, text size and locale tests, buttons that submit sim ops. Replaces unity-ui there."
 ---
 
 # UI in FFU

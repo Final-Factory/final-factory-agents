@@ -1,6 +1,6 @@
 ---
 name: plain-writing
-description: Ben's standing style rules for prose that does not read as AI-generated. Use when writing or revising anything a person will read as prose - slide decks, presentations, documentation, spec and plan bodies, READMEs, commit message bodies, PR descriptions, Discord posts, and long chat summaries. Also use when asked to make writing sound less like an LLM, less generic, less marketing-flavoured, or more like Ben wrote it. Carries both the drafting rules and a required editing pass to run before delivering.
+description: "Use when writing or revising prose a person reads (slide decks, docs, spec and plan bodies, READMEs, commit message bodies, PR descriptions, Discord posts, long chat summaries), or when asked to make writing sound less like an LLM, less generic or marketing-flavoured, or more like Ben wrote it: Ben's style rules and a required editing pass before delivering."
 ---
 
 # Plain writing

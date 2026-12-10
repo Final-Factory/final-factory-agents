@@ -2,7 +2,7 @@
 name: handoff
 # Claude Code-only execution hint. Codex reads the shared skill body and ignores this field.
 model: claude-sonnet-5-5
-description: Prepare a clean handoff before the user clears context. Captures the current work state (what's done, what's next, blockers, key facts) into the durable session-handoff + memory + docs and commits it, so the next Claude Code or Codex session can resume with zero prior context. Invoke when the user says they're about to clear context, wants a handoff/checkpoint, or asks to "save context" / "write a handoff".
+description: "Use when the user is about to clear context, wants a handoff or checkpoint, or says \"save context\" or \"write a handoff\": captures what's done, what's next, blockers and key facts into the session handoff, memory and docs, and commits it, so the next Claude Code or Codex session resumes with no prior context."
 ---
 
 # Handoff: prepare for a context clear

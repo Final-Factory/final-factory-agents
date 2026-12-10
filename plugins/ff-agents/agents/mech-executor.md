@@ -1,6 +1,6 @@
 ---
 name: mech-executor
-description: Fully-specified MECHANICAL edits on Sonnet — renames, moving code, boilerplate, test scaffolding, doc/comment updates, localization-string edits, find-and-replace across files. Delegate only when the change is unambiguous and the caller has already decided WHAT and WHERE. NOT for determinism-critical code (see guardrail in the body).
+description: "Fully-specified MECHANICAL edits on Sonnet: renames, moving code, boilerplate, test scaffolding, doc and comment updates, localization-string edits, find-and-replace across files. Delegate only when WHAT and WHERE are decided. NOT for determinism-critical code (guardrail in the body)."
 model: sonnet
 effort: medium
 tools: Read, Grep, Glob, Edit, Write, Bash

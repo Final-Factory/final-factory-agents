@@ -201,6 +201,25 @@ that rests on a documented incident). The byte targets above were set before tha
   S7 is carried by CLAUDE.md (measured in the w8914 rerun: 0/5 on the brief alone, 5/5 with CLAUDE.md), so it needs S3,
   S5 and S7 on old and new text (no S10 was written: `scripts/promptEval.fixtures.ts` in ff-factory has none). PR 18 needs step 0's invoke counts 7 days after it lands.
 
+*PR 18 as done (request w8977, 2026-12-10).* ff-agents only. Description bytes as Claude Code reads them (the YAML value): skills 14,249 to 11,297 (measured), roles 4,000 to 3,463 (measured; the 14,669 and 4,143 above were measured earlier, before other PRs moved them). Every description now opens with its trigger ("Use when ...", "Use before ...") and carries no incident id; the guards and "Not in an ffu checkout" pointers stay. `check_frontmatter.py` passes, and PyYAML reads every description back equal to the text written (measured).
+
+Invokes per skill, counted as `tool_result: Launching skill: ff-agents:<name>` lines in `search_transcripts` (Claude Code Skill calls only: a typed `/skill` and Codex are not counted). Before: 2026-12-03 12:30 to 2026-12-10 12:30 UTC, 986 sessions in the window. After: the 7 days from the merge, filled in then. A skill "falls clearly" when its count per 1,000 sessions drops by half or more and it had at least 10 invokes before; skills under 10 cannot show a fall and are listed for the record.
+
+| Skill | Before | After |
+|---|---|---|
+| ffu-build-test | 193 | |
+| ffu-drive | 60 | |
+| ffu-ui | 52 | |
+| publish-skills | 34 | |
+| ffu-add-op | 23 | |
+| drive-game | 20 | |
+| watch-video | 10 | |
+| ffu-determinism | 3 | |
+| ffu-multiplayer | 3 | |
+| determinism-audit, evidence-gate, ffu-playtest, unity-ui | 1 each | |
+| the other 16 ff-agents skills | 0 | |
+| **all** | **402** | |
+
 ### Stage 5: later, or after an answer
 
 - **Ops brief** (`server/opsWorker.ts`, 18,731 on every ops job; A2:F31 to F35) and the **intake policy duplicates** (`server/intakeRules.ts`; A1:WP-29, A2:F36 to F38). They can go early if request w8913 is not in those files.

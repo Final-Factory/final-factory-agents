@@ -1,6 +1,6 @@
 ---
 name: steam-upload
-description: Upload a multiplayer build to Steam from the M5 Mac with steamcmd — the login/upload mechanics mp-beta-deploy relies on, including the cached-token login recipe (the "it keeps asking me to log in" fix). Not for releases, which go through ci-release on ffbox.
+description: "Use to upload a multiplayer build to Steam from the M5 Mac with steamcmd, including the cached-token login (the \"it keeps asking me to log in\" fix); the mechanics mp-beta-deploy relies on. Not for releases: they go through ci-release on ffbox."
 ---
 
 # Uploading a Final Factory build to Steam (from the Mac)

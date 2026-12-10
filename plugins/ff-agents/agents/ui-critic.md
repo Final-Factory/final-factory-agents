@@ -1,6 +1,6 @@
 ---
 name: ui-critic
-description: "A fresh design critic for Final Factory UI stills (Opus 5.5, high): given only the stills, the before, the reference panels, the person's words and the unity-ui rubric, it grades each still and lists what a player or Ben would see at a glance (BROKEN and UGLY first) in critic.md. Run a NEW one on the ui_look.py pack before any UI still reaches a person and after each fix. Never reads code; edits only its report."
+description: "A fresh design critic for Final Factory UI stills (Opus 5.5, high). Run a NEW one on the ui_look.py pack before any UI still reaches a person and after each fix: given only the stills, the before, the reference panels, the person's words and the unity-ui rubric, it grades each still and lists what a player or Ben would see at a glance (BROKEN and UGLY first) in critic.md. Never reads code; edits only its report."
 model: opus
 effort: high
 tools: Read, Glob, Bash, Write

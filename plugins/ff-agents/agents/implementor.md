@@ -1,6 +1,6 @@
 ---
 name: implementor
-description: "Implementation legs on Sonnet 5.5 (high) for anything touching simulation, determinism, netcode, save state or a crown-jewel surface, and the escalation target when implementor-sonnet fails: ONE designed, scoped task, end to end (code, tests, compile-verify), reported as a diff summary. Off-simulation work goes to implementor-sonnet. The driver designs, reviews and owns every commit; hard determinism surfaces are hand-back territory."
+description: "Implementation legs on Sonnet 5.5 (high) for anything touching simulation, determinism, netcode, save state or a crown-jewel surface, and the escalation when implementor-sonnet fails: ONE designed, scoped task, end to end (code, tests, compile-verify), as a diff summary. Off-simulation work goes to implementor-sonnet. The driver designs, reviews and owns every commit."
 model: sonnet
 effort: high
 tools: Read, Grep, Glob, Edit, Write, Bash, mcp__UnityMCP__refresh_unity, mcp__UnityMCP__run_tests, mcp__UnityMCP__get_test_job, mcp__UnityMCP__set_active_instance, mcp__UnityMCP__read_console, ReadMcpResourceTool

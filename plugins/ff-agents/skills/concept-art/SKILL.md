@@ -1,6 +1,6 @@
 ---
 name: concept-art
-description: "Paint concept art (ships, enemies, bosses, buildings, items) with Stability AI's image API: write a prompt in Final Factory's style, paint over our Blender renders (structure), borrow the look of an existing model (style), recolor a part (\"this, but redder\"), and bring each set to the person inline with its prompt and cost per image, under a daily spend cap. Use when a request asks for concepts, looks, design options or concept art, before or beside a Blender block-out."
+description: "Use when a request asks for concepts, looks, design options or concept art (ships, enemies, bosses, buildings, items), before or beside a Blender block-out: Stability AI prompts in Final Factory's style, painting over our renders, borrowing a model's look, recoloring a part (\"this, but redder\"), each set shown inline with its prompt and cost per image, under a daily spend cap."
 ---
 
 # concept-art: painted concepts from Stability AI

@@ -1,6 +1,6 @@
 ---
 name: update-docs
-description: Audit the repo's living documentation for staleness after a stretch of work and bring it up to date. Cross-checks every status/path/API claim against the ACTUAL code + git state (docs lie about their own currency), fans out read-only auditors over the doc set, then fixes the real drift and commits. Invoke when the user says "update the docs", "do a docs pass", "make sure the docs are up to date", "audit the docs", or after landing a batch of features that the reference docs should now reflect.
+description: "Use when the user says \"update the docs\", \"do a docs pass\", \"make sure the docs are up to date\" or \"audit the docs\", or after landing features the reference docs should reflect: read-only auditors cross-check every status, path and API claim against the actual code and git state, then the real drift is fixed and committed."
 ---
 
 # Update docs: audit living documentation for staleness

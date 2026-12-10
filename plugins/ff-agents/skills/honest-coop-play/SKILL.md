@@ -1,6 +1,6 @@
 ---
 name: honest-coop-play
-description: Run a sitting of Final Factory's HONEST three-player co-op game — Ben's standing goal (2026-09-22) that Claude beats the game with NO cheats, in ONE continuous game, with a distinct agent playing on each of the three machines (M5 host, M3 and BEAST clients) coordinating over a shared board. Use when resuming or continuing the honest playthrough (074 T145/T146), launching the next sitting, spawning the three play agents, ending a sitting, or checking that the game is still honest and continuous.
+description: "Use when resuming or continuing Final Factory's HONEST three-player co-op playthrough (074 T145/T146): launching or ending a sitting, spawning the three play agents (M5 host, M3 and BEAST clients, over a shared board), or checking the game is still honest (NO cheats) and ONE continuous game, Ben's standing goal."
 ---
 
 # honest-coop-play

@@ -1,6 +1,6 @@
 ---
 name: github-pr-review
-description: Review an open PR in Final-Factory/FinalFactory and leave inline comments on the diff in Ben's voice (they post from Ben's gh account). Use when asked to review a PR, leave PR comments, or "review whatever's open". Comments are terse and casual but must name a real, code-verified problem; no summary comment, no approve/request-changes, never merge.
+description: "Use when asked to review a PR in Final-Factory/FinalFactory, leave PR comments, or \"review whatever's open\": inline comments on the diff in Ben's voice (they post from Ben's gh account), terse, each naming a real, code-verified problem; no summary comment, no approve or request-changes, never merge."
 ---
 
 # GitHub PR review, in Ben's voice

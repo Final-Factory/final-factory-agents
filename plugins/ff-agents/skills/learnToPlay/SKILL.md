@@ -1,6 +1,6 @@
 ---
 name: learnToPlay
-description: Fold gameplay knowledge learned this session into the two HowToPlay guides — the public player-framed kit/HowToPlay.md (finalfactory-agent-kit) and the internal code-traced docs/HowToPlay.md. Use when the user says "/learnToPlay" or asks to update the how-to-play doc, or after you worked out a non-obvious game mechanic.
+description: "Use when the user says \"/learnToPlay\" or asks to update the how-to-play doc, or after you worked out a non-obvious game mechanic: folds it into the public kit/HowToPlay.md (finalfactory-agent-kit) and the internal code-traced docs/HowToPlay.md."
 ---
 
 # learnToPlay: capture gameplay knowledge into HowToPlay.md

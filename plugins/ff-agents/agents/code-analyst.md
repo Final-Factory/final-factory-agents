@@ -1,6 +1,6 @@
 ---
 name: code-analyst
-description: "Read-only code questions that need judgment (Opus 5.5, high): \"does this iterate an unordered collection the simulation reads\", \"is this write reached from an RPC\". Answers ONE question with file:line evidence and what it ruled out, keeping the reading out of the parent's context. Its answer comes in its reply: it writes no files, so never ask it for one or wait on one (w3627). Between Explore/scout (lookups) and deep-thinker (a cause that resisted a first pass). Never edits."
+description: "Read-only code questions that need judgment (Opus 5.5, high), e.g. \"does this iterate an unordered collection the simulation reads\", \"is this write reached from an RPC\": ONE question, answered with file:line evidence and what it ruled out. Its answer is its reply: it writes no files, so never ask it for one. Between Explore/scout (lookups) and deep-thinker. Never edits."
 model: opus
 effort: high
 tools: Read, Grep, Glob, Bash
