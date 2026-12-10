@@ -2,6 +2,8 @@
 
 Moved whole from editor-ops SKILL.md (w8914); the skill's core says when to read this file. The rules here bind as they did there.
 
+The game repo CLAUDE.md's Build & Test section, whole and word for word (the merge-gate list, timings, `init_timeout`, hooks, CI): [game-build-and-test.md](game-build-and-test.md) (moved w8976).
+
 ## Running tests
 
 Run tests through the MCP bridge with the instance pinned: start a run with `run_tests` and
