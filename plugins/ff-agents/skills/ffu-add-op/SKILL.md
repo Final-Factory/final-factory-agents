@@ -1,6 +1,6 @@
 ---
 name: ffu-add-op
-description: Add a new gameplay mutation to Final Factory Universe (FFU), the Rust engine in Final-Factory/ffu, as an `Op` through `Sector::submit` - the enum variant, its op-log encoding and body length, applying it in phase one, refusals, the hash and snapshot rules, rate mode's wake list, the agent API's `set`, and the tests that prove it. Use for any FFU change that lets a player, a bot, the server or the world change a sector; it replaces add-network-operation there.
+description: "Use for any FFU change that lets a player, a bot, the server or the world change a sector (Final Factory Universe, the Rust engine in Final-Factory/ffu): a new `Op` through `Sector::submit`, its op-log encoding and body length, applying it in phase one, refusals, the hash and snapshot rules, rate mode's wake list, the agent API's `set`, and the tests that prove it. Replaces add-network-operation there."
 ---
 
 # Adding an op to FFU

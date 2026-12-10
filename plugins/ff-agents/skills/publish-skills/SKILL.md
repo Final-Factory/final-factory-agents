@@ -1,6 +1,6 @@
 ---
 name: publish-skills
-description: Add, edit, or fix a skill or subagent role, or record a durable project lesson, in the final-factory-agents marketplace repo, and publish it (version bump, validate, push) so every machine gets it. Use when the user asks to change a skill, add a skill or role, "remember this" or "capture this lesson", and proactively at the end of a session that produced a hard-won reusable lesson.
+description: "Use to add, edit or fix a skill or subagent role, or record a durable project lesson, in the final-factory-agents marketplace repo and publish it (version bump, validate, push) to every machine: when the user asks to change a skill, add a skill or role, \"remember this\" or \"capture this lesson\", and at the end of a session that produced a hard-won reusable lesson."
 ---
 
 # Publishing skills, roles, and project memory

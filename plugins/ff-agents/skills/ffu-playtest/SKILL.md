@@ -1,6 +1,6 @@
 ---
 name: ffu-playtest
-description: Run a goal-directed agent playtest of Final Factory Universe (FFU), the Rust engine in Final-Factory/ffu - pick a goal and a stop condition, play it as ops through the agent state API or the `ffu-mcp` tools (place, remove, set_recipe, insert), observe with query, get, watch and stats, look with captures and clips, judge the outcome, and file a bug as a start snapshot plus the request script that reproduces it to the same hash. Use when asked to playtest FFU, pursue a goal in an FFU sector, verify a feature by playing it, or hunt FFU gameplay bugs; it replaces playtest there.
+description: "Use when asked to playtest FFU, pursue a goal in an FFU sector, verify a feature by playing it, or hunt FFU gameplay bugs (Final-Factory/ffu): a goal and a stop condition, ops through the agent state API or the `ffu-mcp` tools, observing and capturing, judging, and filing a bug as a start snapshot plus a request script that reproduces it to the same hash. Replaces playtest there."
 ---
 
 # Playtesting FFU

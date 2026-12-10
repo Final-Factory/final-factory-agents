@@ -1,6 +1,6 @@
 ---
 name: deep-think
-description: Hand a hard problem to the deep-thinker agent (Astra extra-high in Codex; Opus 5.5 xhigh in Claude Code) — spec/plan authoring, adversarial review of a plan or diagnosis, or root-causing a bug that resisted a first pass. Builds the brief so the agent is grounded but NOT anchored by the driver's assumptions.
+description: "Use to hand a hard problem to the deep-thinker agent (Opus 5.5 xhigh; Astra extra-high in Codex): a spec or plan, an adversarial review of a plan or diagnosis, or root-causing a bug that resisted a first pass. Builds a brief that grounds the agent without anchoring it on the driver's assumptions."
 ---
 
 # deep-think

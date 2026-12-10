@@ -1,6 +1,6 @@
 ---
 name: ffu-build-test
-description: Build, test and land a change in Final Factory Universe (FFU), the Rust engine in the private Final-Factory/ffu repo - the toolchain on FF Factory machines, the checks CI runs (fmt, keep-sorted lint, sim rules, clippy, tests, hashcheck, crosscheck), the snapshot and hash rules a sim change must keep, reading CI on ffu's own runners with gh, and merging your own PR. Use before any work in an ffu checkout; it replaces editor-ops there, since FFU has no Unity editor.
+description: "Use before any work in an ffu checkout (Final Factory Universe, the Rust engine in Final-Factory/ffu), to build, test and land a change: the toolchain on FF Factory machines, the checks CI runs (fmt, keep-sorted lint, sim rules, clippy, tests, hashcheck, crosscheck), the snapshot and hash rules a sim change must keep, reading CI on ffu's runners, merging your own PR. Replaces editor-ops there (FFU has no Unity editor)."
 ---
 
 # Building and testing FFU
