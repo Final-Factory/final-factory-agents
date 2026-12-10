@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Check that every ffu-* skill names FFU commands only (ffu PLAN.md row M0.8, w2895).
 
-Two checks over the code of each `plugins/*/skills/ffu-*/SKILL.md` (fenced blocks and backticked spans; prose may say
-"no Unity editor"):
+Two checks over the code of each `plugins/*/skills/ffu-*/SKILL.md` and its `references/*.md` (fenced blocks and
+backticked spans; prose may say "no Unity editor"; the references hold what moved out of the core, w8914):
 
 1. Offline, always: no Unity or FF1 tool is named (the Unity MCP bridge, unity-bridge.py, player slots, ffauto, a game
    repo script, a C# file), and a skill named as `/ff-agents:<name>` is an ffu-* skill or one of a few shared ones.
@@ -192,7 +192,8 @@ def check(root: Path, ffu_root: Path | None) -> list[str]:
     ffu = Ffu(ffu_root) if ffu_root else None
     out = []
     for s in skills:
-        code = code_of(s.read_text(encoding="utf-8"))
+        docs = [s, *sorted((s.parent / "references").glob("*.md"))]
+        code = [span for d in docs for span in code_of(d.read_text(encoding="utf-8"))]
         probs = deny_problems(code) + (ffu_problems(code, ffu) if ffu else [])
         out += [f"{s.parent.name}: {p}" for p in probs]
     return out + map_problems(root)
