@@ -89,12 +89,12 @@ Every check above compares one thing with another. None asks whether the screen 
 2026-10-16 ("you make bad UI mistakes constantly") went past three workers that had all written "Looked: yes". Before a
 still or a mock goes to anyone:
 
-2. **Grade every still yourself** with [design-rubric.md](design-rubric.md), nine PASS/FAIL questions with where. That is
+- **Grade every still yourself** with [design-rubric.md](design-rubric.md), nine PASS/FAIL questions with where. That is
    the `Eye:` line.
 
 Step 1 (build from what the game draws), step 3 (`ui_look.py colour`), 3b (`family`) and the pack's brief traps: [references/design-gate.md](references/design-gate.md).
 
-4. **A fresh critic, never you.** [critic.md](critic.md) is the recipe:
+- **A fresh critic, never you.** [critic.md](critic.md) is the recipe:
 
    ```sh
    python "$FF_SKILLS/unity-ui/ui_look.py" pack --after a-1920.png::a-1920-layout.json --after a-docked.png::a-docked-layout.json \
