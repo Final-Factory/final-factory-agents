@@ -1,6 +1,6 @@
 ---
 name: ci-release
-description: "Cut a release through CI on the ffbox build server — write the release notes, bump the version (FFVersion.cs + bundleVersion) and push, follow CI through the Windows/Mac main+demo builds, tests and Steam uploads, then post the patch notes as Max in #dev-patch-notes. A requested release is done only when it is live on its Steam branch AND its notes are posted; `scripts/release-status.py` says where a release is. Use when Ben or Lothsahn asks for a build in any words (\"push a new dev build\", \"a build for the testers\", \"cut a release\"). Two lanes (w1639): \"a release\" is FFBox's (this file); \"a quick release\" or \"an urgent release\" is built and uploaded by BEAST, else LothDesktop, while FFBox skips it (urgent-release.md beside it). Never start it on your own initiative or as a side step of other work."
+description: "Use when Ben or Lothsahn asks for a build in any words (\"push a new dev build\", \"a build for the testers\", \"cut a release\"): release notes, version bump (FFVersion.cs + bundleVersion), CI on ffbox through the Windows/Mac main+demo builds, tests and Steam uploads, then the patch notes as Max in #dev-patch-notes. Done only when live on its Steam branch AND the notes are posted (scripts/release-status.py). \"A quick release\" or \"an urgent release\" is BEAST's, else LothDesktop's, lane (urgent-release.md). Never start it on your own initiative or as a side step of other work."
 ---
 
 # Trigger a CI release (a version bump merged into master)

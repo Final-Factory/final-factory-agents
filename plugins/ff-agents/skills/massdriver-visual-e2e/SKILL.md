@@ -1,6 +1,6 @@
 ---
 name: massdriver-visual-e2e
-description: Agent-runnable visual + behavioral e2e regression for mass drivers (feature 012). Boots a solo FlatMap world with a three-pair mass-driver cell (in-range, exact-boundary, out-of-range), asserts the laser in-range indicator, live firing/delivery, and the receiver-capacity gate via execute_code (objective pass/fail), and captures game-view screenshots of the laser states and a frozen mid-flight projectile. Run after any change to MassDriverSystem, MassDriverAnimationSystem, the range predicate, or mass-driver presentation.
+description: "Run after any change to MassDriverSystem, MassDriverAnimationSystem, the range predicate, or mass-driver presentation: a solo FlatMap e2e (feature 012) with in-range, exact-boundary and out-of-range pairs that asserts the range laser, live firing and delivery, and the receiver-capacity gate via execute_code, and screenshots the laser states and a frozen mid-flight projectile."
 ---
 
 # Mass-driver visual e2e regression

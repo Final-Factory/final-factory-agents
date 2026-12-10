@@ -1,6 +1,6 @@
 ---
 name: mp-beta-deploy
-description: LAST-RESORT FALLBACK — the manual M5 build and Steam upload of the multiplayer Mac + Windows players. The normal route is a master version bump through ci-release. Use only when ffbox CI is actually down AND Ben has OK'd a manual build, or Ben explicitly asks for a special build that must not come from a master bump. A failed player on ffbox is not "ffbox down". Never start it on your own initiative.
+description: "LAST-RESORT FALLBACK: the manual M5 build and Steam upload of the multiplayer Mac + Windows players (normally a master version bump through ci-release). Use only when ffbox CI is actually down AND Ben has OK'd a manual build, or Ben asks for a special build that must not come from a master bump. A failed player on ffbox is not \"ffbox down\". Never start it on your own initiative."
 ---
 
 # Manual M5 build and Steam upload (last-resort fallback)

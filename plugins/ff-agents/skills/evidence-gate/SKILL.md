@@ -1,6 +1,6 @@
 ---
 name: evidence-gate
-description: "Before any consequential action (spending money, publishing, a live setting, a release, merging a simulation or player-visible change, deleting, reporting a fix as done) or recommending one: list the choices, say what each rests on (measured, sourced or guess), settle your guesses, name how it could fail, then proceed. Holds the lessons, the checklists (done, delete, visual, UI, Deck, merge, release, desync PR) and pr_evidence.py. Use before acting on anything unverified, when writing a brief or report with numbers, and after any miss (add a lesson)."
+description: "Use before any consequential action or recommendation (spending money, publishing, a live setting, a release, merging a simulation or player-visible change, deleting, reporting a fix as done), before acting on anything unverified, when writing a brief or report with numbers, and after any miss (add a lesson): list the choices, label each measured, sourced or guess, settle the guesses, name how it could fail. Holds the lessons, the checklists and pr_evidence.py."
 ---
 
 # Evidence gate: research the decision before acting

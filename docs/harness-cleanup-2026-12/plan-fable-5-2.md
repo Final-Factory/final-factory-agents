@@ -177,6 +177,25 @@ Each PR moves text first and rewrites second. The core is assembled from the aud
 
 **PR 18, ffa: descriptions.** Skill descriptions 14,669 and role descriptions 4,143 load in every session. Put the trigger first and cut history; target 11,000 and 3,500. `check_frontmatter.py` (request w1479) still proves each reaches the listing whole. Risk: medium, since a description is how a skill gets found. Check: step 0's invoke counts again after 7 days.
 
+*PR 18 as done (request w8977, 2026-12-10).* ff-agents only. Description bytes as Claude Code reads them (the YAML value): skills 14,249 to 11,297 (measured), roles 4,000 to 3,463 (measured; the 14,669 and 4,143 above were measured earlier, before other PRs moved them). Every description now opens with its trigger ("Use when ...", "Use before ...") and carries no incident id; the guards and "Not in an ffu checkout" pointers stay. `check_frontmatter.py` passes, and PyYAML reads every description back equal to the text written (measured).
+
+Invokes per skill, counted as `tool_result: Launching skill: ff-agents:<name>` lines in `search_transcripts` (Claude Code Skill calls only: a typed `/skill` and Codex are not counted). Before: 2026-12-03 12:30 to 2026-12-10 12:30 UTC, 986 sessions in the window. After: the 7 days from the merge, filled in then. A skill "falls clearly" when its count per 1,000 sessions drops by half or more and it had at least 10 invokes before; skills under 10 cannot show a fall and are listed for the record.
+
+| Skill | Before | After |
+|---|---|---|
+| ffu-build-test | 193 | |
+| ffu-drive | 60 | |
+| ffu-ui | 52 | |
+| publish-skills | 34 | |
+| ffu-add-op | 23 | |
+| drive-game | 20 | |
+| watch-video | 10 | |
+| ffu-determinism | 3 | |
+| ffu-multiplayer | 3 | |
+| determinism-audit, evidence-gate, ffu-playtest, unity-ui | 1 each | |
+| the other 16 ff-agents skills | 0 | |
+| **all** | **402** | |
+
 ### Stage 5: later, or after an answer
 
 - **Ops brief** (`server/opsWorker.ts`, 18,731 on every ops job; A2:F31 to F35) and the **intake policy duplicates** (`server/intakeRules.ts`; A1:WP-29, A2:F36 to F38). They can go early if request w8913 is not in those files.

@@ -1,6 +1,6 @@
 ---
 name: ffu-multiplayer
-description: Run and check multiplayer in Final Factory Universe (FFU), the Rust engine in Final-Factory/ffu - an `ffu-server` sector or world shard, followers, joining clients and the window as a client, seeded bots and the thin `ffu-bots` fleet, the delay and loss proxy, peered shards with a replica and a standby, replaying one station alone, and reading each command's JSON line. Use for any FFU session with a server and clients, a bot or soak run, a latency leg, or a shard handover; it replaces the paired-editor sessions of determinism-audit and honest-coop-play there.
+description: "Use for any FFU session with a server and clients, a bot or soak run, a latency leg, or a shard handover (Final-Factory/ffu): an `ffu-server` sector or world shard, followers, joining clients, seeded bots and the `ffu-bots` fleet, the delay and loss proxy, peered shards with a replica and a standby, replaying one station alone. Replaces the paired-editor sessions of determinism-audit and honest-coop-play."
 ---
 
 # Multiplayer in FFU

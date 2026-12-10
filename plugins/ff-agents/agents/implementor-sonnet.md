@@ -1,6 +1,6 @@
 ---
 name: implementor-sonnet
-description: "Implementation legs OFF the simulation on Sonnet 5.5 (high): ONE designed, scoped task in UI, input, camera, presentation, audio, editor tooling, scripts or tests of existing behavior, end to end (code, tests, compile-verify), reported as a reviewable diff. Simulation, determinism, netcode, save state or crown-jewel work, or a task it cannot get compiling, goes to implementor. The driver owns every commit."
+description: "Implementation legs OFF the simulation on Sonnet 5.5 (high): ONE designed, scoped task in UI, input, camera, presentation, audio, editor tooling, scripts or tests of existing behavior, end to end (code, tests, compile-verify), as a reviewable diff. Simulation, determinism, netcode, save state, crown-jewel work, or a task it cannot get compiling goes to implementor. The driver owns every commit."
 model: sonnet
 effort: high
 tools: Read, Grep, Glob, Edit, Write, Bash, mcp__UnityMCP__refresh_unity, mcp__UnityMCP__run_tests, mcp__UnityMCP__get_test_job, mcp__UnityMCP__set_active_instance, mcp__UnityMCP__read_console, ReadMcpResourceTool

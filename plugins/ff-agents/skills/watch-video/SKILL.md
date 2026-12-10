@@ -1,6 +1,6 @@
 ---
 name: watch-video
-description: "Watch a video with its sound and judge it like a viewer (cuts, pacing, dead air, music edits, loudness), and record and review 60 fps clips of visual effects (record_clip, watch_video --mode vfx: lifetime, pops, flicker, judder, frame by frame, against the approved clip). Use before any trailer or video goes to Ben, and to verify ANY change to VFX, shaders, particles, animations or camera feel (screenshots alone never count)."
+description: "Use before any trailer or video goes to Ben, and to verify ANY change to VFX, shaders, particles, animations or camera feel (screenshots alone never count): watch a video with its sound and judge cuts, pacing, dead air, music edits and loudness; record and review 60 fps clips (record_clip, watch_video --mode vfx: lifetime, pops, flicker, judder, frame by frame, against the approved clip)."
 ---
 
 # watch-video: review a video the way a viewer would

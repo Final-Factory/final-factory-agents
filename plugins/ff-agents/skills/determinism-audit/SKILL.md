@@ -1,6 +1,6 @@
 ---
 name: determinism-audit
-description: Verify multiplayer determinism work — the paired two-editor localhost audit (ParrelSync clone setup incl. the FMOD symlink gotcha, .ff-local-automation.json, per-heartbeat fingerprint comparison) plus the persistent determinism testcases (feature 009) and the wrapper audit scripts (run_join_catchup_audit.sh, run_construction_audit.sh, compare_determinism_reports.sh). Use when verifying any multiplayer/determinism change, running a paired host+client session, comparing determinism reports, or diagnosing a desync/divergence. Not for an ffu checkout (FFU, the Rust engine), where ffu-determinism replaces it.
+description: "Use when verifying any multiplayer or determinism change, running a paired host+client session, comparing determinism reports, or diagnosing a desync or divergence: the paired two-editor localhost audit (ParrelSync clone, the FMOD symlink, .ff-local-automation.json, per-heartbeat fingerprints), the determinism testcases (feature 009) and the audit wrapper scripts. Not in an ffu checkout: use ffu-determinism."
 ---
 
 

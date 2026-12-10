@@ -1,6 +1,6 @@
 ---
 name: ffu-determinism
-description: Prove or debug determinism in Final Factory Universe (FFU), the Rust engine in Final-Factory/ffu - the hashcheck, the cross-machine crosscheck and crosscompare (Linux, Windows, macOS), thread-count invariance, recording and exact replay, planting a fault, and bisecting two recordings to the first differing tick, subsystem and field. Use when an FFU change could move a hash, when two runs or machines disagree, or before merging a sim change; it replaces determinism-audit there (no editors, no paired sessions).
+description: "Use when an FFU change could move a hash, when two runs or machines disagree, or before merging a sim change (Final Factory Universe, the Rust engine in Final-Factory/ffu): the hashcheck, cross-machine crosscheck and crosscompare, thread-count invariance, recording and exact replay, planting a fault, bisecting two recordings to the first differing tick, subsystem and field. Replaces determinism-audit there."
 ---
 
 # Determinism in FFU

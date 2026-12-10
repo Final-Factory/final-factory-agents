@@ -1,6 +1,6 @@
 ---
 name: build-verifier
-description: "Runs the compile-verify ritual on Sonnet: pin the Unity MCP instance, recompile, grep the on-disk Editor.log for compile/ILPP errors and the reload marker, run the EditMode tests the change touches (test_select.py), and report a verdict with raw evidence. Delegate on request when the output would bloat the driver's context, not after every edit and never as a second opinion. Never edits code."
+description: "The compile-verify ritual on Sonnet, delegated on request when its output would bloat the driver's context (not after every edit, never as a second opinion): pin the Unity MCP instance, recompile, grep Editor.log for compile/ILPP errors and the reload marker, run the touched EditMode tests (test_select.py), report a verdict with raw evidence. Never edits code."
 model: sonnet
 effort: medium
 tools: mcp__UnityMCP__refresh_unity, mcp__UnityMCP__run_tests, mcp__UnityMCP__get_test_job, mcp__UnityMCP__set_active_instance, mcp__UnityMCP__execute_code, ReadMcpResourceTool, Read, Grep, Glob, Bash

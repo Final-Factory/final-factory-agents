@@ -1,6 +1,6 @@
 ---
 name: ffu-drive
-description: Run and look at Final Factory Universe (FFU), the Rust engine in Final-Factory/ffu - bounded headless runs, the `ffu` window, offscreen stills, clips and frame stats, the agent state API (`ffu-headless serve`, JSON-RPC - query, get, set as ops, step, watch, capture), the `ffu-mcp` sidecar that survives the engine's crash, and the hot-reload edit-to-running loop. Use when asked to run, inspect, screenshot or drive FFU, or to answer "why is this stalled" in an FFU sector; it replaces drive-game there (a goal-directed playtest is ffu-playtest, a server and clients ffu-multiplayer, a panel ffu-ui).
+description: "Use when asked to run, inspect, screenshot or drive FFU (Final Factory Universe, the Rust engine in Final-Factory/ffu), or to answer \"why is this stalled\" in a sector: bounded headless runs, the `ffu` window, offscreen stills, clips and frame stats, the agent state API (`ffu-headless serve`: query, get, set as ops, step, watch, capture), the `ffu-mcp` sidecar, hot reload. Replaces drive-game; a goal-directed playtest is ffu-playtest, a server and clients ffu-multiplayer, a panel ffu-ui."
 ---
 
 # Driving FFU
