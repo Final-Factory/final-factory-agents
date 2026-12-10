@@ -775,6 +775,7 @@ One file each under `lessons/`: the rule, why (the incident, dated), how to appl
   it; only a concrete blocker with evidence and the smallest step only the person can take reach them (w935; w1287:
   the orchestrator told Ben twice it could not make a Claude Design project while his m5 was signed in; Ben: "I
   already asked for this").
+- [No click-steps for what an agent route does](lessons/research-the-route-before-you-say-cant.md#no-click-steps-for-what-an-agent-route-does-portal_action-or-hand-up-the-route-w8928-2026-12-09): `portal_action`, or hand up the route (w8928).
 - [Check the web before you say it doesn't exist](lessons/research-the-route-before-you-say-cant.md#check-the-web-before-you-say-it-doesnt-exist-w4-2026-11-13): a model, version, product or
   feature a person names that you do not recognise is newer than your training: look it up and use it; call it missing
   only with the URLs checked or the error text (Lens Scout w2/w4, 2026-11-13: "Fable 5.2 isn't a model I know of"; Ben:

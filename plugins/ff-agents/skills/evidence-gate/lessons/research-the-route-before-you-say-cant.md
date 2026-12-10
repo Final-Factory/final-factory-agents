@@ -152,6 +152,15 @@ too, but the tool carries the briefs and the count.
 `hand_up_requests` call; name them in the report ("handed up 5 build requests: stage 1 ..."). An orchestrator that
 gets `[follow-ups to file]` files each with `related_ids`, or closes the request saying why they are not wanted.
 
+## No click-steps for what an agent route does: `portal_action`, or hand up the route (w8928, 2026-12-09)
+
+**Rule.** Never send a person steps to click in the portal ("click Link on Kyle's row"). An orchestrator's
+`portal_action` runs any route of the person's page as them, on their turn or words (a delete only in a turn they
+started); called with no method it lists what stays their click, and why. With no route, hand one up as a request.
+
+**Why.** w8913: Ben was told to click Link on Kyle's row and no link was made meanwhile. Ben, 2026-12-09: "very rarely
+should i have to use the UI as a human".
+
 ## Check the web before you say it doesn't exist (w4, 2026-11-13)
 
 **Rule.** When a person names a model, software version, product, release, API or feature you do not recognise,
