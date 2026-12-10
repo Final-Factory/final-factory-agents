@@ -740,3 +740,15 @@ have lost that folder.
 
 **How to apply.** If you made a junction, or copied in a tree you did not make, clean it with `rd /s /q`. Treat a
 "Directory not empty" from `rm -rf` as a sign that it followed a junction: check what the junction pointed at.
+
+## The game repo CLAUDE.md's rule, whole (moved w8976)
+
+The game repo's CLAUDE.md now keeps this rule in one line and points here; its full text, word for word:
+
+- **Delete the big temp files you made before DONE; keep them in `$TMPDIR`** (Ben, 2026-11-08, w3686: "Please address
+  this problem with a harness update so you're cleaning up after yourself"; FFU work had left about 166 GB on V:). Put
+  clones, logs, builds and scratch in your own `$TMPDIR`. Once one is done with, and before DONE or a long wait, remove
+  it with a plain `rm -rf "$TMPDIR/<name>"`, every path written out: that asks nobody, which settles lothsahn's worry
+  (2026-10-10, w913: "Random clean up commands take a lot of approvals"). A `$VAR` or glob in the path still asks. Check
+  with `du -sh "$TMPDIR"`. Small files may stay; the daemon sweeps the rest when the session closes. Details:
+  `/ff-agents:evidence-gate`, `lessons/clean-up-after-yourself.md`.
