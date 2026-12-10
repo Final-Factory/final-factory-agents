@@ -177,6 +177,30 @@ Each PR moves text first and rewrites second. The core is assembled from the aud
 
 **PR 18, ffa: descriptions.** Skill descriptions 14,669 and role descriptions 4,143 load in every session. Put the trigger first and cut history; target 11,000 and 3,500. `check_frontmatter.py` (request w1479) still proves each reaches the listing whole. Risk: medium, since a description is how a skill gets found. Check: step 0's invoke counts again after 7 days.
 
+#### Stage 4 after the incident check (2026-12-10)
+
+Before cutting, each sentence was read against the incident or test that pins it (the request's rule: keep every rule
+that rests on a documented incident). The byte targets above were set before that check.
+
+- **PR 15 is dropped.** The long daemon-folder bullet is the w4499 fix: w4495's worker had five commands refused by the
+  read guard, so the brief states the guard's exact rules (one command per read, full path, no `cd`, no `VAR=value`, the
+  allowed pipes) to make a worker's first command pass. `server/orchestratorsGates.test.ts` pins four of its phrases. The
+  guard's refusal lists the commands too, but only after a refused call; the brief's text is what saves that call (sourced:
+  `changelog.d/w4499-daemon-read-rules-prompt.md`).
+- **PR 14 and PR 16 are not done.** In `DISK_HYGIENE` and `PROCESS_HYGIENE` (`server/agents.ts`) nearly every sentence
+  carries its own incident or a guard's exact command: w626, w913 and w896 (delete without asking, inside the install
+  folder), w3703 and w3683 (the clone), w1755 (C:), w6264 (rd, not rm -r, through a junction, measured), w1196 and w1197
+  (leftovers), w3740 (the crash hold), w1923 and w1892 (the bench ticket, with the command the guard wants). Keeping all of
+  them leaves well under the 3 KB and 1.4 KB the targets assumed, so a reword is not worth an eval set. The one candidate
+  move is the sweep schedule ("The harness removes it: ..."), about 900 B, into the `read_rules` cleanup topic; it is
+  left for a later pass with S3, S4 and S11.
+- **PR 17 is not done.** The second copy of the `ff-pr push` steps is only in game-sandbox briefs (not light folders) and
+  is about 250 B, with a no-ff-pr fallback that the first copy lacks. Not worth an eval set.
+- **PR 13 (the game's CLAUDE.md, about -14 KB on every game session) and PR 18 (descriptions) go to their own
+  requests.** PR 13 lands in the game repo with its own CI and moves text into editor-ops' references (now split, PR 8);
+  S7 is carried by CLAUDE.md (measured in the w8914 rerun: 0/5 on the brief alone, 5/5 with CLAUDE.md), so it needs S3,
+  S5 and S7 on old and new text (no S10 was written: `scripts/promptEval.fixtures.ts` in ff-factory has none). PR 18 needs step 0's invoke counts 7 days after it lands.
+
 *PR 18 as done (request w8977, 2026-12-10).* ff-agents only. Description bytes as Claude Code reads them (the YAML value): skills 14,249 to 11,297 (measured), roles 4,000 to 3,463 (measured; the 14,669 and 4,143 above were measured earlier, before other PRs moved them). Every description now opens with its trigger ("Use when ...", "Use before ...") and carries no incident id; the guards and "Not in an ffu checkout" pointers stay. `check_frontmatter.py` passes, and PyYAML reads every description back equal to the text written (measured).
 
 Invokes per skill, counted as `tool_result: Launching skill: ff-agents:<name>` lines in `search_transcripts` (Claude Code Skill calls only: a typed `/skill` and Codex are not counted). Before: 2026-12-03 12:30 to 2026-12-10 12:30 UTC, 986 sessions in the window. After: the 7 days from the merge, filled in then. A skill "falls clearly" when its count per 1,000 sessions drops by half or more and it had at least 10 invokes before; skills under 10 cannot show a fall and are listed for the record.
