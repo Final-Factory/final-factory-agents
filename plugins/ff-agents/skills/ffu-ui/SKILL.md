@@ -161,6 +161,11 @@ accent-over-alpha came out darker than an unfocused button (UI critic round 2).
   gave a byte-identical still. Diff the before and after still before a critic round.
 - **Cut a canvas body out of a panel by the panel's chamfered shape, not its rectangle** (`Node::cuts`, `chamfered()`):
   whole-rectangle cuts left a dark square past each cut corner (critic round 1).
+- **A map marker is canvas marks, never a scene quad** (w8963, ffu #2173, 2026-12-10). Zoomed out past `world_shows`
+  (`Map::covers`), the full map paints its own canvas (`Under::Blank` or `Under::Rocks`) and no world draws under it, so
+  a marker drawn as a world quad (`Quad::skull` in the scene) never showed in a real window. w8963's death skull draws
+  as `Mark` rows in `ffu_ui::map::draw` (`death_skull::map_marks`, from a `Scan` field the client fills once a sim
+  second). Check a new map marker in a real window both zoomed in and zoomed out past the world.
 
 ## Focus: an accent outline and corner brackets, in a gap the row leaves
 
