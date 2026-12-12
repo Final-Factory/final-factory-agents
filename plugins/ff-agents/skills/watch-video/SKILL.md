@@ -212,11 +212,6 @@ Recording notes:
   own `t_ns` instead: concat `duration` lines with `-fps_mode passthrough -enc_time_base 1/10000
   -video_track_timescale 10000`, and check the MP4's frame count against `frames.csv`; the default time base dropped 223
   of 560 frames without a word (project-memory `beast-clip-capture-and-slot-launch-traps`, item 13).
-  **A worker fenced at Low integrity gets no window capture** (w9029, BEAST, 2026-12-12): gfxcapture failed with
-  "Failed to setup graphics capture for window (0x80070005)" (E_ACCESSDENIED) on every take and a Windows Security
-  window covered the screen, so `record_clip` now stops on that error and names this route. `-ffSoloLoad <save>` with
-  the flags above (no `-ffFeelLoad`, no `-ffFeelVsync`/`-ffFeelFps`) gave 47 and 60 fps clips of release-config players
-  at 1280 wide; build the MP4 at each frame's own `t_ns` as above.
   **`-ffFeelFrames` needs `-ffFeelProbe` beside it** (w1335, lothdesktop, 2026-10-15): `FeelFrameCapture.ArmFromArgs` runs
   only from `FeelProbe.Boot`, which returns without `-ffFeelProbe`, so the frames flags alone write nothing and say
   nothing. For a nightly scenario pass them through `ffnightly.py run --peer-arg "solo=-ffFeelProbe" --peer-arg
