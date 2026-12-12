@@ -249,8 +249,8 @@ Recording notes:
   (`"capture": "none"` times frames without recording them). The recorder records 50.0 and 53.8 fps since it pools its
   buffers (a new 8 MB array per frame gave 41.5 and 45.1). A smaller copy (`"scale": 0.667`) gains nothing (48.0 and
   56.9). For 60 at 1920x1080, record on a faster machine. **Never frame-step a real-rate clip with
-  `Time.captureDeltaTime`**: the heartbeat runs on the wall clock (`HeartbeatSystem.cs:291`, `Stopwatch.GetTimestamp()`),
-  so ships and the factory keep real speed while the camera and map move at clip speed.
+  `Time.captureDeltaTime`**: the heartbeat runs on the wall clock (Stopwatch, `HeartbeatSystem.cs:291`),
+  so the sim runs at real speed. Frame-exact FF1: `references/ff1-fixed-step-capture.md`.
 - **An effect fired by an event draws on the event's frame** (w1332, Ben: "more oomph and be more immediate upon
   impact"). A presentation clock that starts at `Now` when it sees the event sits at 0 on that frame, and a shader that
   branches on `progress > 0` draws the frame before: the comet still in flight while the landed core already showed.
