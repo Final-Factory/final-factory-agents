@@ -518,16 +518,25 @@ def start_windows(pid, raw, seconds, fps, monitor):
     if grab_mode not in ("ddagrab", "gdigrab") and hwnd and ffmpeg_has_filter("gfxcapture"):
         gfx = (f"gfxcapture=hwnd={hwnd}:max_framerate={fps}:capture_cursor=0,hwdownload,format=bgra,"
                f"fps={fps},crop=trunc(iw/2)*2:trunc(ih/2)*2:0:0")
+        err_path = raw + ".gfx-err.txt"
+        err_file = open(err_path, "w", encoding="utf-8", errors="replace")
         proc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-init_hw_device", "d3d11va", "-filter_complex", gfx,
                                  "-t", f"{seconds:.2f}", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "16",
-                                 "-pix_fmt", "yuv420p", "-g", str(fps), raw])
+                                 "-pix_fmt", "yuv420p", "-g", str(fps), raw], stderr=err_file)
         if wait_first_frame(proc, raw):
             print(f"  window {w}x{h} (hwnd {hwnd}), Windows Graphics Capture")
             return proc
         proc.kill()
         proc.wait()
+        err_file.close()
         if os.path.exists(raw):
             os.remove(raw)
+        with open(err_path, encoding="utf-8", errors="replace") as f:
+            gfx_err = f.read()
+        os.remove(err_path)
+        refusal = gfxcapture_denied_refusal(gfx_err)
+        if refusal:
+            sys.exit(refusal)
         gfx_failed = True
         print("  gfxcapture delivered no frame in 8 s: falling back to ddagrab (FF_CLIP_GRAB=ddagrab starts there)")
     mons = win_monitors()
@@ -551,6 +560,22 @@ def start_windows(pid, raw, seconds, fps, monitor):
     proc = start_desktop_grab(raw, seconds, fps, idx, x, y, w, h, left, top, grab_mode, gfx_failed)
     watch_covering(hwnd, (x, y, w, h), proc)
     return proc
+
+
+def gfxcapture_denied_refusal(ffmpeg_stderr):
+    """The stop message when Windows Graphics Capture refused this process, else None.
+
+    w9029 (BEAST, 2026-12-12): a fenced worker runs at Low integrity, and gfxcapture failed with "Failed to setup
+    graphics capture for window (0x80070005)" (E_ACCESSDENIED) on every take; the ddagrab fallback then met a Windows
+    Security window over the player. No desktop route works from such a process, so stop and name the game's own
+    frames, which gave 47 and 60 fps clips there.
+    """
+    if "0x80070005" not in ffmpeg_stderr:
+        return None
+    return ("record_clip: Windows Graphics Capture refused this process (0x80070005, access denied: a worker fenced at "
+            "Low integrity cannot capture a window), and a desktop grab records whatever covers the player. Record "
+            "the game's own frames instead: -ffFeelProbe <csv> -ffFeelFrames <dir> -ffFeelFramesAt <start>+<seconds> "
+            "-ffFeelFramesWidth 1280 beside -ffSoloLoad (SKILL.md, 'The game's own frames').")
 
 
 def gdigrab_fallback_refusal(has_gfxcapture, gfx_failed):
