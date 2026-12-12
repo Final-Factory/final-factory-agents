@@ -33,6 +33,9 @@ Moved whole from ffu-build-test SKILL.md (w8914); the skill's core says when to 
   every suite on every OS it has a runner for. ffu-lint's test `the_test_suites_are_sound`
   (`tools/ci-runners/test_suites.py check`) fails a test in two suites, anything
   slow, GPU or OS-specific in `fast`, an OS-gated test outside its `slow-<os>` suite, and an OS-gated GPU test.
+  **A new GPU test in a crate's lib unit tests needs its own line** (w9048, ffu #2213): `ffu-render/lib` and the like
+  default to `fast`, so a test there that takes a GPU adapter (`ffu_render::vfx::tests::*`, `effects::tests::*`) panics
+  under `FFU_FORBID_GPU` in the PR gate until `test_suites.txt` lists it as `gpu-fast  ffu-render/lib/<module path>::<test>`.
 - **A pull request runs a merge gate; the whole suite runs once per batch on main** (lothsahn, w7642, 2026-12-02:
   "Urgently bring FF1's scheme to FFU to make the factory go faster"; ffu #1486; the game repo's master batch, ported).
   A pull request's ci.yml run is `select` (`tools/ci-runners/gate_select.py`: the crates your files touch plus their

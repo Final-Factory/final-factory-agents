@@ -299,6 +299,9 @@ near-match. The PR's `## Evidence` carries `Reference capture:` and `Art languag
 `ffu --look looks/X.look` reads light, material, fog, sky, post-grade, camera and `ui.*` keys and reloads them live;
 `looks/ff1.look` is FF1's own values, the reference to measure against. Learned in w4040 (ffu #729, 7 critic rounds):
 
+- **Compare an effect with FF1 footage in FF1's look and camera** (w9048, ffu #2213). Record the FFU clip with
+  `--look looks/ff1.look --camera-angle ff1`: the default clip view is flat top-down with no bloom, where the Inserter
+  Bot flame looked fatter and its hover glow a brown disc, and a critic graded CLOSE what it graded SAME in FF1's view.
 - **Measure colour against FF1's stills, not by eye.** Render both looks at the same `--view x,y,zoom` (24, 48, 96)
   and compare the same pixels, classified on FF1's still: the grey tops' mean Lab a*/b* (pink = a* up, warm = b* up),
   the share of lit pixels with hue 290-355° (pink), the blue paint's Lab chroma and hue angle, and the orange strip
