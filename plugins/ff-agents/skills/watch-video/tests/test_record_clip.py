@@ -79,6 +79,21 @@ class GdigrabFallback(unittest.TestCase):
         self.assertIsNone(rc.gdigrab_fallback_refusal(has_gfxcapture=True, gfx_failed=False))
 
 
+class GfxcaptureDenied(unittest.TestCase):
+    """w9029 (BEAST, 2026-12-12): a Low-integrity worker's gfxcapture fails with E_ACCESSDENIED on every take."""
+
+    def test_access_denied_names_the_game_frames(self):
+        msg = rc.gfxcapture_denied_refusal(
+            "[Parsed_gfxcapture_0 @ 0000] Failed to setup graphics capture for window (0x80070005)")
+        self.assertIsNotNone(msg)
+        self.assertIn("-ffFeelFrames", msg)
+        self.assertIn("-ffFeelProbe", msg)
+
+    def test_other_failure_falls_back(self):
+        self.assertIsNone(rc.gfxcapture_denied_refusal(""))
+        self.assertIsNone(rc.gfxcapture_denied_refusal("Failed to setup graphics capture for window (0x80004005)"))
+
+
 class WorkerRootPaths(unittest.TestCase):
     """w5307 (lothsahn, w5297: "under no circumstances should workers write outside of ffw")."""
 
