@@ -61,12 +61,19 @@ repo=$(git rev-parse --show-toplevel 2> /dev/null) || { echo "ci_local.sh: run i
 native() { if command -v cygpath > /dev/null; then cygpath -m "$1"; else printf '%s\n' "$1"; fi; }
 # The worker's own temp folder (FF Factory sets TMPDIR; Git Bash may have only TMP or TEMP): /tmp may be closed to an
 # agent sandbox on a Mac (w8415).
+# On Windows the shared-/tmp refusal reads the native path: Git Bash mounts the process's own TEMP as /tmp (`usertemp`),
+# so a worker's own F:/ffw/tmp/ffa-<id> reads as plain "/tmp" through `cygpath -u` and was refused (w9015, BEAST).
 tmp=${TMPDIR:-${TMP:-${TEMP:-}}}
-command -v cygpath > /dev/null && [ -n "$tmp" ] && tmp=$(cygpath -u "$tmp")
+shown=$tmp
+if command -v cygpath > /dev/null && [ -n "$tmp" ]; then
+  shown=$(cygpath -m "$tmp")
+  tmp=$(cygpath -u "$tmp")
+fi
 tmp=${tmp%/}
-case $tmp in
+shown=${shown%/}
+case $shown in
   "" | /tmp | /private/tmp | /var/tmp)
-    echo "ci_local.sh: set TMPDIR to your own temp folder (FF Factory sets it); it is '${tmp:-unset}', and $tmp/rt is emptied at each run" >&2
+    echo "ci_local.sh: set TMPDIR to your own temp folder (FF Factory sets it); it is '${shown:-unset}', and $shown/rt is emptied at each run" >&2
     exit 2 ;;
 esac
 run_dir="$tmp/ci-local-$(date +%Y%m%d-%H%M%S)"
