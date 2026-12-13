@@ -431,4 +431,4 @@ fence from warn-only to enforcing`).
   `ask_person`, `waiting_on_person`, and `decide_work ask`: it refuses missing/thin `about`, empty consequences,
   questions >180 chars, consequences >200 chars, file names/paths, code identifiers, curated jargon (`daemon`,
   `per-slot`, `warn-only`, `shell-group`, `TSV`, `ffu-lint`, `PR gate`), and bare ids.
-- Read only the card (no chat, no ledger): translate internals into user impact before calling the tool.
+- Read only the card (no chat or ledger): translate internals into user impact before calling.
