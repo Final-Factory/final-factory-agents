@@ -98,7 +98,7 @@ One file each under `lessons/`: the rule, why (the incident, dated), how to appl
 - [lessons/lessons-belong-in-the-harness-repo.md](lessons/lessons-belong-in-the-harness-repo.md): Every DONE carries `Learned:`; a correction or reopen gets a check (w741).
 - [lessons/verify-simulation-at-a-slow-hosts-frame-rate.md](lessons/verify-simulation-at-a-slow-hosts-frame-rate.md): Per-frame code writes no simulation state (w342/w356: a Steam Deck host forked alone).
 - [lessons/name-a-decider-only-from-the-sender-line.md](lessons/name-a-decider-only-from-the-sender-line.md): None on the `[from …]` line means "unconfirmed" and ask (w389).
-- [lessons/check-the-other-systems-live-config.md](lessons/check-the-other-systems-live-config.md): Another system's behaviour is a guess until its own config says so (w412, w920).
+- [lessons/check-the-other-systems-live-config.md](lessons/check-the-other-systems-live-config.md): Another system's behaviour is a guess until its own config says so (w412, w920). Also: a change beside a peer subsystem matches the peer's whole architecture (w9098).
 - [lessons/check-who-uses-a-shared-asset.md](lessons/check-who-uses-a-shared-asset.md): Run `scripts/asset_usage.py` before editing a shared shader or material (w410).
 - [lessons/measure-against-what-the-player-sees.md](lessons/measure-against-what-the-player-sees.md): A metric is checked against the drawn surface, never against the code's own answer (w587).
 - [lessons/check-every-kind-of-object-shared-presentation-draws.md](lessons/check-every-kind-of-object-shared-presentation-draws.md): Verify on every kind of object it draws, spinning and moving ones included (w586).
