@@ -223,7 +223,7 @@ $B/ffu-server replica --dir "$OUT/replica" --listen 127.0.0.1:0 --exit-on-stdin-
   and `--replica ADDR`; `--until-tick T` ends a peered run once every peer holds this shard's batches. A standby is
   `--standby-listen ADDR [--takeover-after-ms N]`: it follows the owner and fences it once it has been gone N ms.
   `ffu-server --help` has every flag; the station directory is the `ffu-directory` crate.
-- **Peered pairs over two machines: read `references/pair-runs.md`** (w9125)
+- **Two-machine peered pairs: read `references/pair-runs.md`** (w9125)
 - **On a Windows worker, `tailscale ip -4` is refused; read the IP from the adapter** (w7697, lothdesktop,
   2026-12-02): it prints `open \\.\pipe\ProtectedPrefix\Administrators\Tailscale\tailscaled: Access is denied.`
   and nothing on stdout, so `IP=$(tailscale ip -4)` is empty and `ffu-server invite --address "$IP:PORT"` makes a
