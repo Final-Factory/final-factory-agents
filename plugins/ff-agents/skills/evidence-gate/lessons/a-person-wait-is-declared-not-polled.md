@@ -410,55 +410,25 @@ one option per card, for all my cards please".
 - The `[needs you]` relay lists them as `Card n of m`, the answered ones marked; never copy a card with `ask_person`
   (w6813 refuses it).
 
-## A card stands on its own: what the request is, why you ask now, what each answer does (w7369, 2026-12-01)
+## A card stands on its own: plain, short, no internals (w7369, 2026-12-01; w9137, 2026-12-13)
 
-**Rule.** Every decision card a person sees (an orchestrator's `ask_person`, a worker's `waiting_on_person`, a relayed
-`[needs you]`) carries, on the card itself, what the request is and why you ask now, in plain words for someone who has
-read nothing about it, and what happens with each answer. An id, a pull request number or the request's title is no
-context; nor is a phrase only the worker knows ("the read-log allowlist change"). Say what the work does for the person.
+**Rule.** Every decision card (`ask_person`, `waiting_on_person`, `decide_work ask`, relayed `[needs you]`) carries
+only what the person needs to decide, in plain short words:
+- one plain question sentence (<=180 chars);
+- why it matters in one plain line (`about`, w7369) for someone who has read nothing about it;
+- 2–4 short answers in the person's voice, each with its consequence in a line (recommended marked);
+- no file names, paths, code identifiers, internal jargon or bare ids (an id is fine with its plain meaning beside it).
+  Detail stays on the request.
 
-**Why.** lothsahn, 2026-12-01, on a card that showed "w7355: PR #1785 review" and nothing else: "What is this question
-about?", then "The cards you show me often do not have good context and I don't know what they're about". Earlier, on an
-intake card (w3596, 2026-11-08): "I don't know what this means, what I'm approving, or anything... there's no summary...
-What am I approving?". A card is read on the Waiting tab or a phone, long after the message above it, often by someone who
-never saw that message.
-
-**How to apply.**
-- Fill `about` on `ask_person` and `waiting_on_person`: one or two sentences, what the request does and why this question
-  comes now ("A second review of the change that lets workers read more log folders without a warning found no problems;
-  GitHub takes the comment only from one of your accounts, so posting it needs your yes"). It shows right under the
-  question, above the answers. FF Factory refuses a card whose `about` is missing, is only ids, has fewer than 8 plain
-  words, or repeats the title, and an answer whose description has fewer than 3 plain words (ff-factory
-  `shared/cardContext.ts`); it cannot tell jargon from plain words, so that part is yours.
-- Each answer's description says what happens if it is picked, including what does not happen ("Nothing is posted and the
-  pull request waits"), so the answers can be weighed against each other.
-- Read the card as the person will: only the card, no chat above it, no ledger. If you would have to open anything to
-  decide, the card is not done.
-- Relaying a `[needs you]`: before the card, say in plain words what the request does (read its brief), never its id or
-  title alone.
-
-## Cards carry only what the person needs to decide: plain, short, no internals (w9137, 2026-12-13)
-
-**Rule.** Every Waiting-tab card (`ask_person`, `waiting_on_person`, `decide_work ask`) carries only what the person
-needs to decide, in plain short words:
-- one plain question sentence (at most 180 characters);
-- why it matters in one plain line (`about`, w7369) when that isn't obvious;
-- 2 to 4 short answers in the person's voice, each with its consequence in a line and the recommended one marked;
-- no file names, paths, code identifiers, internal jargon or bare ids (an id is fine only with its plain meaning right
-  beside it). Detail stays on the request for when they ask.
-
-**Why.** Third correction of this kind (after w3602 on 2026-11-08 and w7355/w7369 on 2026-12-01). lothsahn, 2026-12-13:
-"I thought there was something to clean up cards and make them easier to understand? These cards are still complex. Can
-you make sure each card gives me only what you think I need to make a decision and communicate it to you?" Adding
-context after w7369 made cards longer and more technical: Card #228311 asked about "w5616 security follow-up so the
-daemon stops trusting a slot's shell-group TSV records ... ended by leftovers.ts", and w5616's worker card asked to
-switch "the per-slot fence from warn-only to enforcing" — lothsahn had to ask what it meant before he could answer.
+**Why.** Three corrections: w3596 (2026-11-08: "What am I approving?"), w7355 (2026-12-01: "What is this question
+about?"), and w9137 (2026-12-13: "These cards are still complex. Can you make sure each card gives me only what you
+think I need to make a decision and communicate it to you?"). Adding context after w7369 made cards longer and more
+technical (Card #228311 named `shell-group TSV records` and `leftovers.ts`; w5616 asked to switch `the per-slot fence
+from warn-only to enforcing`).
 
 **How to apply.**
-- FF Factory enforces `cardClarityProblem` (`shared/cardContext.ts`) on `ask_person`, `waiting_on_person` and
-  `decide_work ask`: it refuses questions over 180 chars, answer consequences over 200 chars, file names/paths,
-  backtick/snake_case/camelCase/`::` code identifiers, CLI flags, worker/commit hashes, internal jargon (`daemon`,
-  `per-slot`, `warn-only`, `shell-group`, `TSV`, `ffu-lint`, `PR gate`, etc.) and bare request/report ids.
-- Translate internal mechanisms into user-visible impact before calling the tool: say "keep workers out of each other's
-  folders" instead of "per-slot fence", and "start actually blocking" instead of "switch from warn-only to enforcing".
-- Keep `about` (w7369) plain and concise so the person understands what the work does without reading internal detail.
+- FF Factory enforces `aboutProblem`, `answersProblem`, and `cardClarityProblem` (`shared/cardContext.ts`) on
+  `ask_person`, `waiting_on_person`, and `decide_work ask`: it refuses missing/thin `about`, empty consequences,
+  questions >180 chars, consequences >200 chars, file names/paths, code identifiers, curated jargon (`daemon`,
+  `per-slot`, `warn-only`, `shell-group`, `TSV`, `ffu-lint`, `PR gate`), and bare ids.
+- Read only the card (no chat, no ledger): translate internals into user impact before calling the tool.
