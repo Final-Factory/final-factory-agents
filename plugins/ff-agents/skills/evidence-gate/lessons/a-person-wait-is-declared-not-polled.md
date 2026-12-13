@@ -420,11 +420,11 @@ only what the person needs to decide, in plain short words:
 - no file names, paths, code identifiers, internal jargon or bare ids (an id is fine with its plain meaning beside it).
   Detail stays on the request.
 
-**Why.** Three corrections: w3596 (2026-11-08: "What am I approving?"), w7355 (2026-12-01: "What is this question
-about?"), and w9137 (2026-12-13: "These cards are still complex. Can you make sure each card gives me only what you
-think I need to make a decision and communicate it to you?"). Adding context after w7369 made cards longer and more
-technical (Card #228311 named `shell-group TSV records` and `leftovers.ts`; w5616 asked to switch `the per-slot fence
-from warn-only to enforcing`).
+**Why.** Three corrections: w3596 (2026-11-08: "What am I approving?"), w7355 / PR #1785 (2026-12-01: "What is this
+question about?"), and w9137 (2026-12-13: "These cards are still complex. Can you make sure each card gives me only
+what you think I need to make a decision and communicate it to you?"). Adding context after w7369 made cards longer and
+more technical (Card #228311 named `shell-group TSV records` and `leftovers.ts`; w5616 asked to switch `the per-slot
+fence from warn-only to enforcing`).
 
 **How to apply.**
 - FF Factory enforces `aboutProblem`, `answersProblem`, and `cardClarityProblem` (`shared/cardContext.ts`) on
