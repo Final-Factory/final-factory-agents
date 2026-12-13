@@ -436,3 +436,29 @@ never saw that message.
   decide, the card is not done.
 - Relaying a `[needs you]`: before the card, say in plain words what the request does (read its brief), never its id or
   title alone.
+
+## Cards carry only what the person needs to decide: plain, short, no internals (w9137, 2026-12-13)
+
+**Rule.** Every Waiting-tab card (`ask_person`, `waiting_on_person`, `decide_work ask`) carries only what the person
+needs to decide, in plain short words:
+- one plain question sentence (at most 180 characters);
+- why it matters in one plain line (`about`, w7369) when that isn't obvious;
+- 2 to 4 short answers in the person's voice, each with its consequence in a line and the recommended one marked;
+- no file names, paths, code identifiers, internal jargon or bare ids (an id is fine only with its plain meaning right
+  beside it). Detail stays on the request for when they ask.
+
+**Why.** Third correction of this kind (after w3602 on 2026-11-08 and w7355/w7369 on 2026-12-01). lothsahn, 2026-12-13:
+"I thought there was something to clean up cards and make them easier to understand? These cards are still complex. Can
+you make sure each card gives me only what you think I need to make a decision and communicate it to you?" Adding
+context after w7369 made cards longer and more technical: Card #228311 asked about "w5616 security follow-up so the
+daemon stops trusting a slot's shell-group TSV records ... ended by leftovers.ts", and w5616's worker card asked to
+switch "the per-slot fence from warn-only to enforcing" — lothsahn had to ask what it meant before he could answer.
+
+**How to apply.**
+- FF Factory enforces `cardClarityProblem` (`shared/cardContext.ts`) on `ask_person`, `waiting_on_person` and
+  `decide_work ask`: it refuses questions over 180 chars, answer consequences over 200 chars, file names/paths,
+  backtick/snake_case/camelCase/`::` code identifiers, CLI flags, worker/commit hashes, internal jargon (`daemon`,
+  `per-slot`, `warn-only`, `shell-group`, `TSV`, `ffu-lint`, `PR gate`, etc.) and bare request/report ids.
+- Translate internal mechanisms into user-visible impact before calling the tool: say "keep workers out of each other's
+  folders" instead of "per-slot fence", and "start actually blocking" instead of "switch from warn-only to enforcing".
+- Keep `about` (w7369) plain and concise so the person understands what the work does without reading internal detail.
