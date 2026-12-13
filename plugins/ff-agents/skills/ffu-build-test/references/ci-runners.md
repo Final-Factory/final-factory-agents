@@ -114,6 +114,19 @@ Moved whole from ffu-build-test SKILL.md (w8914); the skill's core says when to 
     log (`gh api .../jobs/<id>/logs`) answers `BlobNotFound`. That job never ran: its machine dropped too. In w3499,
     repeat run 42477727359 attempt 1 on ffu-beast-4 failed after 10 min. Over the same window, the journal showed
     `machine beast disconnected` six times from 11:56 to 12:04Z. A rerun went 50/50.
+  - The same "no steps, BlobNotFound, exactly 10 min" failure also comes with no disconnect at all (w9116, ffu-beast-2,
+    47 jobs from 2026-11-23 to 12-13, ffu PR #2245 gate job 151068903506 among them). In this case the listener gives a
+    new `Runner.Worker` only 30 s to take its job message. If the machine is loaded and the worker starts slowly, the
+    listener kills it and reports nothing to GitHub. GitHub fails the job when its 10-minute lock lapses. To recognize
+    it, look in the runner's `_diag/Runner_*.log` near the job's start time:
+    `Job request message sending for job <id> been cancelled, kill running worker`, 30 s after `Sending message of
+    length`. The line before it, `Successfully renew job ..., job is valid till <T>`, gives the job's end time <T> to
+    the second. The matching `Worker_*.log` stops after a few HostContext lines. To count the cases:
+    `grep -h "kill running worker" _diag/Runner_*.log | cut -c2-11 | uniq -c`.
+    The fix is `GITHUB_ACTIONS_RUNNER_CHANNEL_TIMEOUT=300` (the runner clamps it to 30..300 s). The FF Factory daemon
+    writes it into every Windows runner's `.env` and every macOS runner's plist (ff-factory #2247), then restarts each
+    idle listener once so it reads the new value. A runner whose `.env` lacks the line is not up to date yet. A job
+    already lost this way needs only a rerun (`gh run rerun --failed`).
 - **Dispatch the repeat.yml runs your PR links only after `ff-pr push`** (w3842, ffu #573). When `ff-pr push` merges
   origin/main in (only on a conflict, or with `--merge-base`; w7947), the head moves. Four ×50 runs at f8fb0d0 went stale when the merge brought in main's
   changes to `shard.rs`, `replica.rs` and `owner_term.rs`, and they were cancelled and dispatched again at c1d5253.
