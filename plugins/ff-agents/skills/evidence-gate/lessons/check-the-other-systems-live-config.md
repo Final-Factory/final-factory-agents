@@ -74,3 +74,26 @@ behind LothDesktop's four sandboxes while BEAST sat able to run them (w6685, wor
   words supports (`w6687 warn-only` lines on the request); the enforce stage drops them.
 - The Mac multiplayer-client guard (w3697) and a person's standing hold stay: they are capability and config facts, not
   copied lines.
+
+## A change beside a peer subsystem matches the peer's whole architecture (w9098, 2026-12-13)
+
+**Rule.** Before you implement a change alongside an existing peer subsystem (a second AI engine or provider, a parallel
+platform or mode, a sibling feature), read the peer's full end-to-end architecture: server events and pushes, refresh,
+error and limit paths, shared types, the client store, the UI and UX. Design the change to match those patterns, sharing
+the abstraction where that is clean, never a partial one-off bolted on. The architecture, the consistency of the design
+and the user experience are your responsibility as you make the change, not a reviewer's.
+
+**Why.** lothsahn, 2026-12-13 (w9098): "You should really look at the architecture of the system as you make changes and
+make sure things are built well and consistent. Please make sure it's your responsibility that as changes are made, you
+ensure good architecture, consistent design, and good user experience. Claude and Antigravity are just two separate AI
+engines--otherwise they should function the same". The trigger, `Final-Factory/ff-factory` `fb2a961`: Claude pushed live
+`usage`/`accounts` updates over `/ws` to open pages (`server/index.ts:4464-4466`, `web/src/store.ts:303-308`), while
+Antigravity (`server/agyAccounts.ts`) was added with no `/ws` broadcast and no `applyEvent` handler, so open pages stayed
+on "not fetched yet" or showed stale quota after a restart or refresh.
+
+**How to apply.**
+
+- List the peer's paths first (push, pull, refresh, error, limit, store, UI) and give the new subsystem each one, or
+  name the one it lacks and why, in the PR.
+- Differences between peers are the engine's own data only; behaviour and UX are the same.
+- Prefer one shared abstraction over a second copy; if you leave a gap, say so in the report, never ship it silently.
