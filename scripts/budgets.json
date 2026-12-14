@@ -20,16 +20,16 @@
   "plugins/ff-agents/skills/determinism-audit/SKILL.md": 23838,
   "plugins/ff-agents/skills/drive-game/SKILL.md": 34919,
   "plugins/ff-agents/skills/editor-ops/SKILL.md": 15843,
-  "plugins/ff-agents/skills/evidence-gate/SKILL.md": 13963,
+  "plugins/ff-agents/skills/evidence-gate/SKILL.md": 14015,
   "plugins/ff-agents/skills/evidence-gate/checklists/balance.md": 8713,
   "plugins/ff-agents/skills/evidence-gate/checklists/bench.md": 39546,
   "plugins/ff-agents/skills/evidence-gate/checklists/card.md": 1225,
   "plugins/ff-agents/skills/evidence-gate/checklists/crash-repro.md": 3062,
   "plugins/ff-agents/skills/evidence-gate/checklists/deck.md": 6884,
   "plugins/ff-agents/skills/evidence-gate/checklists/delete.md": 11279,
-  "plugins/ff-agents/skills/evidence-gate/checklists/done.md": 19931,
-  "plugins/ff-agents/skills/evidence-gate/checklists/ffbox-crash-pr.md": 8453,
-  "plugins/ff-agents/skills/evidence-gate/checklists/ffbox-desync-pr.md": 18976,
+  "plugins/ff-agents/skills/evidence-gate/checklists/done.md": 20695,
+  "plugins/ff-agents/skills/evidence-gate/checklists/ffbox-crash-pr.md": 9019,
+  "plugins/ff-agents/skills/evidence-gate/checklists/ffbox-desync-pr.md": 19578,
   "plugins/ff-agents/skills/evidence-gate/checklists/merge.md": 52569,
   "plugins/ff-agents/skills/evidence-gate/checklists/public-copy.md": 2851,
   "plugins/ff-agents/skills/evidence-gate/checklists/release.md": 8408,
@@ -60,7 +60,7 @@
   "plugins/ff-agents/skills/watch-video/SKILL.md": 45074,
   "plugins/ff-discord/agents/code-analyst.md": 3009,
   "plugins/ff-discord/agents/discord-answerer.md": 19444,
-  "plugins/ff-discord/agents/discord-dev-agent.md": 16209,
+  "plugins/ff-discord/agents/discord-dev-agent.md": 16901,
   "plugins/ff-discord/agents/discord-triager.md": 10265,
   "plugins/ff-discord/agents/scout.md": 1070,
   "plugins/ff-discord/skills/ask-claude/SKILL.md": 9329,
@@ -82,6 +82,6 @@
  "totals": {
   "skill descriptions": 14191,
   "role descriptions": 5939,
-  "evidence-gate lessons": 526287
+  "evidence-gate lessons": 528263
  }
 }

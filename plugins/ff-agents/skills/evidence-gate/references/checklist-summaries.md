@@ -7,7 +7,8 @@ Moved whole from evidence-gate SKILL.md (w8914); the skill's core says when to r
 - [Done](../checklists/done.md): before `DONE: wNNN` or saying a request is finished: merged, every
   check the brief's Done names, the steps after the merge, the `Learned:` line, your disk leftovers removed (builds, Captures, worktrees, player slots),
   labels and ids, and every quote copied from its source (`quote_check.py`, w1399); a player-facing fix's `Ships in:` and
-  `pre-1.0:` lines, every build claim from a run (`build_claim_check.py --done`, w1770).
+  `pre-1.0:` lines, every build claim from a run (`build_claim_check.py --done`, w1770), and every FF1 bugfix's `FFU:`
+  check and fix line (w9165).
 - [Delete](../checklists/delete.md) (w896): before any remove on a machine's disk, a clean-up above all: every path strictly inside
   the worker install folder (`$FF_WORKER_ROOT`); outside it you measure and report sizes and list what writes there, whatever
   the brief says. On Windows (w1755) you read, measure and delete only on the install folder's drive, never C:. Helpers on C: (w6598) are the
