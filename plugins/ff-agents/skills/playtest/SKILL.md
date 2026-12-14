@@ -112,7 +112,7 @@ python scripts/nightly/player_slots.py launch --detach "<build>/finalfactory.exe
   -ffSoloNewGame my-seed -ffSoloFlatMap true -ffSoloQuitAfterSeconds 3600 -logFile <tmp>/player.log
 ```
 
-Then wait until `GET /v1/snapshot/minimap` answers 200 without "unavailable" (snapshot/player answers at the title menu, w9184).
+Then wait until `/v1/snapshot/minimap` lacks "unavailable" (snapshot/player answers at the title menu, w9184).
 `-ffSoloLoad <save>` loads a save instead (`NightlySoloBootstrap`; the game repo's
 `specs/w884-one-tutorial/play_normal_tutorial.py` and `ffd.py` drive a player this way).
 
