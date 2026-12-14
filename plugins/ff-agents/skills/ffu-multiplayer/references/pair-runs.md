@@ -49,3 +49,13 @@ Traps measured in w9211 (lothdesktop + biscuit, ffu PR #2315 2093572d, 2026-12-1
   you blame the code.
 - Never `wait $PID` on a follower or shard without a limit: a SIGSTOPped process blocks `wait` forever (w9211's kill
   case never restarted its shard). Poll `kill -0 $PID` with a deadline, then `kill -CONT` and `kill -TERM` it.
+- Bench quiet hits Windows shards too, and an xlarge Windows leg (lothdesktop) cannot shield itself: the harness
+  refuses an exclusive bench ticket there (w1969, "call timed_place first"). In w9211 two exclusive tickets granted
+  mid-run (w9208 at 22:55Z, w8880 at 23:37:54Z) suspended shard 0 and lost case 2c and the end of case 2d. Before you
+  arm, wait until the machine's bench lock (the bench queue's `status`) shows no exclusive ticket holding or waiting,
+  and log that status line every 20 s through the run, so a lost case can be matched to a grant.
+- A suspended Windows shard looks hung, not dead: its tick trace stops, `control ... stop` never answers, and the
+  process used under 1 s of CPU. PowerShell `(Get-Process -Id <pid>).Threads | Group-Object WaitReason` reads
+  `Suspended` on every thread. Meanwhile its OS still accepts the peer's dials, so the other host's restarted shard
+  piles up connections in CloseWait (about 130 in w9211's case 2c), never gets a hello, and parks the link after 1024
+  ticks. That is the bench queue, not the PR; end the shard with `ff-leftovers end` and rerun.
