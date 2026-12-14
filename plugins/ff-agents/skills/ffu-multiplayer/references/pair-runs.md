@@ -34,3 +34,18 @@ Traps measured in w9152 (biscuit + beast, ffu PR #2267 97fd6fd2, 2026-12-14):
 - A `message_pair` message can arrive minutes late. Set a start time at least 8 minutes ahead and arm only on the
   other leg's explicit ack: w9152 lost a run when the host started at the old time and the other leg at the new one
   (the host's owner halted alone at loose tick 1024, its kill hit before the peer existed).
+
+Traps measured in w9211 (lothdesktop + biscuit, ffu PR #2315 2093572d, 2026-12-14):
+
+- On a big computer (biscuit) another session's exclusive bench ticket runs "bench quiet", which SIGSTOPs every
+  other session's build-tool processes, ffu-server shards and followers included, for the whole ticket. Tickets
+  t00000483/t00000484 (w8878) froze shard 1 for 32 s instead of a planned 20 s `kill -STOP` (own_delay_max_ms 32349),
+  held its follower stopped 7.5 min (every probe line stamped at the ticket's end), and stopped the shard 13 s
+  before a kill case's SIGKILL: both cases void. A leg on a big computer asks `mcp__machine__timed_place`
+  (same_machine) and holds its own exclusive ticket (`bench_queue.py timed --minutes 30` in the background) across
+  its cases. The 30 minutes start at the grant, which can come early: queue first, then set the case times with the
+  other leg from the grant's "held until HH:MMZ" so every case ends inside it (w9211 re-timed both cases to fit).
+- When a follower gap or own_delay is longer than the pause you made, grep the daemon log for "bench quiet" before
+  you blame the code.
+- Never `wait $PID` on a follower or shard without a limit: a SIGSTOPped process blocks `wait` forever (w9211's kill
+  case never restarted its shard). Poll `kill -0 $PID` with a deadline, then `kill -CONT` and `kill -TERM` it.
