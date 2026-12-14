@@ -38,5 +38,10 @@ player's log still said `focused=True`.
 - When you plan a pair check on lobbies, the host form or the Lobby Browser, put every leg on a machine with an
   unlocked interactive session and a real-input driver. Unlocking is a person's act on their own Mac, so another
   machine is the usual way out.
+- **A leg that warps or clicks the real cursor never runs on a Mac a person is using** (w9198, 2026-12-14: an
+  unattended job's cursor lock threw Ben's m5 cursor across his screen while he worked). `CGWarpMouseCursorPosition`
+  and global `CGEventPost` move the one shared cursor. Before such a leg, read the person's idle time
+  (`CGEventSourceSecondsSinceLastEventType(.combinedSessionState, .init(rawValue: ~0)!)`, read-only). Under 10 minutes,
+  run the leg on another machine or wait. Never take the cursor from a person mid-use. m5 is Ben's own desk Mac.
 - To find the window, use `CGWindowListCopyWindowInfo` for the player's pid. The bounds are in points: on a Retina
   Mac, divide the screenshot's pixels by 2 and add the title bar, which was 28 pt in w2460.
