@@ -106,7 +106,7 @@ One file each under `lessons/`: the rule, why (the incident, dated), how to appl
 - [lessons/verify-ui-with-full-content-like-a-player.md](lessons/verify-ui-with-full-content-like-a-player.md): Every screen and sub-view in a late-game save, whole (w718).
 - [lessons/a-ui-change-leaves-the-rest-of-the-screen-as-it-was.md](lessons/a-ui-change-leaves-the-rest-of-the-screen-as-it-was.md): A layout census before and after with the whole HUD up (Ben, w742, w894).
 - [lessons/say-done-per-request.md](lessons/say-done-per-request.md): `DONE: wNNN` only when every step of the request is finished, post-merge steps included (w419).
-- [lessons/a-fix-pr-names-its-reports.md](lessons/a-fix-pr-names-its-reports.md): A `Discord:` line and a `Report: <id>` line per report it fixes (w436 / #1076).
+- [lessons/a-fix-pr-names-its-reports.md](lessons/a-fix-pr-names-its-reports.md): A `Discord:` line and a `Report: <id>` line per report it fixes (w436 / #1076); every FF1 bugfix also checks and fixes FFU (w9165).
 - [lessons/no-human-time-estimates.md](lessons/no-human-time-estimates.md): Size work by scope or measured agent time (w545; Ben: "stop giving human time estimates").
 - [lessons/a-person-wait-is-declared-not-polled.md](lessons/a-person-wait-is-declared-not-polled.md): Call `waiting_on_person` and end the turn naming who and what (w665).
 - [lessons/research-the-route-before-you-say-cant.md](lessons/research-the-route-before-you-say-cant.md): Research the route before "I can't" or "you do it" (w935, w1287).

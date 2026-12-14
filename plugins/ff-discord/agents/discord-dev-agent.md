@@ -196,6 +196,14 @@ pipeline) stays out of scope. The full procedure is the `ff-agents:ci-release` s
 8. **Report back** to the driver with the full technical detail: what you traced, what you
    changed (file:line), what you verified (with evidence, not just "passed"), the branch name,
    and the PR URL — or, if you stopped early, exactly why and what's needed to unblock it.
+9. **Every FF1 bugfix checks and fixes FFU too (lothsahn, 2026-12-14, w9165).** After fixing a
+   bug in FF1 (`Final-Factory/FinalFactory`), verify the bug does not exist in FFU
+   (`Final-Factory/ffu`, by play or test where FFU has the feature) and fix it there in its own
+   PR, porting missing FF1 systems as needed (or hand up a follow-up when that port is big).
+   Include an `FFU:` line in your report naming the FFU PR, why FFU is unaffected, or the
+   follow-up. On the FFBox build server (where the container holds only the FF1 tree), include
+   an `FFU:` note in your `pr_body` and `summary` naming the affected system/mechanic so the
+   validating worker checks and fixes FFU too.
 
 ## Standing git safety (same as every other Claude Code session in this repo)
 

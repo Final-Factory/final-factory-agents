@@ -121,3 +121,30 @@ Max. Asked whether they should keep doing it, lothsahn answered, 2026-10-31 (w27
 - A save, a log or a repro step you need is a blocker in your report (what you need, from which thread, why), with a
   `wNNN: still open:` line; the orchestrator decides whether anyone asks the reporter, and how.
 - FFBox's own turns (its replies to a player who wrote to it, its merge notices) are FFBox's, not a worker's post.
+
+## Every FF1 bugfix checks and fixes FFU too (w9165, 2026-12-14)
+
+**Rule.** Every agent that fixes a bug in Final Factory (FF1, `Final-Factory/FinalFactory`) — FF Factory workers,
+FFBox fix containers, and intake workers — must also verify the bug does not exist in Final Factory Universe (FFU,
+`Final-Factory/ffu`) and fix it there too:
+
+- After the FF1 fix, check `Final-Factory/ffu` for the same bug (by play or test where FFU has the feature) and fix
+  it there in its own PR.
+- If the FF1 systems the fix needs have not yet been ported to FFU, port them as well. When that port is big, hand
+  it up as a follow-up request (`hand_up_requests`) rather than holding the FF1 fix.
+- Every FF1 bugfix report carries an `FFU:` line naming one of:
+  - the FFU PR (`FFU: ffu PR #<n>`),
+  - why FFU does not have the bug (`FFU: not affected: <why, checked by play/test/code>`), or
+  - the follow-up filed to port the missing systems (`FFU: follow-up handed up (<wNNN or title>) to port <systems>`).
+
+**Why.** lothsahn, 2026-12-14 (w9165): "Every bug that you get to fix on FF1, please verify the bug doesn't exist on FFU and fix it there too.  If the systems needed to make this work haven't yet been ported from FF1 to FFU, please do those as well.  Make this a rule you follow for all future FF1 bugfixes".
+
+**How to apply.**
+
+- Check FFU in an `ffu-slot` (`eval "$(ffu-slot take --branch <branch>)"`), run the matching test or play check
+  where FFU has the feature, and open and merge the FFU PR on green CI.
+- If an FF1 fix container cannot access `Final-Factory/ffu` (for example FFBox's fenced `ffdiagnose` container),
+  state the affected FF1 system and mechanic in an `FFU:` note in `pr_body` and `summary` so the FF Factory worker
+  that validates and merges the FF1 PR performs the FFU check and fix.
+- Checklist lines: [done](../checklists/done.md) (8b), [FFBox crash PRs](../checklists/ffbox-crash-pr.md) (6), and
+  [FFBox desync PRs](../checklists/ffbox-desync-pr.md) (5).

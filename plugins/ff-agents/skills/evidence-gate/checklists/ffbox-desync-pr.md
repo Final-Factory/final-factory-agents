@@ -227,3 +227,10 @@ of 1.2 ms; about 280 runs would resolve it). Then:
 Through the PR, once CI is green (open one from the `ffbox/*` branch when FFBox opened none: a
 branch gets CI only through a PR). No "fixed" or "merged" post to the reporter anywhere: FFBox sees
 the merge and tells its thread. The PR keeps any `Discord: <thread url>` line.
+
+- [ ] **Check FFU (`Final-Factory/ffu`) for the same bug** (lothsahn, 2026-12-14, w9165): after the FF1 fix, verify
+      the bug does not exist in FFU (by play or test where FFU has the feature) and fix it there in its own PR,
+      porting missing FF1 systems as needed (or hand up a follow-up via `hand_up_requests` when the port is big).
+      Put an `FFU:` line in your DONE report naming the FFU PR, why FFU is unaffected (e.g. FF1 report writer only),
+      or the follow-up
+      ([lesson](../lessons/a-fix-pr-names-its-reports.md#every-ff1-bugfix-checks-and-fixes-ffu-too-w9165-2026-12-14)).
