@@ -95,7 +95,7 @@ The lessons of kinds, hash parts, snapshot sections and fixtures: [references/si
   merges main in only on a conflict (`--merge-base` when you need main's new code). A semantic clash that slips past
   your PR's run is caught by main's batch and its `culprit` ([lesson](../evidence-gate/lessons/merge-your-own-pr.md#merge-main-into-your-pr-branch-only-on-a-conflict-w7947-2026-12-03)).
 - Before every push, run `ci_local.sh` (section 2) until it prints no `FAIL` (w4917), and the row checks by hand
-  (`row_numbers.py check`, `check_row_docs.py check --body-file <body file>`, section 2's lint block): CI runs those in
+  (`row_numbers.py check`, `check_row_docs.py check --base origin/main --body-file <body file>`; without `--base` it dies on a TypeError in `pr_base(None)`, w9151, section 2's lint block): CI runs those in
   the gate job, which `ci_local.sh` does not.
 - Merge on green: `gh pr merge <n> -R Final-Factory/ffu --merge --match-head-commit <sha>`. "Not mergeable" means
   another PR touched the same lines (now mostly code lists: `Kind` arms, op encode/decode, `SECTIONS`): `git merge origin/main`, keep both sides, push, wait for CI

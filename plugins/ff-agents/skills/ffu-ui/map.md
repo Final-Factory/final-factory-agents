@@ -19,3 +19,16 @@ Read before changing the full map's panels or markers (moved out of SKILL.md for
   a marker drawn as a world quad (`Quad::skull` in the scene) never showed in a real window. w8963's death skull draws
   as `Mark` rows in `ffu_ui::map::draw` (`death_skull::map_marks`, from a `Scan` field the client fills once a sim
   second). Check a new map marker in a real window both zoomed in and zoomed out past the world.
+
+## Site icons on the maps: FF1's arrangement, its asleep look, its filters (w9151)
+
+- **A portal is lit by `Portal.activated`** (FF1's `ActivatableStructure.Activated`), an obelisk by its terrain
+  (`LUMINAE_OBELISK_ACTIVATED`), never by a name: a portal a player named while it slept stays dim.
+- **A crowd on the square minimap keeps FF1's arrangement.** The square minimap fits the whole sector, so a base's four
+  sites (two portals north of two obelisks) fall into a few pixels. w9151 took four ui-critic rounds: one merged blob
+  (BROKEN), one icon per kind (a wake changed its kind), a row of all sites (BROKEN: "loses FF1's arrangement, portals
+  above obelisks"). What passed: spread the crowd around its mean centre by the smallest factor that separates every
+  pair (`ffu-ui` `minimap::sites`), so north stays north and west stays west. Tile y grows up the map and pixel y down
+  (`Fit::to_map`): a test that asserts "above" compares pixel y the other way round.
+- **A filter still**: `ffu --start <snap> --map --still out.png --press map.filter.<id>` toggles a map filter before the
+  still; `FFU_SETTINGS_FILE` does not reach a map still. FF1's filters hide only the big map's icons, never the minimap's.
