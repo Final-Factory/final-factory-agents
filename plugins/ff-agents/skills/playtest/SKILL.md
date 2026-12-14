@@ -112,10 +112,7 @@ python scripts/nightly/player_slots.py launch --detach "<build>/finalfactory.exe
   -ffSoloNewGame my-seed -ffSoloFlatMap true -ffSoloQuitAfterSeconds 3600 -logFile <tmp>/player.log
 ```
 
-Then wait until the world is loaded before the first command: `GET /v1/snapshot/minimap` answers 200 without
-"unavailable". `/v1/snapshot/player` (and `observe.state|player`) answer 200 while a `-ffSoloNewGame` player still
-sits at the title menu: w9184 (beast, 2026-12-14) waited on that, and its first chain drove the title menu (setup
-refused, the leg void).
+Then wait until `GET /v1/snapshot/minimap` answers 200 without "unavailable" (snapshot/player answers at the title menu, w9184).
 `-ffSoloLoad <save>` loads a save instead (`NightlySoloBootstrap`; the game repo's
 `specs/w884-one-tutorial/play_normal_tutorial.py` and `ffd.py` drive a player this way).
 
