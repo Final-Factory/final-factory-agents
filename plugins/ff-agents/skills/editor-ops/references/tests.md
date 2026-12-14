@@ -58,6 +58,8 @@ to its pull request. For #1137's change the selection ran in 75 s against 376 s 
   `category_names` beside its exact name.
 - Pass `test_names`, never regex `group_names`. One class through a regex took the job 16.6 s
   against 4.0 s by exact name, and regex runs held the main thread for minutes (measured).
+  Each name is fully qualified (`Tests.Multiplayer.Settings.ResearchQueueOpTests`): a short class name
+  (`ResearchQueueOpTests`) matched 0 tests (w9184, beast, 2026-12-14).
 - Give `run_tests` an `init_timeout` of 120000. A call that answers "Timeout receiving Unity
   response" may still have queued the run: poll `get_test_job`, or wait for the editor log's
   "Restored Interaction Mode after test run", before asking again, or the runs stack up.
