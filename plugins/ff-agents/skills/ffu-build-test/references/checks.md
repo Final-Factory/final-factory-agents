@@ -122,6 +122,7 @@ cargo run --release -p ffu-headless -- hashcheck --golden golden/hashcheck.txt
 cargo run --release -p ffu-headless -- crosscheck --threads 1,4,16 --golden golden/crosscheck
 ```
 
+- **`check_row_docs.py check` needs `--base`** (w9151): without it, it dies on a TypeError in `pr_base(None)`.
 - **Run the whole lint block before every push, `check_row_docs.py` included** (w4510; `ci_local.sh` runs the rest,
   not `row_numbers.py check` or `check_row_docs.py check`, which CI runs in the gate job). It needs only python and git on
   Windows, macOS and Linux; no CI-only tool. It enforces docs/PLAN.md "Taking a row": a row's status or new row goes in
