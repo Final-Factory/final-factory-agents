@@ -66,18 +66,7 @@ bash "$FF_SKILLS/ffu-build-test/ci_local.sh" [PR] [BODY_FILE]   # Codex/no FF_SK
 #   --list prints the plan; --jobs check-oracle runs named jobs only (comma-separated)
 ```
 
-- **Start it with `run_in_background` and `timeout` 7200000** (w9145, lothdesktop, measured): the test job took 23 min and
-  its WARP goldens 37 min more, and the default 30 min background limit killed the first run mid-test. A killed run
-  printed no `exit`; rerun the unfinished job alone (`--jobs test`).
-- **Only it shows a new GPU test missing from `test_suites.txt`** (w9048, w9145): a plain `cargo test` passes it, the
-  parallel run fails it under `FFU_FORBID_GPU` (rerun alone too). Add its `gpu-fast` row with the test and run
-  `python3 tools/ci-runners/test_suites.py check` ([references/ci-runners.md](references/ci-runners.md)). A failed
-  step's whole log is `$TMPDIR/step-<step>.log`; grep it for `panicked`.
-- **`ff-pr push` refuses a slot on a detached HEAD** (a branch another slot had, w9145): `git push origin
-  HEAD:<branch>`, `gh pr create -R Final-Factory/ffu --base main --head <branch>`, and on green
-  `gh pr merge <n> -R Final-Factory/ffu --merge --match-head-commit <sha>`.
-
-The rest of this section (which jobs it runs, its output, the same steps by hand, the lint block, crosscheck,
+The rest of this section (jobs, its 1 h run, output, the steps by hand, GPU rows, the lint block, crosscheck,
 goldens, fuzzing): [references/checks.md](references/checks.md).
 
 ## 3. The rules a sim change keeps

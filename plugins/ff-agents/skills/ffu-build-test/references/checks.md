@@ -278,3 +278,13 @@ cargo run --release -p ffu-headless -- crosscheck --threads 1,4,16 --golden gold
   #853). `cargo test --release --workspace` fails ffu-sim's `*_is_caught_in_a_debug_build` tests (they need
   `debug_assertions`), and cargo then stops before the later crates, so most of the suite never runs (110 of 178
   targets ran on biscuit). Add `--no-fail-fast` and count those 3 as expected, or run in debug as CI does.
+
+## ci_local's run time, and what only it catches (w9145, lothdesktop, measured)
+
+- Start it with `run_in_background` and `timeout` 7200000: the test job took 23 min and its WARP goldens 37 min more,
+  and the default 30 min background limit killed the first run mid-test. A killed run prints no `exit`; rerun the
+  unfinished job alone (`--jobs test`).
+- A new test that takes a GPU adapter passes a plain `cargo test` and fails the parallel run under `FFU_FORBID_GPU`
+  (its rerun alone too) until `tools/ci-runners/test_suites.txt` lists it in `gpu-fast`; then run
+  `python3 tools/ci-runners/test_suites.py check` (w9048 and w9145 both hit it; references/ci-runners.md). A failed
+  step's whole log is `$TMPDIR/step-<step>.log`: grep it for `panicked`.
