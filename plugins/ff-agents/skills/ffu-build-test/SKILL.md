@@ -66,7 +66,7 @@ bash "$FF_SKILLS/ffu-build-test/ci_local.sh" [PR] [BODY_FILE]   # Codex/no FF_SK
 #   --list prints the plan; --jobs check-oracle runs named jobs only (comma-separated)
 ```
 
-The rest of this section (which jobs it runs, its output, the same steps by hand, the lint block, crosscheck,
+The rest of this section (jobs, its 1 h run, output, the steps by hand, GPU rows, the lint block, crosscheck,
 goldens, fuzzing): [references/checks.md](references/checks.md).
 
 ## 3. The rules a sim change keeps

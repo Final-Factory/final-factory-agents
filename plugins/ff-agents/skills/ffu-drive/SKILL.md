@@ -133,11 +133,7 @@ copy left out the ship (all measured). What worked was a dxcam full-screen grab 
    `--still` and the F12 offscreen shot leave out the narrator's subtitle, so a subtitle check needs this live grab
    (all measured).
 
-**Windowed fps A/B** (a change only the window draws, such as our ship): run `ffu --size 1920x1080 --seconds 60` with a
-fresh `--saves` folder per leg. At exit the window prints one stats line, `{"mode":"window","adapter":...,"fps":...,
-"frame_ms":{"mean","p50","p95","p99","max"}}`; grep `^{"mode":"window"` from its log. `--frames N --stats` is offscreen
-and draws no ship. Interleave the legs (before, after, after, before) under one exclusive bench ticket. On a busy
-xlarge computer the rounds drift: in w7621 both sides lost 10-16 fps from round 1 to round 2 (measured).
+**Windowed fps A/B, a ground shadow, an own world from a snap:** [references/window-checks.md](references/window-checks.md).
 A `window_shot.ps1` call takes about 5 s, so a dozen stills need about a minute of window. Copy `ffu.exe` to a name of your own (`ffu-wNNN.exe`) and pass
 `-ProcessName ffu-wNNN`, so the grab never picks another sandbox's `ffu` window. Stills of `ffu --world --window` need
 a zoomed-out view (`--view x,y,8`): a world:N:2:3 station keeps its buildings in a strip at one corner, so the default

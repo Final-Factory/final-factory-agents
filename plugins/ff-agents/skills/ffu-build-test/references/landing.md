@@ -207,3 +207,9 @@ Moved whole from ffu-build-test SKILL.md (w8914); the skill's core says when to 
   (ffu #397). When the request's merge rule is the `ci` workflow green on Linux and Windows, check that workflow's jobs
   (`gh run view <ci run> --json jobs`) and merge with `gh pr merge <n> -R Final-Factory/ffu --merge
   --match-head-commit <sha>`; the repeat's result is the request's own done-criterion, reported as such.
+
+## `ff-pr push` refuses a slot on a detached HEAD (w9145)
+
+A branch another slot had comes detached at its tip, and `ff-pr push` has no branch to push. Push with
+`git push origin HEAD:<branch>`, open with `gh pr create -R Final-Factory/ffu --base main --head <branch>`, and on green
+merge with `gh pr merge <n> -R Final-Factory/ffu --merge --match-head-commit <sha>`.
