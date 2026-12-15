@@ -417,7 +417,7 @@ words (<=200 chars), gives one `about`/`what_changed` line, captions every publi
 what to look at and which side is which (`stills: [{ path, look_at, sides }]`), and states each option's `changes` +
 `cost` (with basis, or `"not measured"` / `"no change"`). No machine paths, files, code, jargon or bare ids.
 
-**Why.** Four corrections: w3596 (11-08: "What am I approving?"), w7355 (12-01: "What is this question about?"), w9137
+**Why.** Four corrections: w3596 (11-08: "What am I approving?"), w7355 / PR #1785 (12-01: "What is this question about?"), w9137
 (12-13: "make sure each card gives me only what you think I need"), and w9238 (12-15, on w9233: "This is an example of
 how i can't make a decision from a card"). Card #231359 passed w9137's wording check but bundled 2x smoothing + 2048
 shadows (*"Ship smoothing, keep the old shadows"*), gave no look-at/side cues on 7 stills, and omitted AA cost (#231335
