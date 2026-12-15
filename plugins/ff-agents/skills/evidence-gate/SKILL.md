@@ -108,7 +108,7 @@ One file each under `lessons/`: the rule, why (the incident, dated), how to appl
 - [lessons/say-done-per-request.md](lessons/say-done-per-request.md): `DONE: wNNN` only when every step of the request is finished, post-merge steps included (w419).
 - [lessons/a-fix-pr-names-its-reports.md](lessons/a-fix-pr-names-its-reports.md): A `Discord:` line and a `Report: <id>` line per report it fixes (w436 / #1076); every FF1 bugfix also checks and fixes FFU (w9165).
 - [lessons/no-human-time-estimates.md](lessons/no-human-time-estimates.md): Size work by scope or measured agent time (w545; Ben: "stop giving human time estimates").
-- [lessons/a-person-wait-is-declared-not-polled.md](lessons/a-person-wait-is-declared-not-polled.md): Call `waiting_on_person` and end the turn naming who and what (w665); check the person's other chats before asking (w9232).
+- [lessons/a-person-wait-is-declared-not-polled.md](lessons/a-person-wait-is-declared-not-polled.md): Declare waits (w665); check other chats (w9232); one decision, still cues, option costs (w9238).
 - [lessons/research-the-route-before-you-say-cant.md](lessons/research-the-route-before-you-say-cant.md): Research the route before "I can't" or "you do it" (w935, w1287).
 
 ## Adding a lesson: before every DONE
