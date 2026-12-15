@@ -100,6 +100,12 @@ holds, or the report says what is left instead of DONE.
    side-by-side stills and the critic's verdict, or "not played beside FF1: <what stays open>" and no DONE. A code read,
    a headless or agent-API run, or a watcher still with no ship is not that ([visual list](visual.md) 5p,
    [lesson](../lessons/visual-fixes-are-verified-by-looking.md#ffu-matches-ff1-only-when-a-worker-has-played-both-w7584-w7588-w7589)).
+7b. **A controls, menu or interaction-flow change names one end-to-end leg per input** (w102, w103, w104). The
+   person's whole flow was driven with each pad kind, the keyboard and the mouse, by scripted input through the app's
+   real input path or a recorded run. Per leg: the input log lines showing each press reached what it moves (camera,
+   tab, option, shot) and a still or clip per step; else "not driven with <input>: <what stays open>" and no DONE. A
+   launch log, a still of the screen, unit tests or a pass that only opens menus is not that
+   ([lesson](../lessons/verify-ui-with-full-content-like-a-player.md#a-controls-change-is-driven-end-to-end-with-every-input-the-user-has-w102-w103-w104-2026-12-15)).
 8. **Tests tagged right** (w1690). A new or touched test that asserts on time carries `[Category("Performance")]` and
    asserts nothing functional; a functional test does not carry it. A mis-tagged or mixed test you met is fixed in this
    change or its own small PR, a mixed one split so its functional asserts keep running in CI

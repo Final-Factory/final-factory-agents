@@ -20,14 +20,14 @@
   "plugins/ff-agents/skills/determinism-audit/SKILL.md": 23838,
   "plugins/ff-agents/skills/drive-game/SKILL.md": 34919,
   "plugins/ff-agents/skills/editor-ops/SKILL.md": 15843,
-  "plugins/ff-agents/skills/evidence-gate/SKILL.md": 14069,
+  "plugins/ff-agents/skills/evidence-gate/SKILL.md": 14116,
   "plugins/ff-agents/skills/evidence-gate/checklists/balance.md": 8713,
   "plugins/ff-agents/skills/evidence-gate/checklists/bench.md": 39546,
   "plugins/ff-agents/skills/evidence-gate/checklists/card.md": 1225,
   "plugins/ff-agents/skills/evidence-gate/checklists/crash-repro.md": 3062,
   "plugins/ff-agents/skills/evidence-gate/checklists/deck.md": 6884,
   "plugins/ff-agents/skills/evidence-gate/checklists/delete.md": 11279,
-  "plugins/ff-agents/skills/evidence-gate/checklists/done.md": 20695,
+  "plugins/ff-agents/skills/evidence-gate/checklists/done.md": 21418,
   "plugins/ff-agents/skills/evidence-gate/checklists/ffbox-crash-pr.md": 9019,
   "plugins/ff-agents/skills/evidence-gate/checklists/ffbox-desync-pr.md": 19578,
   "plugins/ff-agents/skills/evidence-gate/checklists/merge.md": 52569,
@@ -82,6 +82,6 @@
  "totals": {
   "skill descriptions": 14191,
   "role descriptions": 5939,
-  "evidence-gate lessons": 530144
+  "evidence-gate lessons": 534187
  }
 }
