@@ -410,28 +410,24 @@ one option per card, for all my cards please".
 - The `[needs you]` relay lists them as `Card n of m`, the answered ones marked; never copy a card with `ask_person`
   (w6813 refuses it).
 
-## A card stands on its own: plain, short, no internals (w7369, 2026-12-01; w9137, 2026-12-13)
+## A card stands on its own: plain, short, one decision, cues, costs (w7369, w9137, w9238)
 
-**Rule.** Every decision card (`ask_person`, `waiting_on_person`, `decide_work ask`, relayed `[needs you]`) carries
-only what the person needs to decide, in plain short words:
-- one plain question sentence (<=180 chars);
-- why it matters in one plain line (`about`, w7369) for someone who has read nothing about it;
-- 2–4 short answers in the person's voice, each with its consequence in a line (recommended marked);
-- no file names, paths, code identifiers, internal jargon or bare ids (an id is fine with its plain meaning beside it).
-  Detail stays on the request.
+**Rule.** Every decision card (`ask_person`, `waiting_on_person`, `decide_work ask`) asks ONE decision in plain short
+words (<=200 chars), gives one `about`/`what_changed` line, captions every published `/srv/fff/review/...` still with
+what to look at and which side is which (`stills: [{ path, look_at, sides }]`), and states each option's `changes` +
+`cost` (with basis, or `"not measured"` / `"no change"`). No machine paths, files, code, jargon or bare ids.
 
-**Why.** Three corrections: w3596 (2026-11-08: "What am I approving?"), w7355 / PR #1785 (2026-12-01: "What is this
-question about?"), and w9137 (2026-12-13: "These cards are still complex. Can you make sure each card gives me only
-what you think I need to make a decision and communicate it to you?"). Adding context after w7369 made cards longer and
-more technical (Card #228311 named `shell-group TSV records` and `leftovers.ts`; w5616 asked to switch `the per-slot
-fence from warn-only to enforcing`).
+**Why.** Four corrections: w3596 (11-08: "What am I approving?"), w7355 / PR #1785 (12-01: "What is this question about?"), w9137
+(12-13: "make sure each card gives me only what you think I need"), and w9238 (12-15, on w9233: "This is an example of
+how i can't make a decision from a card"). Card #231359 passed w9137's wording check but bundled 2x smoothing + 2048
+shadows (*"Ship smoothing, keep the old shadows"*), gave no look-at/side cues on 7 stills, and omitted AA cost (#231335
+also used `F:/...` paths so no stills showed). Splitting into two cards (#231375 AA, #231377 shadows) with cues and
+costs let lothsahn approve both in seconds.
 
-**How to apply.**
-- FF Factory enforces `aboutProblem`, `answersProblem`, and `cardClarityProblem` (`shared/cardContext.ts`) on
-  `ask_person`, `waiting_on_person`, and `decide_work ask`: it refuses missing/thin `about`, empty consequences,
-  questions >180 chars, consequences >200 chars, file names/paths, code identifiers, curated jargon (`daemon`,
-  `per-slot`, `warn-only`, `shell-group`, `TSV`, `ffu-lint`, `PR gate`), and bare ids.
-- Read only the card (no chat/ledger): translate internals into user impact first.
+**How to apply.** Use structured fields (`what_changed`, `stills`, `changes` + `cost`). FF Factory enforces
+`cardClarityProblem`, `cardReviewProblem` (local paths, bundled decisions, still cues, option costs), a `haiku`
+reader-critic (`server/cardCritic.ts`), visible still captions, and ask-back rate tracking (`cardQualityStats`). See
+[checklists/card.md](../checklists/card.md).
 
 ## Check the person's other chats before asking (w9232, 2026-12-14)
 
