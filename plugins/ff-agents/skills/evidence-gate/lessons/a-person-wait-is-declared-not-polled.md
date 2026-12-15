@@ -432,3 +432,15 @@ fence from warn-only to enforcing`).
   questions >180 chars, consequences >200 chars, file names/paths, code identifiers, curated jargon (`daemon`,
   `per-slot`, `warn-only`, `shell-group`, `TSV`, `ffu-lint`, `PR gate`), and bare ids.
 - Read only the card (no chat/ledger): translate internals into user impact first.
+
+## Check the person's other chats before asking (w9232, 2026-12-14)
+
+**Rule.** Before calling `ask_person`, check the person's other orchestrator chats (their All projects / master chat and every per-project cell chat) with `other_chat_asks` for an open card, a recently answered or closed card, or an active standing timer on the same question or request. If another chat already has an answer or a standing timer, relay it instead of asking again.
+
+**Why.** On 2026-12-14, lothsahn's All projects (master) orchestrator twice asked him a card that his Final Factory project orchestrator had already asked or settled:
+- **Card #1588** (biscuit kernel-gated fence, w9186): asked about the Linux kernel gap after the Final Factory chat had already settled it (card #142238 / #142621) and watched it with a monthly timer (`t-72003c45`). lothsahn: "I thought I said that all the biscuit stuff that waits on the kernel check is something you check periodically and you never bug me again. Don't you have a timer for that? Why do I have a card?"
+- **Card #1765** (2 GB GPU Low quality, w9171): asked whether 2 GB graphics cards should start on Low quality while the Final Factory chat already had an open card on w9171 (#229677) and later asked the same question (#230557). lothsahn: "Answered in another card".
+
+**How to apply.**
+- Call `other_chat_asks` (with an optional `query` for the topic or request id) before calling `ask_person`.
+- FF Factory enforces this in `ask_person` (`shared/crossChatAsk.ts`, `ff-factory#2271`): it compares the candidate card against the person's open cards, recently answered/closed cards (30-day window), and active standing timers across all of their other chats (local sibling chats + remote project cells) by request id or text similarity, and refuses duplicates naming which chat and card/timer matched so the orchestrator can relay it instead.
