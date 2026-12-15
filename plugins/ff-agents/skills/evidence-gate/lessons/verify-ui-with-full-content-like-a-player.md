@@ -552,3 +552,46 @@ real input, it found four problems the op run could not see:
   it, and that line comes out with the fix.
 - The runs are real time against a 20 UPS server: on a badly overloaded machine (load average 50+ on 16 cores) the
   window falls behind its server. Run the scripts one at a time, and give server round trips `timeout 60s`.
+
+## A controls change is driven end to end with every input the user has (w102, w103, w104, 2026-12-15)
+
+**Rule.** A change to controls, menus or an interaction flow is not done until the person's whole flow has been driven
+end to end with every input they have: each pad kind (Xbox, PlayStation, a Deck), the keyboard and the mouse. Drive it
+by scripted input or a recorded run. For each input, the input log shows each press reaching the thing it should move
+(the camera turned, the tab changed, the option was picked, the shot was taken), with a still or a clip of each step.
+"Driven" means the path the person's device takes, from the lowest layer the code owns. A pad's raw reports fed
+through the app's own reader count. A generic gamepad key injected above that reader proves only the code above it.
+A launch log ("controller connected"), a still of the screen, unit tests, a code read and a pass that only opens each
+menu are not proof that a control works. An input nobody could drive is reported "not driven with <input>: <what
+stays open>", never "works".
+
+**Why: two corrections from Cassidy (the production's contact on Lens Scout), both by voice, 2026-12-15.**
+- **w102 (PS5 DualSense support in Lens Scout).** The build machine (BEAST) had no DualSense. The change was checked
+  there with unit tests, stills and a code read of the stick path. Build 832dac1 was then installed on Cassidy's PC and
+  reported as running and finding the pad. The basis was the launch log's `DualSense connected over USB` and a
+  dashboard still with a "PS5 controller" chip. Every control was left for Cassidy to try. Cassidy said: "The
+  controller is not working properly. Some things work, but then none of the camera movements worked. I couldn't take
+  a screenshot with R2." Buttons reached the app, but the sticks never moved the camera. R2 was never the shot button
+  in the build (Cross was). A walk of the flow as Cassidy does it would have shown that before Cassidy did.
+- **w103 (dolly track) and w104 (keyboard and mouse in the menus).** Both were shown with stills of each step and
+  scripted drives. w104's drives passed 124 of 124 steps in a set's menus, 39 of 39 on the dashboard and 50 of 50
+  controller-only. Lens Scout's driver (`ScoutDrive`) injects `pad` and `axis` steps as generic gamepad keys at Slate,
+  above the DualSense reader. Its `expect` steps check that a menu is open or closed, not that a tab changed, a support
+  was picked or the camera moved. On Cassidy's PC (build 832dac1, which held neither PR yet), Cassidy said: "I can't,
+  for the life of me, get the camera to stay on the dolly. Like, I don't know how to choose my camera." And: "some of
+  the menus, I can't toggle through them ... either on a keyboard or a controller, you can move through those." And:
+  "Yeah, I can't seem to access the camera support options." No pass had walked every tab, the supports pick and the
+  dolly flow (lay track, put the camera on it, push) with each input and checked what each press changed.
+
+**How to apply.**
+- Write the flow as the person does it, from their words and the layout they expect. Write one leg per input:
+  keyboard, mouse, and each pad kind they own. Each step names the press and what it must change.
+- Drive each leg by scripted input through the real input path. A pad kind the build machine lacks is driven by
+  feeding recorded device reports through the app's own reader. A recorded run on the person's machine works too, with
+  the input log on.
+- For each step, read the input log and the app's state for the press arriving once and the target moving: camera
+  position or yaw, the open tab, the chosen option, the saved shot. Keep a still or a clip per step.
+- Hand the person a build to check, not to test. Their check confirms what the legs showed. A control left for the
+  person to find out about is a control not verified.
+- The report lists each leg as driven (with its log lines and stills) or "not driven with <input>".
+- The checklist line is [done.md](../checklists/done.md) 7b.

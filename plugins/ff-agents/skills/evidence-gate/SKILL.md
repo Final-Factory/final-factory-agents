@@ -103,7 +103,7 @@ One file each under `lessons/`: the rule, why (the incident, dated), how to appl
 - [lessons/measure-against-what-the-player-sees.md](lessons/measure-against-what-the-player-sees.md): A metric is checked against the drawn surface, never against the code's own answer (w587).
 - [lessons/check-every-kind-of-object-shared-presentation-draws.md](lessons/check-every-kind-of-object-shared-presentation-draws.md): Verify on every kind of object it draws, spinning and moving ones included (w586).
 - [lessons/design-and-mock-player-facing-work-before-code.md](lessons/design-and-mock-player-facing-work-before-code.md): Design, mocks, a critic and the person's pick before code (Ben, 2026-11-12, w2895 and w4008).
-- [lessons/verify-ui-with-full-content-like-a-player.md](lessons/verify-ui-with-full-content-like-a-player.md): Every screen and sub-view in a late-game save, whole (w718).
+- [lessons/verify-ui-with-full-content-like-a-player.md](lessons/verify-ui-with-full-content-like-a-player.md): Every screen and sub-view in a late-game save, whole (w718). Controls: every input, end to end (w102-w104).
 - [lessons/a-ui-change-leaves-the-rest-of-the-screen-as-it-was.md](lessons/a-ui-change-leaves-the-rest-of-the-screen-as-it-was.md): A layout census before and after with the whole HUD up (Ben, w742, w894).
 - [lessons/say-done-per-request.md](lessons/say-done-per-request.md): `DONE: wNNN` only when every step of the request is finished, post-merge steps included (w419).
 - [lessons/a-fix-pr-names-its-reports.md](lessons/a-fix-pr-names-its-reports.md): A `Discord:` line and a `Report: <id>` line per report it fixes (w436 / #1076); every FF1 bugfix also checks and fixes FFU (w9165).
