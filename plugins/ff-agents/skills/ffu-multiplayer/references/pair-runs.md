@@ -59,3 +59,15 @@ Traps measured in w9211 (lothdesktop + biscuit, ffu PR #2315 2093572d, 2026-12-1
   `Suspended` on every thread. Meanwhile its OS still accepts the peer's dials, so the other host's restarted shard
   piles up connections in CloseWait (about 130 in w9211's case 2c), never gets a hello, and parks the link after 1024
   ticks. That is the bench queue, not the PR; end the shard with `ff-leftovers end` and rerun.
+
+Traps measured in w9305 (m5 + beast, ffu PR #2395 dc3091a9, 2026-12-16):
+
+- A hard stop "N ticks after the move" must poll the shard's control port on ONE held TCP connection (send
+  `status\n`, read one JSON line, every ~5 ms) and end the process at once (Python `Popen.kill()`, TerminateProcess on
+  Windows). A shard behind the peers' clock (stderr `behind the peers' clock ... moves N ms later`) catches up in
+  bursts: beast's shard 1 printed `took` at tick 203 and was at tick 443 a second later, so a poll that started
+  `ffu-server control` per call ended it at tick 488, past two snapshots, and the case was redone. The
+  held-connection poller ended it at exactly move+50 (202 -> 252).
+- Never pull `tick` from a status line with a greedy regex (`sed 's/.*"tick":\([0-9]*\).*/\1/'`): status's `moves[]`
+  entries carry their own `"tick"`, so the move's tick came back every time and the first stop never fired (the shard
+  ran to 600 and exited 0). Parse the JSON (`st["tick"]`); the move shows in `moves[]` as the whole `took` line.
