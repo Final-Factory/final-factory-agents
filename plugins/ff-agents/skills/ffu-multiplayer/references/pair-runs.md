@@ -71,3 +71,22 @@ Traps measured in w9305 (m5 + beast, ffu PR #2395 dc3091a9, 2026-12-16):
 - Never pull `tick` from a status line with a greedy regex (`sed 's/.*"tick":\([0-9]*\).*/\1/'`): status's `moves[]`
   entries carry their own `"tick"`, so the move's tick came back every time and the first stop never fired (the shard
   ran to 600 and exited 0). Parse the JSON (`st["tick"]`); the move shows in `moves[]` as the whole `took` line.
+
+Traps measured in w9327 (m5 + beast, ffu PR #2401 f54a3f75, 2026-12-16; a kill 2-5 ticks after a move, inside
+`RESEND_TICKS` = 8):
+
+- The receiver cannot trigger its own kill from the move: over Tailscale beast's shard 1 printed `"move":"took"` (and
+  wrote its `move-*-0000000002.bin`) only at its status tick 209-223 for a move at tick 200-201 (+9..+24), and a
+  forked `ffu-server control status` per read on Windows lagged about 4 more ticks; three receiver-kill cases were
+  void. What worked: kill blind at a status tick read over one kept-open control connection, then take the real kill
+  tick from the reopen line's `tick` (a killed shard never logs a tick it did not run): A4 read 203, reopened at 206,
+  move 202, +4.
+- The move does not land on a fixed tick: `move 2 to 1` asked at status tick 198 landed at 199 on localhost and at
+  200, 201 or 202 over Tailscale (7 runs, MEASURED); asked at 200 it landed at 202. Read the giver's `"move":"gave"`
+  tick every run, and rerun the unkilled reference at that tick when it differs (the done hashes did not move with
+  the move tick here: shard 0 `635c8f64d0a408d9`, shard 1 `85044301afbbec5b` at 199, 200, 201 and 202).
+- After `kill -9 $PID` of a shard fed by `( until [ -e stop ]; ... ) |`, touch `stop` BEFORE `wait $PID`, else the
+  wait hangs on the feeder and the shard is never reopened (w9327's first dry run).
+- `message_pair` messages arrived up to 28 min late (an "armed R" sent 22:51Z read 23:19Z, after the other leg's
+  1500 s limit had killed its shard). Start your shard first and tell the other leg it is waiting (a peered shard sits
+  at tick 0 until its peer links, within its limit); don't wait for the other leg's "armed".
