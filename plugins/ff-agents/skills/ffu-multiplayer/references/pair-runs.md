@@ -71,3 +71,18 @@ Traps measured in w9305 (m5 + beast, ffu PR #2395 dc3091a9, 2026-12-16):
 - Never pull `tick` from a status line with a greedy regex (`sed 's/.*"tick":\([0-9]*\).*/\1/'`): status's `moves[]`
   entries carry their own `"tick"`, so the move's tick came back every time and the first stop never fired (the shard
   ran to 600 and exited 0). Parse the JSON (`st["tick"]`); the move shows in `moves[]` as the whole `took` line.
+
+Traps measured in w9327 (m5 + beast, ffu PR #2401 f54a3f75, 2026-12-16; kill the receiver 2 to 5 ticks after a move):
+
+- The receiving shard learns of a move late: over Tailscale beast's shard 1 printed `"move":"took"` (tick 200) when its
+  own status tick was already 209, and its `move-<tick>-<station>.bin` showed up at status tick 223. A watcher keyed on
+  either cannot kill inside +2..+5 (runs A and A2 void at +24 and +9). Kill the receiver blind at an absolute status
+  tick (move tick + 3; the giver's `move 2 to 1` at status 198 or 199 landed at 200 to 202), then read the real move
+  tick from the `took` line afterwards.
+- The kill tick is the reopen line's `tick` (the last whole tick on disk, so a lower bound), not the status read that
+  fired it: a status read of 203 recovered at 207 when each read forked `ffu-server control` (+4 ticks of latency,
+  void), and at 206 with one held connection through bash's builtin `exec 3<>/dev/tcp/127.0.0.1/<port>` (`echo status
+  >&3; read -r ans <&3`, no forks; 561k reads in 6 min). Judge the window from `tick`, and check `hosts` shows whether
+  the shard had taken the station before it died.
+- Where the move lands moves with the giver's poll (200 in R and B, 201 in A, 202 in A4), so the reference run must
+  be repeated at the killed run's move tick (R2 at 202). Arm every case with a fresh data dir.
