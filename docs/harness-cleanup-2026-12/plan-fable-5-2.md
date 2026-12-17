@@ -280,6 +280,7 @@ Each needs one answer. My recommendation is in bold.
 8. **Ben or lothsahn, the FFBox paragraph** marked "carried verbatim" (request w49). **(a) leave it and delete the copies in the ffbox topic**; (b) allow one always-loaded line with the full text in the topic.
 9. **Ben, four facts.** May the M5 dev-build arrangement return? If not, merge m5-manual-build and mp-beta-deploy into one fallback reference (C2:CR-24; **yes, merge**). Add "except the urgent-release lane (lothsahn, request w1639)" to "Steam builds are never made on BEAST" (C2:PM-05; **yes**). Is the 65%-context relay program of 2026-09-11 closed (C2:PM-07; **retire it**)? Does request w3686 replace request w913 on build clean-up (C2:PM-04; **yes**)?
 10. **Both, budgets.** (a) a cap may be raised with a reason, as today; **(b) a PR that adds always-loaded text removes as many bytes from the same file, unless it quotes an owner raising the cap**; (c) freeze.
+   **Answered: (b).** Ben, 2026-12-17 (request w8978): "Added always-loaded text costs as many bytes cut, unless an owner raises the cap." The rule is in the cap checks' messages: `scripts/check_sizes.py` here, `server/promptBudget.test.ts` and `server/coordinatorContext.test.ts` in ff-factory.
 11. **Ben, speckit.** 1 of 216 commits since 2026-11-28 touched a spec or plan, and its hooks are all off. (a) it is still the process; **(b) keep the plugin and shrink CLAUDE.md's section to a pointer**; (c) unpublish.
 12. **Ben, LensScout.** Who files and approves its cleanup request, and does its work land by PR or by a person's approval?
 
