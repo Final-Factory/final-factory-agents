@@ -18,7 +18,7 @@
   "plugins/ff-agents/skills/concept-art/SKILL.md": 10954,
   "plugins/ff-agents/skills/deep-think/SKILL.md": 7356,
   "plugins/ff-agents/skills/determinism-audit/SKILL.md": 23838,
-  "plugins/ff-agents/skills/drive-game/SKILL.md": 34919,
+  "plugins/ff-agents/skills/drive-game/SKILL.md": 34974,
   "plugins/ff-agents/skills/editor-ops/SKILL.md": 15843,
   "plugins/ff-agents/skills/evidence-gate/SKILL.md": 14078,
   "plugins/ff-agents/skills/evidence-gate/checklists/balance.md": 8713,
@@ -39,10 +39,10 @@
   "plugins/ff-agents/skills/ffu-add-op/SKILL.md": 5562,
   "plugins/ff-agents/skills/ffu-build-test/SKILL.md": 15474,
   "plugins/ff-agents/skills/ffu-determinism/SKILL.md": 6147,
-  "plugins/ff-agents/skills/ffu-drive/SKILL.md": 35019,
+  "plugins/ff-agents/skills/ffu-drive/SKILL.md": 35125,
   "plugins/ff-agents/skills/ffu-multiplayer/SKILL.md": 24525,
   "plugins/ff-agents/skills/ffu-playtest/SKILL.md": 5749,
-  "plugins/ff-agents/skills/ffu-ui/SKILL.md": 13955,
+  "plugins/ff-agents/skills/ffu-ui/SKILL.md": 14054,
   "plugins/ff-agents/skills/github-pr-review/SKILL.md": 5557,
   "plugins/ff-agents/skills/handoff/SKILL.md": 7742,
   "plugins/ff-agents/skills/honest-coop-play/SKILL.md": 16410,
@@ -80,7 +80,7 @@
   "plugins/ff-speckit/skills/speckit-taskstoissues/SKILL.md": 1640
  },
  "totals": {
-  "skill descriptions": 14191,
+  "skill descriptions": 14457,
   "role descriptions": 5939,
   "evidence-gate lessons": 534064
  }
