@@ -196,6 +196,10 @@ def check(root: Path, ffu_root: Path | None) -> list[str]:
         code = [span for d in docs for span in code_of(d.read_text(encoding="utf-8"))]
         probs = deny_problems(code) + (ffu_problems(code, ffu) if ffu else [])
         out += [f"{s.parent.name}: {p}" for p in probs]
+    if ffu_root and (ffu_root / ".github" / "workflows" / "ci.yml").exists():
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import ci_local  # noqa: E402
+        out += [f"ci_local: {p}" for p in ci_local.check_workflow(ffu_root)]
     return out + map_problems(root)
 
 
