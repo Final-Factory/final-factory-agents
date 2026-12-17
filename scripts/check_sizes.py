@@ -12,8 +12,9 @@ caps too. Sizes are bytes with CRLF counted as LF, so a Windows checkout measure
     python3 scripts/check_sizes.py            # check
     python3 scripts/check_sizes.py --write    # add caps for new files, lower caps to sizes, drop caps of gone files
 
---write never raises a cap. Raising one is a hand edit of budgets.json that a reviewer sees in the diff, with the
-reason in the pull request.
+--write never raises a cap. Text added to a capped file costs as many bytes cut from the same file. A cap is raised
+only by a hand edit of budgets.json that a reviewer sees in the diff, with an owner's own words raising it quoted in
+the pull request (Ben, 2026-12-17, request w8978: "Added always-loaded text costs as many bytes cut, unless an owner raises the cap.").
 """
 from __future__ import annotations
 
@@ -58,8 +59,9 @@ def problems(root: Path, budgets: dict) -> list[str]:
 
     def judge(what: str, now: int, cap: int) -> None:
         if now > cap:
-            out.append(f"{what}: {now:,} bytes, over its cap of {cap:,}. Cut it (move detail to a reference file the "
-                       f"core names), or raise the cap by hand in {BUDGETS.as_posix()} and say why in the pull request")
+            out.append(f"{what}: {now:,} bytes, over its cap of {cap:,}. Cut as many bytes as you added (move detail "
+                       f"to a reference file the core names); raise the cap in {BUDGETS.as_posix()} only with an "
+                       f"owner's words raising it, quoted in the pull request (Ben, w8978)")
         elif now < cap * (1 - slack):
             out.append(f"{what}: {now:,} bytes, more than {slack:.0%} under its cap of {cap:,}. Lower the cap with "
                        f"python3 scripts/check_sizes.py --write")
