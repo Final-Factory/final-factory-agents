@@ -249,7 +249,9 @@ python "$FF_SKILLS/unity-ui/ui_layout.py" pins a-1920.json a-1280.json a-docked.
   `inventory-alone`, `command-core` and `assembler` each lack Station Info, the hover card or the Player Inventory.
   That tour needs the audit world save, which is not on every machine. Without it, a new game does the same (w3359, m5,
   2026-11-07, measured: 8 pins, 0 broken, 0 not shown at 1920x1080, 1280x800 classic and docked). Launch with
-  `-ffAutomationRole solo -ffAutomationSeed <s> -ffSoloObjectives Normal`, then run these tour steps:
+  `-ffAutomationRole solo -ffAutomationSeed <s> -ffSoloObjectives Normal` and never `-ffSoloNewGame` beside it (both
+  start a new game; the second's map stays on "Starting New Game" and every shot shows the 3 pins not shown: w7922,
+  beast, 2026-12-17, measured), then run these tour steps:
   `ffauto:player.setposition|X|Z-6`, `ffauto:blueprint.place|<one-item Cargo Hold string>|X|Z`, `ffauto:heartbeats|4`,
   `ffauto:ui.menu|close`, `ffauto:ui.selecttile|X|Z`, `{"at": "0.75,0.985"}`, then the census. X,Z = 10,21. The game
   repo's `scripts/deck_audit/build_audit_world.py` `blueprint("Cargo Hold")` makes the one-item string; the game repo's
