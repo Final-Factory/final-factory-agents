@@ -128,6 +128,16 @@ class CheckFfuSkills(unittest.TestCase):
         p = self.map_problems([("drive-game", "ffu-x"), ("handoff", "shared")], ff1_description="Drive FF1.")
         self.assertTrue(any("does not name its FFU replacement ffu-x" in x for x in p), p)
 
+    def test_ci_yml_valid_passes_and_unparseable_fails(self):
+        wf = self.ffu / ".github" / "workflows"
+        wf.mkdir(parents=True)
+        good = "jobs:\n  check:\n    runs-on: [self-hosted, Linux]\n    steps:\n      - run: echo ok\n"
+        (wf / "ci.yml").write_text(good, encoding="utf-8")
+        self.assertEqual(self.problems(GOOD), [])
+        (wf / "ci.yml").write_text(good + "        unknown-key: 1\n", encoding="utf-8")
+        p = self.problems(GOOD)
+        self.assertTrue(any("ci_local:" in x and "unknown-key" in x for x in p), p)
+
 
 if __name__ == "__main__":
     unittest.main()

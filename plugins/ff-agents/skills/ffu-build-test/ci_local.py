@@ -23,6 +23,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -602,6 +603,7 @@ def plan(args) -> int:
         "github.workspace": repo.as_posix(),
         "github.sha": lambda: git("rev-parse", "HEAD"),
         "github.ref": "refs/pull/%s/merge" % args.pr if args.pr else f"refs/heads/{args.base}",
+        "github.ref_name": lambda: git("rev-parse", "--abbrev-ref", "HEAD") or args.base,
         "github.run_attempt": "1",
         "strategy.job-index": "0",
         **{f"inputs.{k}": v for k, v in inputs.items()},
@@ -812,6 +814,28 @@ def classify(args) -> int:
     return 0
 
 
+def check_workflow(repo: Path) -> list:
+    """Dry-run plan ci.yml (default batch and every job individually) to catch constructs ci_local.py cannot parse."""
+    wf = repo / ".github" / "workflows" / "ci.yml"
+    try:
+        doc = load_yaml(wf.read_text(encoding="utf-8"))
+    except (OSError, PlanError) as e:
+        return [f"ci.yml: {e}"]
+    jobs = (doc or {}).get("jobs") or {}
+    if not isinstance(jobs, dict) or not jobs:
+        return ["ci.yml: no jobs map"]
+    probs = []
+    with tempfile.TemporaryDirectory() as td:
+        base_args = dict(repo=str(repo), runner_temp="", pr="", body_file="", base="main", all=False, ci_cargo_env=False)
+        for label, job_arg in [("default batch", ""), *[(f"job {j}", j) for j in jobs]]:
+            out = Path(td) / slugify(label)
+            try:
+                plan(argparse.Namespace(out=str(out), jobs=job_arg, **base_args))
+            except (PlanError, Unknown) as e:
+                probs.append(f"{label}: {e}")
+    return probs
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -828,9 +852,16 @@ def main(argv=None) -> int:
     c = sub.add_parser("classify", help="a failed step's log: SKIP reason (exit 0) when every failure is for what "
                                         "this machine lacks, else exit 1")
     c.add_argument("--log", required=True)
+    k = sub.add_parser("check", help="dry-run parse and plan every job in <repo>/.github/workflows/ci.yml (w9574)")
+    k.add_argument("--repo", required=True)
     args = p.parse_args(argv)
     if args.cmd == "classify":
         return classify(args)
+    if args.cmd == "check":
+        probs = check_workflow(Path(args.repo).resolve())
+        for prob in probs:
+            print(f"ci_local: {prob}", file=sys.stderr)
+        return 2 if probs else 0
     try:
         return plan(args)
     except (PlanError, Unknown) as e:

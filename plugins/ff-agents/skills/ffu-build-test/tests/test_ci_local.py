@@ -763,5 +763,64 @@ jobs:
         self.assertIn("set TMPDIR", r.stderr)
 
 
+class GateAndCheckWorkflow(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_gate_job_runner_os_and_ref_name(self):
+        wf = """\
+name: ci
+jobs:
+  gate:
+    if: ${{ !(github.event_name == 'push' || github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/') || inputs.batch) }}
+    runs-on: ffu
+    steps:
+      - name: mirror on linux
+        if: runner.os == 'Linux'
+        run: echo mirror
+      - id: base
+        run: echo "branch=${{ github.ref_name }}"
+      - name: win cache
+        if: runner.os == 'Windows' && steps.reuse.outputs.reuse == ''
+        run: echo win
+      - name: ffu-ui no gpu
+        if: steps.reuse.outputs.reuse == '' && contains(format(',{0},', steps.sel.outputs.crates), ',ffu-ui,')
+        run: cargo check -p ffu-ui --no-default-features --locked
+  check:
+    runs-on: [self-hosted, ffu-gpu, X64, Linux]
+    steps:
+      - name: remap
+        if: runner.os == 'Windows' || runner.os == 'Linux'
+        run: echo remap
+      - run: echo ok
+"""
+        code, rows, _ = plan(self.tmp, wf, jobs="gate")
+        self.assertEqual(code, 0)
+        by = {r[3]: r for r in rows}
+        self.assertEqual(by['echo "branch=${{ github.ref_name }}"'][0], "RUN")
+        script = Path(by['echo "branch=${{ github.ref_name }}"'][2]).read_text(encoding="utf-8")
+        self.assertIn("branch=main", script)
+        self.assertEqual(by["ffu-ui no gpu"][0], "SKIP")
+        self.assertIn("NOT RUN", by["ffu-ui no gpu"][2])
+        self.assertEqual(ci_local.check_workflow(self.tmp / "repo"), [])
+
+    def test_check_subcommand_passes_and_catches_unparseable_constructs(self):
+        wf_dir = self.tmp / "repo" / ".github" / "workflows"
+        wf_dir.mkdir(parents=True)
+        good = "jobs:\n  check:\n    runs-on: [self-hosted, Linux]\n    steps:\n      - run: echo ok\n"
+        (wf_dir / "ci.yml").write_text(good, encoding="utf-8")
+        self.assertEqual(ci_local.main(["check", "--repo", str(self.tmp / "repo")]), 0)
+        (wf_dir / "ci.yml").write_text(good + "        bogus-key: 1\n", encoding="utf-8")
+        self.assertEqual(ci_local.main(["check", "--repo", str(self.tmp / "repo")]), 2)
+
+    @unittest.skipUnless(os.environ.get("FFU_REPO"), "set FFU_REPO to an ffu checkout to test against real ci.yml")
+    def test_real_ffu_ci_yml(self):
+        probs = ci_local.check_workflow(Path(os.environ["FFU_REPO"]))
+        self.assertEqual(probs, [])
+
+
 if __name__ == "__main__":
     unittest.main()

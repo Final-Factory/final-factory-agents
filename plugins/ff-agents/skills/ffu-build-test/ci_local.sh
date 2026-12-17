@@ -24,7 +24,7 @@
 #              check-release's previous build is the PR's base); its body is read with gh unless BODY_FILE is given
 #   BODY_FILE  the PR body (the file you give `ff-pr push --body-file`); with it and no PR, a new pull request.
 #              With neither, a push to main. The row checks (row_numbers.py, check_row_docs.py) live in the gate
-#              job's build step, which reads needs.select and so is NOT RUN here: run them by hand (SKILL.md)
+#              job's build step, which reads steps.reuse / steps.sel and so is NOT RUN here: run them by hand (SKILL.md)
 #   --jobs J   the jobs to run, comma-separated (default: main's batch on this OS, above; --list shows them)
 #   --list     print the plan and run nothing
 #   --all      also run the steps that pass only on Linux (sweep_target_test.sh)
