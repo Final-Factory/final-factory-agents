@@ -120,3 +120,10 @@
      empty answer straight after a launch is not a failed launch.
    - `ff-leftovers end` inside a leg script also ends your own foreground wait loops on that leg (they return exit 1
      with no output). Read the leg's log afterwards instead of trusting the loop's exit code.
+   - An injected key can come back "accepted" and never reach the game (w7922, 2026-12-08, measured twice:
+     `input.keys|F2:3` accepted, the Players window never opened, `ui.read|players` said closed). Open a panel in a
+     capture leg with `ui.open|<panel>`, which calls the same toggle the key does, and confirm it with `ui.read|<panel>`
+     before you trust the frames.
+   - The players broker's first copy of a fresh cache entry into a slot can fail ("the copy held a link or a file with a
+     second name; removed again") and the launch exits 3 with no player log; the next launch copied it fine (w7922,
+     2026-12-17). Rerun that leg instead of debugging the tour.
