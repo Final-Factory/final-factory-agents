@@ -15,15 +15,16 @@ waiting for the person. Hold one only for exceptional risk or a concrete timing 
 your report which it is and when it will merge
 ([merge your own pull request](../lessons/merge-your-own-pr.md)). This list is what "verified"
 means, and `pr_evidence.py` checks the part a script can check. Run it alone and read its verdict before the merge:
-never `pr_evidence.py ... | tail && ff-pr merge`, whose exit is tail's (w4145: #3605 merged on a FAIL; its only
-failure was "a newer checker is released", so no harm). Take the newest installed checker
+never `pr_evidence.py ... | tail && ff-pr merge`, whose exit is tail's (w4145, #3605). Take the newest installed checker
 (`ls -d <plugin cache>/ff-agents/* | sort -V | tail -1`) when `$FF_SKILLS` names an older one.
 
-**A worker, machine, installer, CI-script or runner-tooling change answers, in its PR: "Does this run on Windows, macOS and Linux? If not, what capability is missing? Does the rollout end on for all? Is a one-machine fix built into the shared code or installer?"** (lothsahn, w6996, 2026-11-29; ffu #1207 and #1224, memory gates on Linux only; w5616, a per-slot Claude Code home on macOS and Linux only). Write a `## Platforms` section: one line per OS, built and tested, or left out with the missing capability and its evidence; the rollout's stages ending on for every worker, with no OS left off and no machine-specific switch left on; and, for a fix found on one machine, the shared code, installer or updater change that gives it to every worker. Machines differ only in their config files (sizing). Without those answers, it does not merge ([lesson](../lessons/clean-up-after-yourself.md#one-change-for-every-worker-and-every-os-a-one-machine-fix-goes-into-the-shared-code-w6996)).
+**A worker, machine, installer, CI-script or runner-tooling change answers, in its PR: "Does this run on Windows, macOS and Linux? If not, what capability is missing? Does the rollout end on for all? Is a one-machine fix built into the shared code or installer?"** (lothsahn, w6996, 2026-11-29). Write a `## Platforms` section: one line per OS, built and tested, or left out with the missing capability and its evidence; the rollout's stages ending on for every worker, with no OS left off and no machine-specific switch left on; and, for a fix found on one machine, the shared code, installer or updater change that gives it to every worker. Machines differ only in their config files (sizing). Without those answers, it does not merge ([lesson](../lessons/clean-up-after-yourself.md#one-change-for-every-worker-and-every-os-a-one-machine-fix-goes-into-the-shared-code-w6996)).
 
-**Does this change sit beside a peer subsystem (a second engine or provider, a parallel mode, a sibling feature)? If yes, does it match the peer's whole architecture: pushes and events, refresh, error and limit paths, shared types, client store, UI?** (lothsahn, w9098, 2026-12-13: "Claude and Antigravity are just two separate AI engines--otherwise they should function the same"; ff-factory `fb2a961`, Claude's live `/ws` push with none for Antigravity.) Name each peer path in the PR and say how the new one matches it, or why it cannot ([lesson](../lessons/check-the-other-systems-live-config.md#a-change-beside-a-peer-subsystem-matches-the-peers-whole-architecture-w9098-2026-12-13)).
+**Does this change sit beside a peer subsystem (a second engine or provider, a parallel mode, a sibling feature)? If yes, does it match the peer's whole architecture: pushes and events, refresh, error and limit paths, shared types, client store, UI?** (lothsahn, w9098, 2026-12-13: "Claude and Antigravity are just two separate AI engines--otherwise they should function the same".) Name each peer path in the PR and say how the new one matches it, or why it cannot ([lesson](../lessons/check-the-other-systems-live-config.md#a-change-beside-a-peer-subsystem-matches-the-peers-whole-architecture-w9098-2026-12-13)).
 
 **Does this rollout need an ops-worker or hand step on any machine? If yes, move it into the installer or updater.** (lothsahn, w7777, 2026-12-02: "No manual or ops worker changes for standard upgrade paths.  The ops worker should only be used to resolve problems".) A switch, protection, tool or layout change meant for every worker reaches each machine by a plain install or update, with per-machine values from its config; a machine that drifted or lags is brought up by its update, and the ops worker or a person by hand only fixes a broken machine the update cannot fix now ([lesson](../lessons/clean-up-after-yourself.md#standard-upgrades-go-through-the-installer-and-updater-only-the-ops-workers-hand-work-only-fixes-problems-w7777)).
+
+**Does this change a machine's OS settings (registry, scheduled task or service, system config, dump/WER, power), directly or by an installer or update step? Then the PR quotes the owner's explicit OK; a brief's "allowed" is not one.** (lothsahn, w9529, 2026-12-17: "Please don't change system settings without asking.") Else ask (what, why, pick, undo); no merge. FF Factory's own install folder is not a system setting ([lesson](../lessons/ask-before-content-goes-live.md#ask-before-changing-a-machines-system-settings-w9529-2026-12-17)).
 
 **A PR that turns off, skips or removes a CI or build safeguard is a person's decision, not yours to merge** (w4817,
 w5025, 2026-11-21). Read your workflow, build-script and test-runner diff for anything it narrows: a check or job
@@ -33,10 +34,8 @@ deleted or made conditional, a folder taken out of a cache purge or clean, a com
 comment, the docs and the request or PR that added it); (2) write what coverage is lost; (3) try a fix that keeps it
 (wait for Burst instead of turning it off; speed the build another way instead of keeping a cache the nightly clears);
 (4) if removal still looks right, hand it up with `waiting_on_person` and do not merge it. The PR carries a
-`## Safeguard` paragraph with all four and who decided. A person's removal for one gate or branch (master's Burst-off
-gate, w1759) is not a precedent for the next: w5025 carried it to pre-1.0 and lothsahn reversed it ("No, we need to run
-tests with burst"), as w4869 reversed #3988's ShaderCache cap ("the point of the nightly build was to clear and rebuild
-the shader cache")
+`## Safeguard` paragraph with all four and who decided. A person's removal for one gate or branch is not a precedent for the
+next (w5025: lothsahn, "No, we need to run tests with burst"; w4869)
 ([lesson](../lessons/research-the-decision-not-the-topic.md#a-ci-or-build-safeguard-is-removed-only-after-you-know-why-it-is-there-w4817-w5025-2026-11-21)).
 
 **A change that reverses a person's recorded design asks that designer, not the requester** (w1290, w4937, w5096,
@@ -152,9 +151,8 @@ unchanged.
 **After a removal merges, look for the removed names on master** (w1572, 2026-10-21, PR #2089): a PR that deletes or
 renames a type, member, package or asmdef reference is checked against the master it merged in, and so is every PR
 that merged minutes before it. Once yours merges, `git fetch origin && git grep -n -E '<removed names>' origin/master
--- '*.cs' '*.asmdef'`, and fix a hit at once in its own PR. There, #2090 (w1627) merged minutes before #2089 with
-`DysonShellRecordsTest.cs:365` creating `Unity.Physics.Systems.BuildPhysicsWorld`; both PRs were green alone, and
-master's test assembly did not compile until #2091.
+-- '*.cs' '*.asmdef'`, and fix a hit at once in its own PR. There, #2090 (w1627) merged minutes before #2089,
+both green alone, and master's tests did not compile until #2091.
 
 ## What goes in the pull request
 

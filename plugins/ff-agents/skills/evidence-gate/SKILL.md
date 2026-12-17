@@ -84,25 +84,25 @@ report. Change nothing on a guess.
 
 One file each under `lessons/`: the rule, why (the incident, dated), how to apply.
 
-- [lessons/clean-up-after-yourself.md](lessons/clean-up-after-yourself.md): Delete the big things you made before DONE (Ben, 2026-11-08, w3686).
+- [lessons/clean-up-after-yourself.md](lessons/clean-up-after-yourself.md): Delete the big things you made before DONE (Ben, w3686).
 - [lessons/settle-your-own-guesses.md](lessons/settle-your-own-guesses.md): Ben wants agents mostly autonomous; he confirms money, reserved actions and real forks, and is not a way out of research.
 - [lessons/research-the-decision-not-the-topic.md](lessons/research-the-decision-not-the-topic.md): Research the decision, not the topic; label every basis.
 - [lessons/look-early-by-breakdown.md](lessons/look-early-by-breakdown.md): Look early, by breakdown, against a written expectation.
 - [lessons/visual-fixes-are-verified-by-looking.md](lessons/visual-fixes-are-verified-by-looking.md): A built player, a clip that contains the event, the intended look in the person's words.
 - [lessons/merge-your-own-pr.md](lessons/merge-your-own-pr.md): Verified and green means merge.
 - [lessons/whats-in-a-players-build-is-checked-by-running-it.md](lessons/whats-in-a-players-build-is-checked-by-running-it.md): "X is (not) in Build N" rests on running that build, never a grep or git ancestry (w1770).
-- [lessons/ask-before-content-goes-live.md](lessons/ask-before-content-goes-live.md): Major new content on any Steam branch waits for the person's go for that moment (w1453).
+- [lessons/ask-before-content-goes-live.md](lessons/ask-before-content-goes-live.md): Major new content on any Steam branch waits for the person's go for that moment (w1453); so do a machine's OS settings (w9529).
 - [lessons/a-release-is-done-when-its-notes-are-posted.md](lessons/a-release-is-done-when-its-notes-are-posted.md): Live on its branch AND the patch notes posted as Max in #dev-patch-notes.
 - [lessons/public-copy-sounds-like-the-person.md](lessons/public-copy-sounds-like-the-person.md): Short, plain, their voice, and a fresh critic before anyone sees it (w1825, w1926).
 - [lessons/say-what-an-id-is.md](lessons/say-what-an-id-is.md): Put what an id is beside it, every time (w293, #972).
 - [lessons/lessons-belong-in-the-harness-repo.md](lessons/lessons-belong-in-the-harness-repo.md): Every DONE carries `Learned:`; a correction or reopen gets a check (w741).
 - [lessons/verify-simulation-at-a-slow-hosts-frame-rate.md](lessons/verify-simulation-at-a-slow-hosts-frame-rate.md): Per-frame code writes no simulation state (w342/w356: a Steam Deck host forked alone).
 - [lessons/name-a-decider-only-from-the-sender-line.md](lessons/name-a-decider-only-from-the-sender-line.md): None on the `[from …]` line means "unconfirmed" and ask (w389).
-- [lessons/check-the-other-systems-live-config.md](lessons/check-the-other-systems-live-config.md): Another system's behaviour is a guess until its own config says so (w412, w920). Also: a change beside a peer subsystem matches the peer's whole architecture (w9098).
+- [lessons/check-the-other-systems-live-config.md](lessons/check-the-other-systems-live-config.md): Another system's behaviour is a guess until its own config says so (w412, w920). A change beside a peer matches its whole architecture (w9098).
 - [lessons/check-who-uses-a-shared-asset.md](lessons/check-who-uses-a-shared-asset.md): Run `scripts/asset_usage.py` before editing a shared shader or material (w410).
 - [lessons/measure-against-what-the-player-sees.md](lessons/measure-against-what-the-player-sees.md): A metric is checked against the drawn surface, never against the code's own answer (w587).
 - [lessons/check-every-kind-of-object-shared-presentation-draws.md](lessons/check-every-kind-of-object-shared-presentation-draws.md): Verify on every kind of object it draws, spinning and moving ones included (w586).
-- [lessons/design-and-mock-player-facing-work-before-code.md](lessons/design-and-mock-player-facing-work-before-code.md): Design, mocks, a critic and the person's pick before code (Ben, 2026-11-12, w2895 and w4008).
+- [lessons/design-and-mock-player-facing-work-before-code.md](lessons/design-and-mock-player-facing-work-before-code.md): Design, mocks, a critic and the person's pick before code (Ben, w2895, w4008).
 - [lessons/verify-ui-with-full-content-like-a-player.md](lessons/verify-ui-with-full-content-like-a-player.md): Every screen and sub-view in a late-game save, whole (w718). Controls: every input, end to end (w102-w104).
 - [lessons/a-ui-change-leaves-the-rest-of-the-screen-as-it-was.md](lessons/a-ui-change-leaves-the-rest-of-the-screen-as-it-was.md): A layout census before and after with the whole HUD up (Ben, w742, w894).
 - [lessons/say-done-per-request.md](lessons/say-done-per-request.md): `DONE: wNNN` only when every step of the request is finished, post-merge steps included (w419).

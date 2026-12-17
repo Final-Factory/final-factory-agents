@@ -1,6 +1,6 @@
 ---
 name: ask-before-content-goes-live
-description: "Before a build makes major new content live on any Steam branch (1.0, a feature toggle turned on by default, an open beta), stop and ask the person for the go-live moment, even when a plan they agreed says the content goes there. A plan is where it goes, not when. Routine hotfix builds don't need it."
+description: "Before a build makes major new content live on any Steam branch (1.0, a feature toggle turned on by default, an open beta), stop and ask the person for the go-live moment, even when a plan they agreed says the content goes there. A plan is where it goes, not when. Routine hotfix builds don't need it. Also: a machine's OS settings change only on its owner's explicit OK (w9529)."
 date: 2026-10-18
 ---
 
@@ -47,3 +47,21 @@ players, even on a beta branch, and a build that is live cannot be taken back qu
 - **Never fix it by moving a branch.** If big content went live without a go, report it to the
   person with the BuildID and the previous BuildID; rolling back is their call, never a hand change
   to a Steam branch.
+
+## Ask before changing a machine's system settings (w9529, 2026-12-17)
+
+**Rule.** A worker never changes a machine's operating-system settings without the owning person's
+explicit OK for that change, even when a brief calls it safe or allowed: registry values, scheduled
+tasks and services, Windows, macOS or Linux system config, dump and WER settings, power settings and
+the like, and any installer or update step that would apply one. Bring it as a question instead
+(`waiting_on_person`): what it changes, why, your recommendation, and how to undo it. FF Factory's
+own files inside its install folder are not system settings.
+
+**Why.** On w9489 (a LothDesktop drive freeze), ff-factory #2292 set WER registry values, moved
+Windows' live kernel dump folder and added a SYSTEM scheduled task on LothDesktop through the
+installer, without asking. The brief allowed "a dump-retention setting" and the worker read that as
+permission. lothsahn, 2026-12-17: "Please don't change system settings without asking."
+
+**How to apply.** A brief's "allowed" or "safe" covers the investigation, never the setting. Before
+writing code, a script or an installer step that changes one, ask; a PR that applies one quotes the
+owner's OK for it (checklist [merge.md](../checklists/merge.md)).
