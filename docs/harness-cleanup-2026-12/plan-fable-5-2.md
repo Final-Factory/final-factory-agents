@@ -203,22 +203,27 @@ that rests on a documented incident). The byte targets above were set before tha
 
 *PR 18 as done (request w8977, 2026-12-10).* ff-agents only. Description bytes as Claude Code reads them (the YAML value): skills 14,249 to 11,297 (measured), roles 4,000 to 3,463 (measured; the 14,669 and 4,143 above were measured earlier, before other PRs moved them). Every description now opens with its trigger ("Use when ...", "Use before ...") and carries no incident id; the guards and "Not in an ffu checkout" pointers stay. `check_frontmatter.py` passes, and PyYAML reads every description back equal to the text written (measured).
 
-Invokes per skill, counted as `tool_result: Launching skill: ff-agents:<name>` lines in `search_transcripts` (Claude Code Skill calls only: a typed `/skill` and Codex are not counted). Before: 2026-12-03 12:30 to 2026-12-10 12:30 UTC, 986 sessions in the window. After: the 7 days from the merge, filled in then. A skill "falls clearly" when its count per 1,000 sessions drops by half or more and it had at least 10 invokes before; skills under 10 cannot show a fall and are listed for the record.
+Invokes per skill, counted as `tool_result: Launching skill: ff-agents:<name>` lines in `search_transcripts` (Claude Code Skill calls only: a typed `/skill` and Codex are not counted). Before: 2026-12-03 12:30 to 2026-12-10 12:30 UTC, 986 sessions in the window. After: 2026-12-10 12:42 to 2026-12-17 12:42 UTC, 753 sessions in the window (no Skill calls in the 79 sessions from Dec 10 12:42 to Dec 12 08:00 UTC). A skill "falls clearly" when its count per 1,000 sessions drops by half or more and it had at least 10 invokes before; skills under 10 cannot show a fall and are listed for the record.
 
-| Skill | Before | After |
-|---|---|---|
-| ffu-build-test | 193 | |
-| ffu-drive | 60 | |
-| ffu-ui | 52 | |
-| publish-skills | 34 | |
-| ffu-add-op | 23 | |
-| drive-game | 20 | |
-| watch-video | 10 | |
-| ffu-determinism | 3 | |
-| ffu-multiplayer | 3 | |
-| determinism-audit, evidence-gate, ffu-playtest, unity-ui | 1 each | |
-| the other 16 ff-agents skills | 0 | |
-| **all** | **402** | |
+| Skill | Before (per 1k) | After (per 1k) | Notes |
+|---|---|---|---|
+| ffu-build-test | 193 (195.7) | 116 (154.1) | -21% |
+| ffu-drive | 60 (60.9) | 8 (10.6) | -83%, halved — restored |
+| ffu-ui | 52 (52.7) | 7 (9.3) | -82%, halved — restored |
+| publish-skills | 34 (34.5) | 22 (29.2) | -15% |
+| ffu-add-op | 23 (23.3) | 16 (21.2) | -9% |
+| drive-game | 20 (20.3) | 3 (4.0) | -80%, halved — restored |
+| watch-video | 10 (10.1) | 5 (6.6) | -35% |
+| ffu-determinism | 3 (3.0) | 1 (1.3) | <10 before |
+| ffu-multiplayer | 3 (3.0) | 20 (26.6) | <10 before |
+| unity-ui | 1 (1.0) | 2 (2.7) | <10 before |
+| determinism-audit, evidence-gate, ffu-playtest | 1 each | 0 each | <10 before |
+| playtest | 0 | 4 (5.3) | <10 before |
+| editor-ops | 0 | 2 (2.7) | <10 before |
+| the other 15 ff-agents skills | 0 | 0 | <10 before |
+| **all** | **402 (407.7)** | **206 (273.6)** | |
+
+*After-count follow-up (request w8977, 2026-12-17).* `ffu-drive`, `ffu-ui`, and `drive-game` each fell by 80-83% per 1,000 sessions (partly workload shift — e.g. `ffu-multiplayer` rose from 3 to 20 — and potentially weaker description triggers). Per the pre-committed rule, all three had their pre-PR #1198 descriptions restored from `ccdbfc17`.
 
 ### Stage 5: later, or after an answer
 
