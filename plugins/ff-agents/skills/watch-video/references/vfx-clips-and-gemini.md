@@ -25,7 +25,7 @@ to improve the art model or vfx") on the asset in its real scene with the game's
 stills (evidence-gate `checklists/visual.md` 5e). Make whatever change they describe (shader, material, VFX Graph, mesh,
 a new layer); knobs are optional. How it works, what updates without a reload and the measured round trips (a shader
 edit shows in seconds, a C# change takes minutes): project-memory
-[live-view-asset-iteration](../project-memory/memories/live-view-asset-iteration.md); the game repo's
+[live-view-asset-iteration](../../project-memory/memories/live-view-asset-iteration.md); the game repo's
 `Documentation/Live-View-Knobs.md` lists the knobs that show nothing. Then the final values go in the normal PR flow
 with a smooth built-game clip (recorded as below), and you stop the Live view and the editor.
 

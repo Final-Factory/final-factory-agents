@@ -239,7 +239,7 @@ Finalize, copy, and compare both peers' baseline reports **before** injecting a 
 reconnect, recovery, or load. Those transitions can destroy the client bootstrap and prevent
 its report from being published. Keep lifecycle results separate from the already preserved
 baseline; runtime absence of desyncs cannot replace a lost paired report. See
-[the mining/reconnect evidence lesson](../project-memory/memories/live-baseline-before-lifecycle.md).
+[the mining/reconnect evidence lesson](../../project-memory/memories/live-baseline-before-lifecycle.md).
 For final shutdown, release both peers' owned gates and wait for BOTH automatic bootstraps to
 reach `report-written` before stopping either process. Preserved manual checkpoints alone do
 not satisfy this shutdown barrier.
@@ -271,7 +271,7 @@ equivalent before recording a visual verdict. Use a visual episode for motion; s
 prove movement, timing, or continuity. Record source/build identity, platform, transport, roles,
 scenario, inputs, heartbeat window, duration, lifecycle/desync/crash outcome, artifact paths, and
 gaps. The determinism skill owns the unweakened all-field comparison. See
-[cross-machine built-player gameplay acceptance](../project-memory/memories/cross-machine-built-player-gameplay-acceptance.md)
+[cross-machine built-player gameplay acceptance](../../project-memory/memories/cross-machine-built-player-gameplay-acceptance.md)
 for the full gate and Windows interactive-launch cleanup rules.
 
 **Built-player screenshot pixels are not native pointer coordinates.** `GET /v1/screenshot`
@@ -279,7 +279,7 @@ defaults to a 1280-pixel maximum edge and downscales larger views; `X-FF-Width` 
 `X-FF-Height` describe that returned PNG. `ffauto:pointer.moveto|x|y|screen` instead takes raw
 bottom-left-origin pixels in the live `Screen.width` × `Screen.height` view. Scale between them:
 a 2560×1289 view returns a 1280×644 PNG, so PNG slot `(752,50)` from the bottom-left is roughly
-native `(1504,100)`. Read [the coordinate-scale lesson](../project-memory/memories/built-player-screenshot-coordinate-scale.md)
+native `(1504,100)`. Read [the coordinate-scale lesson](../../project-memory/memories/built-player-screenshot-coordinate-scale.md)
 before driving built-player UI.
 
 Do not infer the live view from launch `-screen-width`/`-screen-height` or saved display prefs:
