@@ -200,6 +200,14 @@ screen; on desktop three labels stopped fitting, the two windows left their defa
     and Mods windows. Each window's rect matches the base commit's unless the requester asked for the move (quote
     them). With a window open, move the pointer over two buildings so the hover card shows (it reserves room, and a
     packer that keeps off it moves windows while they are open), and drag one window and reopen the others.
+    **Plus one desktop pass with the layout NOT forced** (w9513): every pass above starts with `{"layout": "classic"}`,
+    so it shows the classic code and never which layout a desktop player gets by default. Start a pass with
+    `{"setup": "device:desktop"}` (the game repo's DeckTour: a PC in Big Picture with the scripted controller, not a
+    Deck), no `layout` step, press `e` and shoot the open Player Inventory: it must be the two windows, Inventory at the
+    left edge and Crafting at the right, the middle clear, never the Deck hub. Required for any change to device
+    detection, a layout or style default, or where a UI choice is stored (a choice made for one device is a local
+    GameSettings key, never synced: Ben's Deck choice reached his desktop through Steam Cloud). Ben, 2026-12-16: "It
+    looks bad when you're on a regular computer screen. That was made for the Steam Deck."
 16. **A font-size change: every text compared.** Census before and after on every screen you can reach, then
     `text_diff.py` (unity-ui `layout-census.md`); look at each flagged text at full size. A label's fit is checked in
     the font it shows at runtime (`LocalizationHelper.ApplyFont`: Khyay for every Latin locale), not the font its

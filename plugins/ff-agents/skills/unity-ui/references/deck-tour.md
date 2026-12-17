@@ -111,7 +111,8 @@ census (`<shot>.json`: small, clipped, off-screen and overlapping text, covered 
 - **A desktop pass from the Deck tour, a frame dump, and a reparented element (w1487, biscuit Linux).** (1) The tour always
   hands the game a scripted Deck (Deck prompts, the wheel hotbar, the docked layout). For desktop stills start with
   `{"layout": "classic"}`, `{"uiScale": 0.9}`, `{"setup": "prompts:keyboardmouse"}` (the game repo's DeckTour, since w1487)
-  and `{"setup": "hotbarstyle:bar"}`. (2) On a loaded biscuit the tour's `record` step gave 12 fps at 1920x1080; the frame
+  and `{"setup": "hotbarstyle:bar"}`. That pass forces the layout, so it never shows a desktop's own default: for that,
+  `{"setup": "device:desktop"}` with no `layout` step, then `e` (w9513, the evidence-gate UI checklist item 15). (2) On a loaded biscuit the tour's `record` step gave 12 fps at 1920x1080; the frame
   dump `-ffFeelFrames <dir> -ffFeelFramesAt <start>+<seconds> -ffFeelFramesWidth 1920` (it needs `-ffFeelProbe <csv>` too,
   or it logs "needs -ffFeelProbe" and captures nothing) gave 22.6 fps with 7 other players on the PC: say so and ask for a
   Windows capture rather than calling it real-rate. (3) `ui_layout.py moves` matches a block moved under another parent in
