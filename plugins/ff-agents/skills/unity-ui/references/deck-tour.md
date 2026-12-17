@@ -112,7 +112,12 @@ census (`<shot>.json`: small, clipped, off-screen and overlapping text, covered 
   hands the game a scripted Deck (Deck prompts, the wheel hotbar, the docked layout). For desktop stills start with
   `{"layout": "classic"}`, `{"uiScale": 0.9}`, `{"setup": "prompts:keyboardmouse"}` (the game repo's DeckTour, since w1487)
   and `{"setup": "hotbarstyle:bar"}`. That pass forces the layout, so it never shows a desktop's own default: for that,
-  `{"setup": "device:desktop"}` with no `layout` step, then `e` (w9513, the evidence-gate UI checklist item 15). (2) On a loaded biscuit the tour's `record` step gave 12 fps at 1920x1080; the frame
+  `{"setup": "device:desktop"}` (a PC in Big Picture with the scripted controller, not a Deck) with no `layout`
+  step, then `e`, and shoot the open Player Inventory: Inventory at the left edge, Crafting at the right, the middle clear,
+  never the hub (w9513, the evidence-gate UI checklist item 15). Required for a change to device detection, a layout or
+  style default, or where a UI choice is stored: a choice made for one device is a local GameSettings key, never synced
+  (Ben's Deck choice reached his desktop through Steam Cloud). Ben, 2026-12-16: "It looks bad when you're on a regular
+  computer screen. That was made for the Steam Deck." (2) On a loaded biscuit the tour's `record` step gave 12 fps at 1920x1080; the frame
   dump `-ffFeelFrames <dir> -ffFeelFramesAt <start>+<seconds> -ffFeelFramesWidth 1920` (it needs `-ffFeelProbe <csv>` too,
   or it logs "needs -ffFeelProbe" and captures nothing) gave 22.6 fps with 7 other players on the PC: say so and ask for a
   Windows capture rather than calling it real-rate. (3) `ui_layout.py moves` matches a block moved under another parent in

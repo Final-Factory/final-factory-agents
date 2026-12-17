@@ -195,19 +195,12 @@ from 14 to 15/16 pt on every screen and made the classic packer place the I-key 
 screen; on desktop three labels stopped fitting, the two windows left their default spots, swapped sides at
 2560x1440 and jumped when the mouse crossed a building; Ben's rule: the desktop default does not change unless asked).
 
-15. **Desktop before and after, even for a Deck change.** 1920x1080 and 2560x1440, the desktop's default UI scale,
-    the classic layout: the I-key Inventory and Crafting, a building with its windows, the Blueprints, Technology
-    and Mods windows. Each window's rect matches the base commit's unless the requester asked for the move (quote
-    them). With a window open, move the pointer over two buildings so the hover card shows (it reserves room, and a
-    packer that keeps off it moves windows while they are open), and drag one window and reopen the others.
-    **Plus one desktop pass with the layout NOT forced** (w9513): every pass above starts with `{"layout": "classic"}`,
-    so it shows the classic code and never which layout a desktop player gets by default. Start a pass with
-    `{"setup": "device:desktop"}` (the game repo's DeckTour: a PC in Big Picture with the scripted controller, not a
-    Deck), no `layout` step, press `e` and shoot the open Player Inventory: it must be the two windows, Inventory at the
-    left edge and Crafting at the right, the middle clear, never the Deck hub. Required for any change to device
-    detection, a layout or style default, or where a UI choice is stored (a choice made for one device is a local
-    GameSettings key, never synced: Ben's Deck choice reached his desktop through Steam Cloud). Ben, 2026-12-16: "It
-    looks bad when you're on a regular computer screen. That was made for the Steam Deck."
+15. **Desktop before and after, even for a Deck change.** 1920x1080 and 2560x1440, default UI scale, classic layout:
+    the Inventory and Crafting, a building's windows, Blueprints, Technology and Mods. Each window's rect
+    matches the base commit's unless the requester asked for it (quote them). With a window open, hover two
+    buildings for the hover card (it reserves room; a packer that keeps off it moves open windows), drag one,
+    reopen the others. **Plus a pass, layout not forced, `e` pressed** (w9513, unity-ui
+    `references/deck-tour.md`).
 16. **A font-size change: every text compared.** Census before and after on every screen you can reach, then
     `text_diff.py` (unity-ui `layout-census.md`); look at each flagged text at full size. A label's fit is checked in
     the font it shows at runtime (`LocalizationHelper.ApplyFont`: Khyay for every Latin locale), not the font its
