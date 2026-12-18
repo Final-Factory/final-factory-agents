@@ -147,8 +147,6 @@ turn a gap into a PASS by listing it under "Not verified" while the title says t
 
 ## When to read which reference
 
-Each file under `references/` holds a section, or a section's bullets, moved word for word (w8914).
-
 | File | Read it when |
 |---|---|
 | [ui-basics-and-editor-checks.md](references/ui-basics-and-editor-checks.md) | Before you change any UI: section 1 (canvas scale, the w723 setting rule, reuse the look, one owner per size, pooled elements) and section 3 (the rect audit, editor stills and their census, a tour started in editor play mode, pre-1.0) |
@@ -158,6 +156,7 @@ Each file under `references/` holds a section, or a section's bullets, moved wor
 | [tour-clips.md](references/tour-clips.md) | You record or encode a clip, or read its frame times: upside-down frames, real rate, capture on a shared PC |
 | [census-and-pins.md](references/census-and-pins.md) | A census, `pins` or `moves` reads wrong: "An open game window does not make a census docked", a hub tab, the pins census, a dropped or parked window, re-runs, fix packs, regression checks |
 | [evidence-lines.md](references/evidence-lines.md) | A PR line (`Style:`, `Moved:`, `Clips:`, `Shape:`) fails or has no twin to measure |
+| [item-icons.md](references/item-icons.md) | An item, building or research icon changes (w9756) |
 | [screen-windows.md](references/screen-windows.md) | The change is a station or building window, a hover card, a world marker or a HUD piece under a window |
 | [screen-menus.md](references/screen-menus.md) | The change is a title-screen or menu panel, the Mods menu, the hub (M), slide-outs, tooltips, a chat notice, prompts or keybindings |
 | [design-gate.md](references/design-gate.md) | Before a still or mock goes to anyone: all of section 5a |

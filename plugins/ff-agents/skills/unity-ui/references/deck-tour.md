@@ -53,7 +53,7 @@ census (`<shot>.json`: small, clipped, off-screen and overlapping text, covered 
   `ui_check.py` does not. Hold keys by `seconds`, not frames: a frame count is gone in a blink at
   200 fps (#1258).
 - **Tools outside this folder, and two traps before a player build (w3768).** The flicker check is the game repo's
-  `scripts/deck_audit/ui_check.py flicker <clip folder>` (not under `$FF_SKILLS`); `ui_layout.py` and `pr_evidence.py`
+  `scripts/deck_audit/ui_check.py flicker <clip folder>` (not under `$FF_SKILLS`); `ui_layout.py`, `ui_look.py` (it imports `ui_layout`) and `pr_evidence.py`
   find the game repo's hud data through `FF_GAME_REPO` (`export FF_GAME_REPO=<your worktree>`). Quitting the editor
   re-serializes a few `.mat` files (DysonBot, Lance), and `build_player.sh` refuses a tree with tracked changes: restore
   them with `git checkout -- <those files>` before the build. A dev player's title census counts as `title` since w3768
@@ -97,7 +97,9 @@ census (`<shot>.json`: small, clipped, off-screen and overlapping text, covered 
   the list to the end (`at` + `press right_trigger`, `stick`). A tour that only presses R1 tests the
   tab strip.
 - **Wait for content.** `{"waitFor": "text:<something only the filled screen shows>"}` before each
-  `shot`, not a fixed `wait`.
+  `shot`, not a fixed `wait`. Two that waited in vain or shot the wrong tab (w9756): in the Deck layout the research
+  panel never shows the text "Technologies", so wait for `text:Excess Research`; the crafting panel opens on its
+  Logistics tab, so `click` `text:Production` (then `waitFor` a Production item) before you shoot the production list.
 - **The tour needs a development player, and its setups do not wait (w1231, biscuit Linux).** (1) `-ffDeckTour` arms only
   when `Debug.isDebugBuild` (`DeckTour.Arm`): a player from `Editor.ReleaseBuild.Build` ignores the flag without a word
   (one 6-minute build wasted). On Linux build the tour player with `-buildTarget StandaloneLinux64 -executeMethod
