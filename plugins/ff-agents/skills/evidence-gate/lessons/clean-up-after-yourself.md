@@ -1,6 +1,6 @@
 ---
 name: clean-up-after-yourself
-description: "On Windows, disk work stays on the install drive, never C:, not even to measure (w1755); helpers on C: are installed and updated only by the installer and updater, and workers call them but never modify them (w6598). Workers delete the big things they made before DONE and before a long wait (w3686, Ben 2026-11-08: clones, cargo targets, builds, recordings, repeat output, runaway logs), each with a plain rm -rf '$TMPDIR/<name>' written out, which asks nobody; check du -sh '$TMPDIR'; FF Factory warns above 15 GB. Make everything in your own $TMPDIR; the daemon removes it a few minutes after no request waits for you any more (closed, or moved to another worker; a wait for CI or a person, a stop or a pause keeps it whole, since w1097) and your sandbox's build and capture output when it is released. Never player_slots prune, and never clear a folder mid-task to reuse it: each test leg writes to a new $TMPDIR/<leg>-<timestamp> (w1097). The one delete left to a worker (a huge build mid-task, disk short) is a plain rm -rf under $TMPDIR, which the session answers itself with no approval, and a save copy you put in the saves folder, named with your temp folder's name in front. Low disk on a machine is fixed by the harness or by filed clean-up work, never by asking a person. Every delete is strictly inside the machine's worker install folder (root.json's root, $FF_WORKER_ROOT); outside it a worker only measures and reports (w896). A clean-up deletes only the folders `ff-leftovers folders` marks DELETE (closed requests and orphans); the temp, build and review folders of a worker whose request is open, stalled or paused are kept whether or not its process runs (w1379), and a folder holding a git clone with uncommitted, unpushed or stashed work is kept whatever the ledger says: check its git state or the portal's clean-up log first (w1387). A -batchmode build you started is ended before DONE. A worker, machine, installer, CI-script or runner-tooling change is built for Windows, macOS and Linux together and its rollout ends on for every worker; an OS is left out only for a missing capability shown in the PR; a fix found on one machine goes into the shared code, installer or updater (w6996)."
+description: "On Windows, disk work stays on the install drive, never C:, not even to measure (w1755); C: helpers are installed and updated only by the installer and updater, and workers never modify them (w6598). Before DONE and before a long wait, delete the big things you made (Ben, w3686: clones, cargo targets, builds, recordings, repeat output, runaway logs), each with a plain rm -rf '$TMPDIR/<name>' written out, which asks nobody; FF Factory warns above 15 GB. Make everything in your own $TMPDIR; the daemon removes it once no request waits for you (w1097). Never player_slots prune, and never clear a folder mid-task: each test leg writes to a new $TMPDIR/<leg>-<timestamp>. Low disk is fixed by the harness or filed clean-up work, never by asking a person. Every delete is inside the worker install folder ($FF_WORKER_ROOT); outside it, measure and report (w896). A clean-up deletes only folders `ff-leftovers folders` marks DELETE; an open, stalled or paused request keeps its folders (w1379), and a clone with uncommitted, unpushed or stashed work is kept (w1387). End a -batchmode build you started before DONE. Worker, machine, installer, CI-script and runner-tooling changes ship for Windows, macOS and Linux together; an OS is left out only for a missing capability the PR shows, and a one-machine fix goes into the shared code (w6996). GitHub is shared too: never call it in parallel; run history comes from ff-runs (w9813)."
 date: 2026-10-10
 ---
 
@@ -724,6 +724,17 @@ have lost that folder.
 
 **How to apply.** If you made a junction, or copied in a tree you did not make, clean it with `rd /s /q`. Treat a
 "Directory not empty" from `rm -rf` as a sign that it followed a junction: check what the junction pointed at.
+
+## GitHub is shared too: one call at a time, run history through ff-runs (w9813, 2026-12-18)
+
+**Rule.** Never call GitHub in parallel (thread pools, asyncio, `Promise.all`, `xargs -P`, `gh ... &` in a
+loop), in a command or a script, and never call `api.github.com` with your own HTTP client. Run history and jobs come from
+`ff-runs -R <owner/repo> -L 400 --jobs`; anything else is one `gh` call after another.
+
+**Why.** w9805: an eight-thread `urllib` read of ~2,420 runs' jobs tripped GitHub's per-minute limit
+on lothsahn's token until 14:50, with 90% of the hourly budget unused; the portal's CI waits stopped and two merges were
+refused (w9789, w9796). The throttle paces gh (ff-factory `docs/github-throttle.md`); a script around gh
+is caught only by its shape.
 
 ## The game repo CLAUDE.md's rule, whole (moved w8976)
 

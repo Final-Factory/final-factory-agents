@@ -74,8 +74,8 @@ or a concrete timing reason, and say in your report which it is and when it will
 
 ## After the action
 
-Do the first check when you said you would (`wake_me` brings you back; an FF Factory orchestrator
-watching something every N hours or each morning sets `set_timer` once instead, which survives
+Do the first check when you said you would (`wake_me` brings you back; an orchestrator
+watching on a schedule sets `set_timer` once instead, which survives
 restarts and its person's messages: FF Factory docs/orchestrators.md, "Timers"), by the breakdowns you
 named, against the numbers you wrote. If reality is far off, stop, find which failure it is, and
 report. Change nothing on a guess.
@@ -84,7 +84,7 @@ report. Change nothing on a guess.
 
 One file each under `lessons/`: the rule, why (the incident, dated), how to apply.
 
-- [lessons/clean-up-after-yourself.md](lessons/clean-up-after-yourself.md): Delete the big things you made before DONE (Ben, w3686).
+- [lessons/clean-up-after-yourself.md](lessons/clean-up-after-yourself.md): Delete the big things you made before DONE (Ben, w3686); GitHub one call at a time (w9813).
 - [lessons/settle-your-own-guesses.md](lessons/settle-your-own-guesses.md): Ben wants agents mostly autonomous; he confirms money, reserved actions and real forks, and is not a way out of research.
 - [lessons/research-the-decision-not-the-topic.md](lessons/research-the-decision-not-the-topic.md): Research the decision, not the topic; label every basis.
 - [lessons/look-early-by-breakdown.md](lessons/look-early-by-breakdown.md): Look early, by breakdown, against a written expectation.
