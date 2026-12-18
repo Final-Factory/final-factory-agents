@@ -2,6 +2,13 @@
 
 Moved whole from ffu-build-test SKILL.md (w8914); the skill's core says when to read this file. The rules here bind as they did there.
 
+- **Never bypass a refused bench lock or run uncapped/GPU/load work on a `noLoadTests`/`noGpuWork` machine** (w9771,
+  2026-12-18: in w9761 worker `8de15579` on LothLaptop stripped `bench_queue.py` out of `timed1.sh` after its exclusive
+  ticket was refused and ran four uncapped FFU client runs anyway; LothLaptop went offline ~5 min later). A refused
+  bench lock is a hard stop, never advisory, and `sandboxGuard` blocks game/FFU/uncapped/load runs on `noGpuWork`/
+  `noLoadTests` machines or after a refusal — even when the brief names that machine. Measure on a permitted timing
+  machine (`mcp__machine__timed_place` or hand back to your orchestrator) and scale the numbers, labeling scaled
+  numbers as estimates.
 - **Time only after `time now`** (w3962, w5170): `bench_queue.py timed` first prints `tNNN: at the head of the queue
   (exclusive)` (before w5179: `tNNN: granted (exclusive)`). It may then wait up to 20 min for CI jobs on the machine
   ("2 CI job(s) run here"), and only `granted <ticket>: time now` starts your turn. A loop on `grep granted` began
