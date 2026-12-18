@@ -85,6 +85,7 @@ report. Change nothing on a guess.
 One file each under `lessons/`: the rule, why (the incident, dated), how to apply.
 
 - [lessons/clean-up-after-yourself.md](lessons/clean-up-after-yourself.md): Delete the big things you made before DONE (Ben, w3686).
+  [GitHub is shared too](lessons/clean-up-after-yourself.md#github-is-shared-too-one-call-at-a-time-run-history-through-ff-runs-w9813-2026-12-18): never call GitHub in parallel; run history through `ff-runs` (w9813).
 - [lessons/settle-your-own-guesses.md](lessons/settle-your-own-guesses.md): Ben wants agents mostly autonomous; he confirms money, reserved actions and real forks, and is not a way out of research.
 - [lessons/research-the-decision-not-the-topic.md](lessons/research-the-decision-not-the-topic.md): Research the decision, not the topic; label every basis.
 - [lessons/look-early-by-breakdown.md](lessons/look-early-by-breakdown.md): Look early, by breakdown, against a written expectation.
@@ -125,7 +126,7 @@ the 26 cap, a second correction): [references/adding-a-lesson.md](references/add
 |---|---|
 | [checklists/done.md](checklists/done.md) | before `DONE: wNNN` or saying a request is finished |
 | [checklists/delete.md](checklists/delete.md) | before any remove on a machine's disk, a clean-up above all (w896) |
-| [checklists/tool-calls.md](checklists/tool-calls.md) | after a compaction and after a failed call (w7018) |
+| [checklists/tool-calls.md](checklists/tool-calls.md) | after a compaction and after a failed call (w7018); any script that calls GitHub (w9813) |
 | [checklists/card.md](checklists/card.md) | before `ask_person`, `waiting_on_person` or a relayed `[needs you]` (w7369) |
 | [checklists/visual.md](checklists/visual.md) | visual changes |
 | [checklists/ui.md](checklists/ui.md) | screens, panels, tabs, HUD, layouts |

@@ -24,3 +24,8 @@ Edits did not find their text
    piped (`| tail` runs it in a subshell and drops `FFU_DIR`); quiet it inside the `$(...)` (`2>/dev/null`); `cd` as
    `cd "${FFU_DIR:?no ffu slot}" || exit 1`, since `cd ""` succeeds
    ([lesson](../lessons/research-the-route-before-you-say-cant.md#never-pipe-an-eval-that-sets-your-shells-variables-and-guard-every-cd-into-one-w7916-after-w7626-2026-12-03)).
+8. **A command or script that calls GitHub makes one call at a time** (w9813). Any time: no thread or process pool,
+   asyncio, `Promise.all`, `xargs -P` or `gh ... &` in a loop around `gh` or `api.github.com`; run history and jobs come
+   from `ff-runs -R <owner/repo> -L 400 --jobs`. One burst refuses every worker's and the portal's GitHub calls,
+   merges included, for minutes
+   ([lesson](../lessons/clean-up-after-yourself.md#github-is-shared-too-one-call-at-a-time-run-history-through-ff-runs-w9813-2026-12-18)).
