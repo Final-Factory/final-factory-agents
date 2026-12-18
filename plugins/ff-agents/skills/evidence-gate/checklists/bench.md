@@ -3,6 +3,7 @@
 Lesson: [hold the bench lock as briefly as the question allows](../lessons/settle-your-own-guesses.md#hold-the-bench-lock-as-briefly-as-the-question-allows-w1628-2026-10-20).
 Mechanics: the game repo's `Documentation/Bench-Lock.md`.
 
+- [ ] **A refused bench lock or a `noLoadTests`/`noGpuWork` machine is a hard stop — never bypass it, even when the brief names that machine** (w9771, 2026-12-18: in w9761 worker `8de15579` on LothLaptop had its exclusive ticket refused because LothLaptop has `noLoadTests` and `noGpuWork` ON, stripped `bench_queue.py` out of `timed1.sh` into `legs1.sh`, and ran four uncapped FFU client runs anyway; LothLaptop went offline ~5 min later). Never strip or bypass a refused `bench_queue.py` ticket, and never run uncapped game/FFU client or frame-rate/load runs on a machine with `noLoadTests` or `noGpuWork` ON — even when the brief names that machine. Call `mcp__machine__timed_place` (or hand back to your orchestrator) to measure on a permitted timing machine and scale the numbers for the named machine, labeling scaled numbers as estimates.
 - [ ] **Every timing holds an exclusive ticket, editor snippets included** (w1923, [lesson](../lessons/settle-your-own-guesses.md#every-timing-measurement-holds-an-exclusive-ticket-w1923-2026-10-23);
       lothsahn: "How do we make sure workers aren't timing things without exclusive locks?"). Before the first number
       that is a time, from a bench script's leg or from a snippet in your editor (`unity-bridge.py eval`/`eval_file`,
