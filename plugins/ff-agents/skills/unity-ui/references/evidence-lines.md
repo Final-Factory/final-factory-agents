@@ -2,6 +2,10 @@
 
 Moved whole from unity-ui SKILL.md (w8914); the skill's core says when to read this file. The rules here bind as they did there.
 
+- **An icon-only change is `Kind: other` (w9756).** One texture swapped under the same GUID, with no panel, prefab or
+  layout touched, passes `pr_evidence.py` as `Kind: other`; `Kind: ui` fails it for want of the HUD-tour lines. Keep
+  `Colour:`, `Shape:`, `Critic:` and the before/after stills: [item-icons.md](item-icons.md).
+
 - **Style against a classic panel when the touched element has a twin (w6701).** `ui_layout.py check --touched X`
   compares each touched element that has a twin in the before (or `--ref-census`) census with that twin, never with
   `--ref` (`style()`: `own`/`twin`), and a fragment like `ObjectiveItem` also takes in the tutorial card's animated
