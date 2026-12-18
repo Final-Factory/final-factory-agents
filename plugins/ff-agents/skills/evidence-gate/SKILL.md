@@ -55,7 +55,6 @@ hand the person the question.
 - **A subagent's "ruled out" is a guess until you re-open it** ([lesson](lessons/settle-your-own-guesses.md#a-subagents-ruled-out-is-a-guess-until-you-re-open-it-w4344-w4599-2026-11-17)).
   Re-open or re-run each subagent claim your result rests on, a negative one first, and say which you checked; steps that
   chain on each other's output stay in your own loop (w4344, w4599; done checklist line 13).
-- **A fork shares your `$TMPDIR`** ([lesson](lessons/settle-your-own-guesses.md#a-fork-shares-your-temp-folder-name-its-files-apart-and-re-read-a-file-before-you-publish-it-w9749-2026-12-18)): give each scratch file its owner's name and read a body file back before you publish it (w9749). A split or round-robin test feeds slower than the outputs take, or busy outputs hide the bias (same lesson file).
 
 Ask the person only for:
 

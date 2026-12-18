@@ -904,23 +904,3 @@ the w3784 hook, so splitting the file went up as a follow-up.
 **Also (same PR).** A regex over `icacls` output matches the whole output, folder names included. Run 46934341063's
 `mkdtemp` folder `w6865-QjNR6E` held "NR" and matched `/N[RX]/`. Anchor such a check on the label line:
 `/Mandatory Label\\[^\r\n]*\bN[RX]\b/`.
-
-## A fork shares your temp folder: name its files apart, and re-read a file before you publish it (w9749, 2026-12-18)
-
-**The rule.** A forked or background subagent runs with the parent's `$TMPDIR`. Give every scratch file a name that says
-whose it is (`ff1_pr_body.md`, `ffu_pr_body.md`, never a shared `pr_body.md`), tell the fork which names it may write,
-and read back a body file before `gh pr edit --body-file` or `gh pr create`.
-
-**Why.** On w9749 the FFU-port fork wrote its FFU pull request body to `$TMPDIR/pr_body.md`, the file the parent kept
-for FF1 PR #4782. The parent edited it blind with `sed` and pushed the FFU body onto #4782. `pr_evidence.py` caught it
-("no '## Evidence' section") just before the merge.
-
-## A round-robin or split test feeds slower than the outputs take (w9749, 2026-12-18)
-
-**The rule.** To prove a building shares items between its outputs, add one item every N heartbeats, with N longer than
-an output needs to take it again. If you feed one item per heartbeat, a busy belt pushes the item on to the next
-output, and the bias you are testing for is hidden.
-
-**Why.** On w9749 the first RED test fed a crafter one product per heartbeat, and master's code already alternated
-outputs there. Spacing the products 10 heartbeats apart made master give 60 of 60 to side 0, which is the reporter's
-bug.
