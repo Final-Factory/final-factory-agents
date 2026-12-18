@@ -3,98 +3,98 @@
 Lesson: [hold the bench lock as briefly as the question allows](../lessons/settle-your-own-guesses.md#hold-the-bench-lock-as-briefly-as-the-question-allows-w1628-2026-10-20).
 Mechanics: the game repo's `Documentation/Bench-Lock.md`.
 
-- [ ] **A refused bench lock or a `noLoadTests`/`noGpuWork` machine is a hard stop — never bypass it, even when the brief names that machine** (w9771, 2026-12-18: in w9761 worker `8de15579` on LothLaptop had its exclusive ticket refused because LothLaptop has `noLoadTests` and `noGpuWork` ON, stripped `bench_queue.py` out of `timed1.sh` into `legs1.sh`, and ran four uncapped FFU client runs anyway; LothLaptop went offline ~5 min later). Never strip or bypass a refused `bench_queue.py` ticket, and never run uncapped game/FFU client or frame-rate/load runs on a machine with `noLoadTests` or `noGpuWork` ON — even when the brief names that machine. Call `mcp__machine__timed_place` (or hand back to your orchestrator) to measure on a permitted timing machine and scale the numbers for the named machine, labeling scaled numbers as estimates.
+- [ ] **A refused bench lock or `noLoadTests`/`noGpuWork` machine is a hard stop** (w9771: w9761 bypassed refusal on LothLaptop). Never bypass a refused ticket or run uncapped game/FFU/load runs there, even if named; use `timed_place` to measure elsewhere and label scaled estimates.
 - [ ] **Every timing holds an exclusive ticket, editor snippets included** (w1923, [lesson](../lessons/settle-your-own-guesses.md#every-timing-measurement-holds-an-exclusive-ticket-w1923-2026-10-23);
-      lothsahn: "How do we make sure workers aren't timing things without exclusive locks?"). Before the first number
-      that is a time, from a bench script's leg or from a snippet in your editor (`unity-bridge.py eval`/`eval_file`,
-      MCP `execute_code`: Stopwatch, ProfilerRecorder, realtimeSinceStartup, in-job counters), a local Performance test
-      or a profiler capture, you hold an exclusive ticket: `unity-bridge.py ... --timed "<what>"` for one call,
-      `bench_queue.py timed --what "<what>"` in the background across calls, one for all of an A/B's legs (`timed --release` once, after the last), `--bench
-      exclusive` for a batch run. The report names the ticket beside its numbers; a number taken without one is a guess
-      about a busy machine (w1892: an hour of editor micro-benchmarks on a LothDesktop at 100% CPU, none held).
+  lothsahn: "How do we make sure workers aren't timing things without exclusive locks?"). Before the first number
+  that is a time, from a bench script's leg or from a snippet in your editor (`unity-bridge.py eval`/`eval_file`,
+  MCP `execute_code`: Stopwatch, ProfilerRecorder, realtimeSinceStartup, in-job counters), a local Performance test
+  or a profiler capture, you hold an exclusive ticket: `unity-bridge.py ... --timed "<what>"` for one call,
+  `bench_queue.py timed --what "<what>"` in the background across calls, one for all of an A/B's legs (`timed --release` once, after the last), `--bench
+  exclusive` for a batch run. The report names the ticket beside its numbers; a number taken without one is a guess
+  about a busy machine (w1892: an hour of editor micro-benchmarks on a LothDesktop at 100% CPU, none held).
 - [ ] **From an old checkout, the ticket comes from master's `bench_queue.py`** (w4704, 2026-11-18, LothDesktop: a
-      rules-5 copy in slot2's checkout of 7838ea1c, rebuilding an old player, and a rules-6 copy waited on each other,
-      and nothing on the machine was granted for 82 minutes). On an A/B base, an old player rebuild or any branch without
-      `origin/master` merged in: `git show origin/master:scripts/bench/bench_queue.py > "$TMPDIR/bench_queue.py"` and
-      take `timed`/`run` with that copy. A script that sources `quiet_gate.sh` gets master's `bench_queue.py` and
-      `quiet_gate.sh` put in place first. Since FinalFactory PR #3890 (`RULES_VERSION` 7) a newer copy decides for older
-      tickets, so this case cannot deadlock again, but an old copy still grants itself by its old rules. Game repo
-      `Documentation/Bench-Lock.md`, "Using it" and "Tickets from two rule versions".
+  rules-5 copy in slot2's checkout of 7838ea1c, rebuilding an old player, and a rules-6 copy waited on each other,
+  and nothing on the machine was granted for 82 minutes). On an A/B base, an old player rebuild or any branch without
+  `origin/master` merged in: `git show origin/master:scripts/bench/bench_queue.py > "$TMPDIR/bench_queue.py"` and
+  take `timed`/`run` with that copy. A script that sources `quiet_gate.sh` gets master's `bench_queue.py` and
+  `quiet_gate.sh` put in place first. Since FinalFactory PR #3890 (`RULES_VERSION` 7) a newer copy decides for older
+  tickets, so this case cannot deadlock again, but an old copy still grants itself by its old rules. Game repo
+  `Documentation/Bench-Lock.md`, "Using it" and "Tickets from two rule versions".
 - [ ] **An editor timing loop goes in chunks of a few seconds per `execute_code` call** (w4016, 2026-11-12: 220
-      iterations of `DeterminismStateFingerprint.Compute`, 0.3-0.45 s each, is minutes in one call; a call past about
-      10 s times out at the bridge, keeps running, and can run twice). Samples accumulate across calls in
-      `AppDomain.CurrentDomain.SetData` under a round label with a done-counter; editor-ops, "Timeout receiving Unity response".
+  iterations of `DeterminismStateFingerprint.Compute`, 0.3-0.45 s each, is minutes in one call; a call past about
+  10 s times out at the bridge, keeps running, and can run twice). Samples accumulate across calls in
+  `AppDomain.CurrentDomain.SetData` under a round label with a done-counter; editor-ops, "Timeout receiving Unity response".
 - [ ] **A time in a before/after table is the median and spread of several runs per side, on an exact clock** (w4017,
-      2026-11-12: a one-run table read a quiet AutoQuit at 0.47 s before and 1.09 s after, and Ben asked whether the fix
-      slowed the quit; 8 interleaved runs each, timed from the log line to the process's own ExitTime, read medians
-      0.58 s with the fix and 0.56 s without it, host, spreads 0.03 to 0.09 s). Interleave the builds (ABBA), hold the ticket above, and time with the process's ExitTime
-      (`GetProcessTimes`) or an in-game stamp, never a `tasklist` or log poll loop (about 0.5 s of slop). A number from
-      one run per side is labelled "one run, not comparable" or left out of the table.
+  2026-11-12: a one-run table read a quiet AutoQuit at 0.47 s before and 1.09 s after, and Ben asked whether the fix
+  slowed the quit; 8 interleaved runs each, timed from the log line to the process's own ExitTime, read medians
+  0.58 s with the fix and 0.56 s without it, host, spreads 0.03 to 0.09 s). Interleave the builds (ABBA), hold the ticket above, and time with the process's ExitTime
+  (`GetProcessTimes`) or an in-game stamp, never a `tasklist` or log poll loop (about 0.5 s of slop). A number from
+  one run per side is labelled "one run, not comparable" or left out of the table.
 - [ ] **A ticket is held only by a turn or a background task you watch** (w3715, lothsahn: "make sure stuff holding
-      locks can continue doing stuff"; "it shouldn't be idle and hold the lock"; ff-factory PR #913). Run
-      `bench_queue.py timed` and the legs under it in this turn or in a Bash `run_in_background` task, never behind
-      `nohup`, `setsid` or a detached script, and release the ticket the moment the legs end. FF Factory lets a holder's
-      messages and wake_me through machine holds, the agent cap and the usage limit, and fires its wake_me as soon as its
-      last ticket goes. A holder with no turn and no background task running is warned after 2 minutes, and 10 minutes
-      after the warning its ticket is revoked (bench_queue.py's own revoke, then the helper's tree 90 s later): w3536's
-      probe held LothDesktop's ticket for about an hour on 2026-11-08 while its worker sat idle behind a hold.
+  locks can continue doing stuff"; "it shouldn't be idle and hold the lock"; ff-factory PR #913). Run
+  `bench_queue.py timed` and the legs under it in this turn or in a Bash `run_in_background` task, never behind
+  `nohup`, `setsid` or a detached script, and release the ticket the moment the legs end. FF Factory lets a holder's
+  messages and wake_me through machine holds, the agent cap and the usage limit, and fires its wake_me as soon as its
+  last ticket goes. A holder with no turn and no background task running is warned after 2 minutes, and 10 minutes
+  after the warning its ticket is revoked (bench_queue.py's own revoke, then the helper's tree 90 s later): w3536's
+  probe held LothDesktop's ticket for about an hour on 2026-11-08 while its worker sat idle behind a hold.
 - [ ] **A whole-player A/B goes to a play-only timing machine when one is online** (w1946, lothsahn: "Can the portal do
-      builds on one machine and then use this other with an exclusive lock for benchmarks?"; ff-factory PR #599). Two or
-      more built Windows players timed on a save (probe_ab_win.sh's kind of run, numbers from `PerfSummary`): build them
-      where you are, then call the worker tool `timed_run` (builds `[{name, path, args?}]`, save, rounds, sample_s,
-      settle_s, res) instead of running the legs on your own busy machine. Your daemon sends only the pieces the portal
-      lacks; the play-only machine (list_machines shows it, and no sandbox) plays the interleaved legs under its own
-      exclusive bench ticket and sends back a `.tar.gz` in probe_ab_win.sh's layout with a mean ± SD table. End your
-      turn with the wake_me it names; the results arrive as a message. Trust its numbers only beside its noise on the
-      same build (two names for one build), measured. Editor micro-benchmarks still need an editor machine
-      (`unity-bridge.py --timed`); a play-only machine has no editor.
+  builds on one machine and then use this other with an exclusive lock for benchmarks?"; ff-factory PR #599). Two or
+  more built Windows players timed on a save (probe_ab_win.sh's kind of run, numbers from `PerfSummary`): build them
+  where you are, then call the worker tool `timed_run` (builds `[{name, path, args?}]`, save, rounds, sample_s,
+  settle_s, res) instead of running the legs on your own busy machine. Your daemon sends only the pieces the portal
+  lacks; the play-only machine (list_machines shows it, and no sandbox) plays the interleaved legs under its own
+  exclusive bench ticket and sends back a `.tar.gz` in probe_ab_win.sh's layout with a mean ± SD table. End your
+  turn with the wake_me it names; the results arrive as a message. Trust its numbers only beside its noise on the
+  same build (two names for one build), measured. Editor micro-benchmarks still need an editor machine
+  (`unity-bridge.py --timed`); a play-only machine has no editor.
 - [ ] **A `timed_run` compares at most two builds** (w2419, 2026-10-27, tr_5a4f27fcf5): it accepted three builds and
-      failed about two hours later with "more than 2 different builds". For three variants send two runs, base against
-      each. `PerfSummary` has no heartbeat/other split, only all-frame avg, p95, p99 and fps; on JustPlay about 31% of
-      frames are heartbeat frames, so p95 and p99 are heartbeat-frame numbers there, and `probe_table.py`'s fixed/hb
-      column is the steadiest row for a change to a fixed-group system (w2419: spreads 0.01 to 0.03 ms against 0.10 to
-      0.13 ms for the frame average).
+  failed about two hours later with "more than 2 different builds". For three variants send two runs, base against
+  each. `PerfSummary` has no heartbeat/other split, only all-frame avg, p95, p99 and fps; on JustPlay about 31% of
+  frames are heartbeat frames, so p95 and p99 are heartbeat-frame numbers there, and `probe_table.py`'s fixed/hb
+  column is the steadiest row for a change to a fixed-group system (w2419: spreads 0.01 to 0.03 ms against 0.10 to
+  0.13 ms for the frame average).
 - [ ] **A `timed_run` leg takes `-ff` switches only, not the automation channel's commands** (w2470, 2026-10-28): it
-      refused `-ffAutomationPreConnectCommand`. A leg that must open a window or press something before the sample needs
-      a switch the game reads at boot (w2470 used `-ffUiOpenBench`, which opens and closes the panels first). Check that
-      the build you time has that switch: a build from before it ignores it.
+  refused `-ffAutomationPreConnectCommand`. A leg that must open a window or press something before the sample needs
+  a switch the game reads at boot (w2470 used `-ffUiOpenBench`, which opens and closes the panels first). Check that
+  the build you time has that switch: a build from before it ignores it.
 - [ ] **A file a `timed_run` player reads goes in its build folder, passed by a path from there** (w4740, r290: w4591
-      lost three calls, 2026-11-17). The player starts in the build folder on the timing machine, so a `$TMPDIR` path
-      means nothing there and is refused: copy the file beside the exe and pass `-ffDeckTour tour.json`. Since
-      ff-factory#1035 `-ffName=value` passes like `-ffName value`.
+  lost three calls, 2026-11-17). The player starts in the build folder on the timing machine, so a `$TMPDIR` path
+  means nothing there and is refused: copy the file beside the exe and pass `-ffDeckTour tour.json`. Since
+  ff-factory#1035 `-ffName=value` passes like `-ffName value`.
 - [ ] **Shortest run that answers the question.** The question and the smallest difference that would change the
-      decision are written down. The legs, sample and settle are the shortest that can show it (a few percent: two
-      rounds of 30 to 60 s on a quiet machine), and the round count is a cap.
+  decision are written down. The legs, sample and settle are the shortest that can show it (a few percent: two
+  rounds of 30 to 60 s on a quiet machine), and the round count is a cap.
 - [ ] **A system's own work apart from its wait on other jobs** (w2256, 2026-10-26, Final-Factory/FinalFactory PR #2628).
-      Timing a `SystemBase` whose `OnUpdate` calls `CompleteDependency()` (or any `JobHandle.Complete`), put a
-      `ProfilerMarker` around that call and report the wait and own work (total minus the wait) as separate rows. On the
-      Mall save on m3, 1.6 of LeechSystem's 4.8 ms per heartbeat in a raid was that wait for other systems' LocalTransform
-      jobs. A profiler capture showed it moves into the next main-thread system that needs them (LocalPlayerMotionSystem's
-      `JobHandle.Complete`) when the system no longer does it. So removing the wait does not speed up the frame, and an
-      "Nx faster" goal is met (or not) on own work, with the wait stated beside it. Insert a probe marker at a line
-      found by grepping its text (`grep -n "^      CompleteDependency();" | head -1`), never at a line number written down
-      before later edits: a sed at a stale number broke the compile, and that timing leg ran the old assembly.
-      Before a profile report ranks removing a wait as a fix with an expected gain, find the next full sync in the same
-      frame (a command-buffer playback, any structural change, `CompleteAllJobs`) and check whether it waits for the
-      same jobs; if it does, price the fix at 0 (w4717, r306 fix 1: GuardianMountRecordSystem's 3.03 ms wait on the
-      transform hierarchy moved whole into FFPostTransformBufferSystem's playback, +3.10 ms; frame 23.45 against
-      23.33 ms, biscuit, measured; Final-Factory/FinalFactory PR #3907).
+  Timing a `SystemBase` whose `OnUpdate` calls `CompleteDependency()` (or any `JobHandle.Complete`), put a
+  `ProfilerMarker` around that call and report the wait and own work (total minus the wait) as separate rows. On the
+  Mall save on m3, 1.6 of LeechSystem's 4.8 ms per heartbeat in a raid was that wait for other systems' LocalTransform
+  jobs. A profiler capture showed it moves into the next main-thread system that needs them (LocalPlayerMotionSystem's
+  `JobHandle.Complete`) when the system no longer does it. So removing the wait does not speed up the frame, and an
+  "Nx faster" goal is met (or not) on own work, with the wait stated beside it. Insert a probe marker at a line
+  found by grepping its text (`grep -n "^      CompleteDependency();" | head -1`), never at a line number written down
+  before later edits: a sed at a stale number broke the compile, and that timing leg ran the old assembly.
+  Before a profile report ranks removing a wait as a fix with an expected gain, find the next full sync in the same
+  frame (a command-buffer playback, any structural change, `CompleteAllJobs`) and check whether it waits for the
+  same jobs; if it does, price the fix at 0 (w4717, r306 fix 1: GuardianMountRecordSystem's 3.03 ms wait on the
+  transform hierarchy moved whole into FFPostTransformBufferSystem's playback, +3.10 ms; frame 23.45 against
+  23.33 ms, biscuit, measured; Final-Factory/FinalFactory PR #3907).
 - [ ] **An editor leg times warm Burst code** (w2338, 2026-10-27, biscuit, Mall save, commit e947f566c4). A leg that
-      starts a minute after an editor start can time jobs Burst has not compiled yet. Measured on one commit: LeechSystem
-      0.623 / 3.317 ms per heartbeat at 6 / 20 Leeches one minute after a start, 0.158 / 0.193 ms in a warm pass. Both
-      had Burst on, and the cold pass made the fix look slower than master (0.196 / 1.669 ms). Before the first timed leg, the leg's state line
-      shows `BurstCompiler.Options.EnableBurstCompilation` true (a fresh editor once started with it off; turn it on and
-      re-enter play mode), and the editor has run the scenario for a few minutes or one discarded warm-up leg. w2622
-      (2026-10-31, m3 slot1): a sandbox editor had Burst compilation off, and an EditMode Performance test run right after a
-      compile timed the spawn system at 11.8 ms per heartbeat, against 175 us once Burst had compiled it. Read
-      `BurstCompiler.Options` before the ticket, and after every recompile (an A/B arm's code swap too) run one
-      discarded warm-up.
+  starts a minute after an editor start can time jobs Burst has not compiled yet. Measured on one commit: LeechSystem
+  0.623 / 3.317 ms per heartbeat at 6 / 20 Leeches one minute after a start, 0.158 / 0.193 ms in a warm pass. Both
+  had Burst on, and the cold pass made the fix look slower than master (0.196 / 1.669 ms). Before the first timed leg, the leg's state line
+  shows `BurstCompiler.Options.EnableBurstCompilation` true (a fresh editor once started with it off; turn it on and
+  re-enter play mode), and the editor has run the scenario for a few minutes or one discarded warm-up leg. w2622
+  (2026-10-31, m3 slot1): a sandbox editor had Burst compilation off, and an EditMode Performance test run right after a
+  compile timed the spawn system at 11.8 ms per heartbeat, against 175 us once Burst had compiled it. Read
+  `BurstCompiler.Options` before the ticket, and after every recompile (an A/B arm's code swap too) run one
+  discarded warm-up.
 - [ ] **A player A/B's first leg can be a warm-up outlier on a laptop** (w3335/w3638, 2026-11-08, LothLaptop, RTX 4070
-      Laptop, Wittlebase3 roam, ABBAAB). Run 1 (1.0.0.30) read median frame 6.4 ms / 135.8 fps; the five later runs of
-      BOTH builds read 8.9 to 9.2 ms / about 98 fps. Its main-thread p50 matched theirs (6.1 against 6.2 to 6.5 ms) and
-      its GPU p90 did not (2.9 against about 6 ms), so it was the GPU or power state, not the build. Pooled, it made
-      1.0.0.30 look 12 fps faster. Run one discarded warm-up leg first, or check leg 1 against the same side's later legs
-      and set it aside when it is out of line with both sides; say so in the report.
+  Laptop, Wittlebase3 roam, ABBAAB). Run 1 (1.0.0.30) read median frame 6.4 ms / 135.8 fps; the five later runs of
+  BOTH builds read 8.9 to 9.2 ms / about 98 fps. Its main-thread p50 matched theirs (6.1 against 6.2 to 6.5 ms) and
+  its GPU p90 did not (2.9 against about 6 ms), so it was the GPU or power state, not the build. Pooled, it made
+  1.0.0.30 look 12 fps faster. Run one discarded warm-up leg first, or check leg 1 against the same side's later legs
+  and set it aside when it is out of line with both sides; say so in the report.
 - [ ] **A before/after: 1 or 2 samples per side, each run 5 to 10 minutes** (w2229, [lesson](../lessons/settle-your-own-guesses.md#decide-a-before-after-on-one-or-two-samples-per-side-w2229-2026-10-25);
       lothsahn: "workers should avoid more than 2 tests on each before/after unless there's a strong reason to suspect
       it's wrong. And each test should be short: 5-10 minutes at most"). A fix against master (fps, frame times, bench
