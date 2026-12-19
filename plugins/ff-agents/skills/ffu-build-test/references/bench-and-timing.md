@@ -175,6 +175,24 @@ bench ticket on FF Factory machines (ffu `CLAUDE.md`, "Timing claims"). `ffu-hea
   codegen-units 1, and one output-identical variant of B (a constant or a no-op edit); a lean that flips or moves by
   its own size across them is layout. Build every side in the same checkout path (the ffu slot), so embedded paths
   match.
+- **Profiling ffu on biscuit without `perf`** (w9982, 2026-12-19). `perf record` and `perf stat` give nothing there:
+  `kernel.perf_event_paranoid` is 4 and a worker has no sudo ("no new privileges"), so there are no hardware counters
+  (cycles, icache misses, frontend stalls); only a person's admin act lowers it. Two routes need no root:
+  - Self and inclusive time: an `LD_PRELOAD` SIGPROF sampler (`setitimer(ITIMER_PROF)` at ~1 ms, record RIP plus glibc
+    `backtrace()`, the `/proc/self/maps` lines once), symbolized with `addr2line -f -i -C` (inline chains) and `nm -C -S`
+    (out-of-line names; DWARF outer names differ between builds). Write one file per pid: `crosscheck` forks a
+    crash-monitor child that otherwise overwrites the sim's samples. It adds about 1.5% to a run. w9982's sampler,
+    symbolizer and hot-loop scripts are in attachment att_7g48kyhpkrt6 (`scripts/`).
+  - Instruction counts: valgrind's callgrind unpacked from the apt package (`apt-get download valgrind`,
+    `dpkg-deb -x <deb> <root>`, `VALGRIND_LIB=<root>/usr/libexec/valgrind <root>/usr/bin/valgrind --tool=callgrind
+    --cache-sim=yes --branch-sim=yes`). Ir is exact; its I1 misses and mispredicts are a simple model, label them
+    SIMULATED. world-ff1 at 1 thread, 400 ticks took ~40 min per build; run it under a shared bench ticket, since counts
+    are not times.
+  - Check Ir before blaming a code change. Step 7 (30faf7c74 -> e027d5a61) was +4.1% slower with `sync_cell`'s
+    instructions and Ir identical (77,380,761,121 both, MEASURED); ffu#2803 was +3.4% with whole-run Ir +0.09%. In
+    both slow builds the hot `targets_seen`/`within_box` loop inlined in `sync_cell` starts at byte 0 of a 64-byte
+    line and its back-edge `ja` straddles the next line, and that loop alone took ~75% of the gap. Equal Ir plus a
+    moved hot loop is layout (the line-crossing cause is a guess without counters).
 
 - **`tools/world_range.sh` hangs on a world the shard refuses** (w3739, ffu 551fa2e). `world:N:2:3` makes a sector
   2N+10 tall, and `MAX_SIDE` is 4096 (`crates/ffu-sim/src/sector.rs:80`), so N above 2043 exits at once with
