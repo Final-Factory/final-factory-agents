@@ -62,3 +62,14 @@ w9907, ffu #2816, lothdesktop, measured:
   `COPY_SRC` still takes the offscreen copy (`Scene::offscreen_copy`). That copy must be given every per-frame upload
   the window's renderers get (sight, fog field, floor, light), or it draws black again; `scene.rs`'s
   `the_offscreen_copy_draws_what_the_frame_drew` fails on a missing sight.
+
+## Filming an ffu window on LothDesktop (w9880)
+
+**LothDesktop's worker sandboxes cannot film an `ffu` window** (w9880, 2026-12-19, all measured). `gfxcapture` was
+refused with 0x80070005 because the worker is fenced at Low integrity. `ddagrab` answered "Desktop duplication access
+denied" while the monitor slept (Win32_DesktopMonitor Availability 8), and `SetThreadExecutionState` plus a mouse
+nudge did not wake it. `gdigrab` recorded 112 s of black. The game cannot film a scripted run itself either:
+ffu-client refuses `--clip` with `--ui-script` outside `--world` (`crates/ffu-client/src/args.rs:1002` at fb46b111).
+Record a 3 s `record_clip.py --pid` test of any window BEFORE you build. If it gives no real frames, hand the filming
+to m5, which allows non-timing work. w9986 filmed it there and read the bar's fill from its pixels on every frame,
+because `watch_video` locked onto a cinematic's flash and not the bar.
