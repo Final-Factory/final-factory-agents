@@ -149,8 +149,18 @@ if ! git -C "$repo" merge-base --is-ancestor origin/main HEAD 2> /dev/null; then
 fi
 # The output folders steps make in the checkout (lavapipe-captures, warp-captures, crosscheck-out): those absent before
 # the run move beside the logs after it, so your tree stays clean and `ffu-slot release` is not refused (w8434).
-outputs=""
-for d in lavapipe-captures warp-captures crosscheck-out; do [ -e "$repo/$d" ] || outputs="$outputs $d"; done
+# A folder git tracks (warp-captures/) already exists, so it stays: after the run its rewritten tracked files are restored
+# and the untracked files the run added are moved to the run folder, so `git status --short` is as it was (w9992).
+outputs=""; tracked=""
+st="$tmp/pre-status"; mkdir -p "$st"
+for d in lavapipe-captures warp-captures crosscheck-out; do
+  if [ ! -e "$repo/$d" ]; then outputs="$outputs $d"
+  elif [ -n "$(git -C "$repo" ls-files -- "$d" | head -n 1)" ]; then
+    tracked="$tracked $d"
+    git -C "$repo" diff --name-only -- "$d" | sort > "$st/$d.mod"
+    git -C "$repo" ls-files --others --exclude-standard -- "$d" | sort > "$st/$d.new"
+  fi
+done
 
 # The step timeout: coreutils timeout (Linux, Git Bash; gtimeout from Homebrew's coreutils on macOS), else none.
 step_minutes=${CI_LOCAL_STEP_MINUTES:-60}
@@ -201,6 +211,18 @@ done < "$run_dir/plan.tsv"
 
 for d in $outputs; do
   [ -d "$repo/$d" ] && mv "$repo/$d" "$run_dir/" && echo "$d: $run_dir/$d"
+done
+
+for d in $([ "$list" = 0 ] && echo $tracked); do
+  { git -C "$repo" diff --name-only -- "$d" | sort | comm -23 - "$st/$d.mod"; } > "$st/$d.restore"
+  git -C "$repo" ls-files --others --exclude-standard -- "$d" | sort | comm -23 - "$st/$d.new" > "$st/$d.added"
+  mkdir -p "$run_dir/$d"
+  while IFS= read -r f; do
+    [ -n "$f" ] && [ -f "$repo/$f" ] && mkdir -p "$run_dir/$(dirname "$f")" && cp "$repo/$f" "$run_dir/$f"
+  done < <(cat "$st/$d.restore" "$st/$d.added")
+  while IFS= read -r f; do [ -n "$f" ] && git -C "$repo" checkout -- "$f"; done < "$st/$d.restore"
+  while IFS= read -r f; do [ -n "$f" ] && rm -f "$repo/$f"; done < "$st/$d.added"
+  echo "$d: tracked; restored $(wc -l < "$st/$d.restore" | tr -d ' ') rewritten, removed $(wc -l < "$st/$d.added" | tr -d ' ') new; the run's copies: $run_dir/$d"
 done
 
 [ "$list" = 1 ] && exit 0

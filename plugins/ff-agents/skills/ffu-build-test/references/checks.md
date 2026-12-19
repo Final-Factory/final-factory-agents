@@ -288,3 +288,7 @@ cargo run --release -p ffu-headless -- crosscheck --threads 1,4,16 --golden gold
   (its rerun alone too) until `tools/ci-runners/test_suites.txt` lists it in `gpu-fast`; then run
   `python3 tools/ci-runners/test_suites.py check` (w9048 and w9145 both hit it; references/ci-runners.md). A failed
   step's whole log is `$TMPDIR/step-<step>.log`: grep it for `panicked`.
+- `ci_local.sh` leaves `git status --short` as it found it (w9992): an output folder git tracks (`warp-captures/`) has its
+  rewritten tracked files restored and the untracked files the run added removed afterwards, the run's copies kept in
+  `<run folder>/<dir>`; files that were already modified or untracked before the run stay. Before this fix a run left
+  ~225 modified `gate-*.png` in the slot, and `git add -A` would have committed them.
