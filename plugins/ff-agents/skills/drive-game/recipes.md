@@ -750,3 +750,13 @@ card edit needs a still from a built player. What worked on m5 (about 25 minutes
    asset names never stopped and skipped past every step to an empty panel (w6693's first run). Normal reached
    "You have completed the tutorial" after 40 skips; one more showed "Automate Bat production".
 5. GET `/v1/screenshot?maxEdge=1728` for the still, then `ff-leftovers end`.
+
+## Input System state set from `execute_code` misses play mode (w9907, 2026-12-19)
+
+FF1 #4837, measured in the slot4 editor:
+
+- `InputState.Change(Mouse.current.position, ...)` or `InputSystem.QueueStateEvent` called straight from
+  `execute_code` lands in the editor update's input buffer, not the player's. Code reading `Mouse.current.position`
+  in play mode never saw it: the first evidence leg's bug-report shot had no pointer.
+- Fix: run it inside `UniTask.Void(async () => { await UniTask.Yield(PlayerLoopTiming.Update); ... })`, set the state
+  there, then call the code under test in the same continuation, before the next update resets it.

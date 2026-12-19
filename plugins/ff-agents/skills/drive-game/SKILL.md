@@ -231,8 +231,8 @@ snippet, `wait-ready` after a restart. Each is one bounded call with a one-line 
      put both settings back. Leaving it on broke the pointer clicks of later legs. Never save the InputSettings asset;
      check that `git status` shows it unchanged.
 3. **Mouse is not injectable.** Read directly via `Input.GetMouseButton*`/`Input.mousePosition` in
-   ~38 sites across ~23 files (no chokepoint); uGUI clicks go through the EventSystem. UI clicks can
-   be simulated via EventSystem (recipes.md); world-mouse would need a refactor.
+   ~38 sites across ~23 files (no chokepoint); uGUI clicks go through the EventSystem. UI clicks via
+   EventSystem, and Input System state from `execute_code` (w9907): recipes.md.
 
 ## `Step()` rules
 
