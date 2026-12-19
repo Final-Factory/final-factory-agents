@@ -10,7 +10,7 @@ multiplayer test-leg client, an honest-coop play client, an editor, a worker age
 **ffsb sandbox** and work inside it. Do not build in `C:/Users/rydin/nevergames/FinalFactory` or
 run players from `C:/Users/rydin/ff-worker` any more; those are the pre-sandbox lab and are legacy.
 
-**Exception, builds that go to Steam (Ben, 2026-09-25):** never made on BEAST, sandbox or not.
+**Exception, builds that go to Steam (Ben, 2026-09-25):** never made on BEAST, sandbox or not, except lothsahn's urgent releases (Ben, 2026-12-19, w8978: "Yes, add the exception to the end of that rule"; the lane is `ci-release/urgent-release.md`, lothsahn w1639).
 Releases (main and demo) are built and uploaded by CI on ffbox (`ci-release`); the last-resort manual fallback (`mp-beta-deploy`, `steam-upload`; only when ffbox CI is down, with Ben's OK) builds
 both the PC and the Mac versions on the M5. Sandbox
 Windows builds are for test legs and play clients only.
