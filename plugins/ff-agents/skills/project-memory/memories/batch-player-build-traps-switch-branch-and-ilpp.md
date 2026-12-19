@@ -34,6 +34,12 @@
    through on the first retry (0 `error CS`). So a silent log with idle CPU after about 8 minutes is a retry, not a code
    problem. Watch the log's mtime in the wait loop:
    `[ $(( $(date +%s) - $(stat -c %Y unity.log) )) -gt 480 ]`.
+3a. **Except while Burst compiles the player** (w9905, LothDesktop slot3, 2026-12-19). A Windows dev player build
+   (`build_player.sh`, `LocalMultiplayerVerificationBuild.BuildWindowsMultiplayerDev`) writes nothing to its log for
+   about 735 s during `GenerateNativePluginsForAssemblies` (Burst AOT) while it works hard; the whole good build took
+   1895 s. A stalled-build sweep that went by "silent 10 min" killed a healthy build there at about 30 min. Before you
+   call a silent log a hang, look at the last line: after `GenerateNativePluginsForAssemblies` or a Burst step, with
+   busy `bcl.exe`/Burst CPU, wait up to 20 min. Only idle CPU means a hang.
 4. **`Editor.BuildCommand2.BuildWindows` cannot be an `-executeMethod`** (w1475, BEAST slot1, 2026-10-23, master
    8fe8bfc2ab): the batch run ended at once with `executeMethod method Editor.BuildCommand2.BuildWindows has 1 arguments.
    Only methods with 0 arguments are supported`, because `BuildCommand2.cs` also has a private
