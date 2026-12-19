@@ -112,6 +112,12 @@ Moved whole from ffu-build-test SKILL.md (w8914); the skill's core says when to 
 - **`tools/tick_census` skips a `#[cfg(test)]` module only when each attribute after it fits on one line** (w5473, ffu
   #1080). rustfmt wrapped a long `#[allow(clippy::indexing_slicing, ...)]` onto several lines, and the census then
   counted a new sim file's tests as sim readers. Put the allow inside the module as `#![allow(...)]`.
+- **A test-only file under `crates/ffu-sim/src` (a `#[cfg(test)] mod x;` in its own file) is scanned whole, so a helper
+  there that calls `s.tick()` is a station tick reader** (w9925, ffu #2823). `every_station_tick_reader_is_classified`
+  (`crates/ffu-sim/tests/it/tick_census.rs`) went red on CI's `gate` job (run 50481716539) for
+  `sector/blueprint_circuits/paste_tests.rs`'s `run` helper. Give it an entry in that file's list, e.g.
+  `("sector/blueprint_circuits/paste_tests.rs", "run", vec![Query("...: its ops' stamp, the next tick")])`, and run
+  `cargo test -p ffu-sim --test it tick_census` after adding such a file, before you push.
 
 - **After merging `origin/main`, a red test you did not touch is main's until a run shows otherwise** (w3797, ffu #551).
   A PR merged while its CI was still queued can leave main red, and a new test can miss what another PR made live.
