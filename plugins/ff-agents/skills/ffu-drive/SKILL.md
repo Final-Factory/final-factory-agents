@@ -133,7 +133,7 @@ copy) left out the ship (all measured). What worked was a dxcam full-screen grab
    `--still` leaves out the narrator's subtitle, so a subtitle check needs this live grab
    (all measured).
 
-**Windowed fps A/B, shadows, own world, bug form, F12:** [references/window-checks.md](references/window-checks.md).
+**Windowed fps A/B, shadows, own world, bug form, F12, filming on LothDesktop:** [references/window-checks.md](references/window-checks.md).
 A `window_shot.ps1` call takes about 5 s, so a dozen stills need about a minute of window. Copy `ffu.exe` to a name of your own (`ffu-wNNN.exe`) and pass
 `-ProcessName ffu-wNNN`, so the grab never picks another sandbox's `ffu` window. Stills of `ffu --world --window` need
 a zoomed-out view (`--view x,y,8`): a world:N:2:3 station keeps its buildings in a strip at one corner, so the default
@@ -191,14 +191,6 @@ not 0 (`(Get-Process ffu | Where-Object { $_.MainWindowHandle -ne 0 }).Id`, from
 double quotes). The newest one by `StartTime` is the windowless one ("no visible window for pid"). On BEAST `ddagrab`
 gave no frame and the old ffmpeg has no `gfxcapture`, so `FF_CLIP_GRAB=gdigrab` with the window pinned on top gave a
 clean 60 fps 1920x1080 clip (as watch-video's w5282 note says).
-- **LothDesktop's worker sandboxes cannot film an `ffu` window** (w9880, 2026-12-19, all measured). `gfxcapture` was
-  refused with 0x80070005 because the worker is fenced at Low integrity. `ddagrab` answered "Desktop duplication access
-  denied" while the monitor slept (Win32_DesktopMonitor Availability 8), and `SetThreadExecutionState` plus a mouse
-  nudge did not wake it. `gdigrab` recorded 112 s of black. The game cannot film a scripted run itself either:
-  ffu-client refuses `--clip` with `--ui-script` outside `--world` (`crates/ffu-client/src/args.rs:1002` at fb46b111).
-  Record a 3 s `record_clip.py --pid` test of any window BEFORE you build. If it gives no real frames, hand the filming
-  to m5, which allows non-timing work. w9986 filmed it there and read the bar's fill from its pixels on every frame,
-  because `watch_video` locked onto a cinematic's flash and not the bar.
 **Fleet ability clips** (w8740, BEAST, 2026-12-06, ffu main f1baf2d43; all measured):
 - A `record_clip.py --pid` clip has no sound track (all ten of w8740's had 0 audio streams): say sound was not judged.
   A speaker loopback on a shared computer mixes in other sandboxes' games.
