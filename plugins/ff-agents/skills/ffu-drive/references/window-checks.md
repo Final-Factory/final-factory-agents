@@ -18,6 +18,16 @@ script with a long `wait` (`wait 20s` gave 23.4 s). The exit line covers the who
 no scroll for in, `-5` notches for mid, `-45` for far (the farthest notch, 9.35 px/tile at 1080p against the default
 77.94). `--view x,y,zoom` gives the flat top-down camera (no tilt, `frame_loop.rs` camera init), not the player's.
 
+**Stills from a ui-script, and diffing them** (w9887, lothdesktop Arc B580, ffu 13f7d75a vs 7214797c, measured):
+- From Git Bash on Windows, `shot "path"` needs a Windows path (`V:/ffw/tmp/ffa-x/far.png`). A `/tmp/...` path fails
+  with "The system cannot find the path specified (os error 3)".
+- A before/after pixel diff of window stills needs same-binary controls. The fog wall and the star twinkle drift with
+  time, and the sim tick reached at one script moment varies between runs. One after run reached tick 949 while the
+  others reached 459-552, and that pair differed in 51.9 % of pixels (>2/255) from drift alone. At similar ticks the
+  pairs differed as follows: before vs before 8.5 %, after vs after 0.23 %, before vs after 2.0-2.3 %. Every one of
+  those diffs was in the fog and the stars. Take at least two stills per side, and call a before/after diff a change
+  only when it falls outside the same-binary spread or lands somewhere other than the fog and the stars.
+
 ## A sun shadow on the ground needs a mesh to fall on (w9145, measured on lothdesktop)
 
 Flat-quad floors (belts) never sample the shadow map, so a ship's shadow over belts shows nothing before or after a
