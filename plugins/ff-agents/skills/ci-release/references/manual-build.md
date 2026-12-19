@@ -16,7 +16,7 @@ entry point (the m5 dev builds of w930). **Route B** (section 3): an editor buil
   the upload. Wait for it or ask Ben. BEAST sandboxes build test-leg and play-client players (`honest-coop-play`),
   never uploaded.
 - **Branch:** main app set live on `development` only, as ffbox would. Never `pre-release` or the default branch
-  (Ben or Lothsahn move those). Main only, no Linux. The demo only when the request asks (Ben, 2026-10-11: "win/mac
+  (Ben or Lothsahn move those). Main only, no Linux. The demo only when the request asks (w1006; Ben, 2026-10-11: "win/mac
   and also the demo for win/mac. no linux necessary"): app 2387320, set live nowhere, report its BuildID, Ben
   moves its branches.
 - **Never the Build menu** ("Build and Upload All" uploads to the default branch, commits `cicd/depot_build_*.vdf`
@@ -86,8 +86,8 @@ gets `player/` (exactly what ships), `symbols/` and `release-build.json`.
   ```
 - The harvest and bundleVersion sync can leave tracked files changed (ffbox would open its
   `ffbox/release-<version>-regenerated` PR): commit them on a branch, open a PR into master (usually `main.unity` and
-  the Noto Sans JP/KR/SC atlases and character sets). A re-saved `main.unity` can fold a TMP `m_text` into a
-  single-quoted string with the same value: a scene-text test must compare the value, never the quoting.
+  the Noto Sans JP/KR/SC atlases and character sets; #1387, #1421, PR #1441). A re-saved `main.unity` can fold a TMP `m_text` into a
+  single-quoted string with the same value: a scene-text test must compare the value, never the quoting (#1498).
 
 **Depot vdfs:** write them in `$TMPDIR` (never the tracked `cicd/` ones) in ffbox's form (`scripts/ffsteam.py`
 `depot_vdf` / `app_vdf`, imported from an ffbox clone): app 1383150, depots **1383152 = Windows** (contentroot
@@ -201,7 +201,7 @@ launch blocks) and `-ffAgentControl true` (agent HTTP channel and every `ffauto`
 - The channel takes commands only while a game plays: start one with `-ffSoloNewGame <name>`, tutorial on with
   `-ffSoloObjectives Normal`. A New Game screen needs OS clicks, so a locked Mac gives none: say so. `ffauto:wait`
   stalls while the Esc menu pauses.
-- **The whole Normal tutorial solo (clip):** an uncommitted scenario in `scripts/nightly/scenarios/` shaped like
+- **The whole Normal tutorial solo (clip, w949):** an uncommitted scenario in `scripts/nightly/scenarios/` shaped like
   `MP-tutorial-e2e-loth.json` with `"mode": "sp"`, `"peers": ["host"]`, `"peerArgs": {"host": ["-ffTutorialTrace",
   "true"]}` and the assert's `"peers": ["host"]`; `python3 scripts/nightly/ffnightly.py run --player
   <out>/osx/player/finalfactory.app --sha <bump sha> --scenario <id> --no-retry --invariants off --out
