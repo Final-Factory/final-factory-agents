@@ -11,6 +11,13 @@ xlarge computer the rounds drift: in w7621 both sides lost 10-16 fps from round 
 The stats line holds other fields between `"fps"` and `"frame_ms"`: grep `"fps":[0-9.]*` and `"frame_ms":{[^}]*}`
 separately (w9145: one pattern across both matched nothing in all four legs).
 
+**Per-zoom fps cells** (w9863, lothdesktop Arc B580, ffu main 08781a48, measured): a `--ui-script` closes the window
+when its last line ends, before `--seconds` runs out. A script of `wait 3s / scroll @screen:50%,50% -5 / wait 1s` with
+`--seconds 25` exited at `"seconds":4.34`, so the exit line timed mostly the default zoom before the scroll. End such a
+script with a long `wait` (`wait 20s` gave 23.4 s). The exit line covers the whole run, so time one window per zoom:
+no scroll for in, `-5` notches for mid, `-45` for far (the farthest notch, 9.35 px/tile at 1080p against the default
+77.94). `--view x,y,zoom` gives the flat top-down camera (no tilt, `frame_loop.rs` camera init), not the player's.
+
 ## A sun shadow on the ground needs a mesh to fall on (w9145, measured on lothdesktop)
 
 Flat-quad floors (belts) never sample the shadow map, so a ship's shadow over belts shows nothing before or after a
