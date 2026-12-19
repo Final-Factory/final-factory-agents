@@ -231,14 +231,8 @@ snippet, `wait-ready` after a restart. Each is one bounded call with a one-line 
      put both settings back. Leaving it on broke the pointer clicks of later legs. Never save the InputSettings asset;
      check that `git status` shows it unchanged.
 3. **Mouse is not injectable.** Read directly via `Input.GetMouseButton*`/`Input.mousePosition` in
-   ~38 sites across ~23 files (no chokepoint); uGUI clicks go through the EventSystem. UI clicks can
-   be simulated via EventSystem (recipes.md); world-mouse would need a refactor.
-   **Input System state set from `execute_code` misses play mode** (w9907, FF1 #4837, measured in the slot4 editor):
-   - `InputState.Change(Mouse.current.position, ...)` or `InputSystem.QueueStateEvent` called straight from
-     `execute_code` lands in the editor update's input buffer, not the player's. Code reading `Mouse.current.position`
-     in play mode never saw it: the first evidence leg's bug-report shot had no pointer.
-   - Fix: run it inside `UniTask.Void(async () => { await UniTask.Yield(PlayerLoopTiming.Update); ... })`, set the state
-     there, then call the code under test in the same continuation, before the next update resets it.
+   ~38 sites across ~23 files (no chokepoint); uGUI clicks go through the EventSystem. UI clicks via
+   EventSystem, and Input System state from `execute_code` (w9907): recipes.md.
 
 ## `Step()` rules
 

@@ -133,23 +133,7 @@ copy left out the ship (all measured). What worked was a dxcam full-screen grab 
    `--still` and the F12 offscreen shot leave out the narrator's subtitle, so a subtitle check needs this live grab
    (all measured).
 
-**Report a Bug in a script** (w9907, ffu #2816, lothdesktop, measured):
-- **Never press Send** in a `.ffs` script or a test run. It posts to the live `#ffu-bug-reports` Discord webhook,
-  which is compiled into every build (`crates/ffu-bugreport/src/lib.rs` `webhook()`, `webhook.hex`). Open the form with
-  `key alt+shift+U`, check it, and close it with `key Escape`.
-- The form's preview (`#bug.preview.picture`) is drawn at about 15 % of the frame. A 12 px cursor there is 2x3 pixels,
-  too small to judge a detail. To check the full shot, add a temporary write of `bug::Shot`
-  (`write_png(path, shot.width, shot.height, &shot.rgba)`) at the `frame_loop.rs` sites that make it. Build, run, look,
-  then `git checkout -- crates/ffu-client/src/frame_loop.rs` before you commit.
-- Give `ffu.exe` Windows paths (`cygpath -w`) in arguments and environment variables. With a Git Bash `/tmp/...` value in an
-  env var the file never appeared there; the same run with the `cygpath -w` form wrote it.
-- **F12 (`Key::Screenshot`, an offscreen render in `frame_loop.rs`) writes an all-black PNG** (w9907 and w9926,
-  lothdesktop, Intel Arc B580 Vulkan, 1280x720, ffu main 7f91258dc's tree, `--new-game 7`): every pixel 0 under
-  `--headless-window` and in a real window too, while the `.ffs` `shot` step of the same frame had the full picture.
-  For a still of the frame, use the `shot "name.png"` step (or `--still`), not F12. The black F12 is a bug for its own
-  request.
-
-**Windowed fps A/B, a ground shadow, an own world from a snap:** [references/window-checks.md](references/window-checks.md).
+**Windowed fps A/B, shadows, own world, bug form, black F12:** [references/window-checks.md](references/window-checks.md).
 A `window_shot.ps1` call takes about 5 s, so a dozen stills need about a minute of window. Copy `ffu.exe` to a name of your own (`ffu-wNNN.exe`) and pass
 `-ProcessName ffu-wNNN`, so the grab never picks another sandbox's `ffu` window. Stills of `ffu --world --window` need
 a zoomed-out view (`--view x,y,8`): a world:N:2:3 station keeps its buildings in a strip at one corner, so the default
