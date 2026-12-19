@@ -34,6 +34,8 @@ beta for development branch we will want to bump the version to 1.0.0.0 too". Th
    section for a player-visible change. Same CI gate as master; merge on green.
 4. **The hotfix release**: `scripts/trigger-ci-release.sh pre-1.0 --notes Temp/release-notes-0.50.0.<R>.md`, then
    merge its PR into `pre-1.0` (`gh pr merge <n> --merge`). The script refuses a version of 1.0 or above there.
+   The notes merge `pre-1.0`'s own `cicd/release-notes/pending.md` when it has one (`pending_notes.py merge ... --rev
+   origin/pre-1.0`, w9958); master's pending lines are the 1.0 line's and never go in a hotfix's notes.
 5. **Follow it**: `python scripts/release-status.py 0.50.0.<R>` (or `--branch pre-1.0`). FFBox sets the main app live
    on `pre-release` as it uploads (ffbox e42c3c7, w6522, 2026-11-27; lothsahn: "Can it set that whenever a .50 release
    is made?"), so the verdict is BUILDING, WAITING, then LANDED on pre-release, as a master release on development; its
