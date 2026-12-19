@@ -44,8 +44,11 @@ w9907, ffu #2816, lothdesktop, measured:
   then `git checkout -- crates/ffu-client/src/frame_loop.rs` before you commit.
 - Give `ffu.exe` Windows paths (`cygpath -w`) in arguments and environment variables. With a Git Bash `/tmp/...` value in an
   env var the file never appeared there; the same run with the `cygpath -w` form wrote it.
-- **F12 (`Key::Screenshot`, an offscreen render in `frame_loop.rs`) writes an all-black PNG** (w9907 and w9926,
-  lothdesktop, Intel Arc B580 Vulkan, 1280x720, ffu main 7f91258dc's tree, `--new-game 7`): every pixel 0 under
-  `--headless-window` and in a real window too, while the `.ffs` `shot` step of the same frame had the full picture.
-  For a still of the frame, use the `shot "name.png"` step (or `--still`), not F12. The black F12 is a bug for its own
-  request.
+- **F12 (`Key::Screenshot`) writes the presented frame** since ffu #2824 (w9928): `ffu-shot-N.png` is read back
+  from the swapchain as the bug form's shot is, HUD and subtitle included. Before it, F12 redrew the world offscreen
+  on fresh renderers with no sight discs, so the fog was 1 everywhere and every pixel was 0, in a real window and under
+  `--headless-window` (w9907, w9926). Checked on lothdesktop (Arc B580 Vulkan, 1280x720, `--new-game 7`): `shot
+  "frame.png"`, then `key F12`, compared, mean diff 0.39 a channel in a window and 4.5 headless. A surface without
+  `COPY_SRC` still takes the offscreen copy (`Scene::offscreen_copy`). That copy must be given every per-frame upload
+  the window's renderers get (sight, fog field, floor, light), or it draws black again; `scene.rs`'s
+  `the_offscreen_copy_draws_what_the_frame_drew` fails on a missing sight.

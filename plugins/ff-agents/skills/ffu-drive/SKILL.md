@@ -117,8 +117,8 @@ the client while it was covered (measured). It calls `SetProcessDPIAware` since 
 it grabbed only the top-left part (w3754's "half-size" 640x360 of a 1280x720 window; on lothdesktop at 200 % the
 top-left quarter, 800x450 of 1600x900, measured w7597).
 That held on BEAST, not everywhere. On lothdesktop (Intel Arc B580, Vulkan), w7621 found these routes failed for an
-`ffu --new-game` window: `window_shot.ps1`'s PrintWindow and a GDI grab came back black, and the window's F12 offscreen
-copy left out the ship (all measured). What worked was a dxcam full-screen grab cropped to the client rect, in this order:
+`ffu --new-game` window: `window_shot.ps1`'s PrintWindow and a GDI grab came back black, and the window's F12 (then an offscreen
+copy) left out the ship (all measured). What worked was a dxcam full-screen grab cropped to the client rect, in this order:
 1. `SetProcessDpiAwareness(2)`.
 2. Find the window by its own exe name, then take its client rect and `ClientToScreen`.
 3. `SetWindowPos(h, HWND_TOPMOST, 0,0,0,0, SWP_NOSIZE|SWP_NOMOVE|SWP_NOACTIVATE)` and wait 1 s.
@@ -130,10 +130,10 @@ copy left out the ship (all measured). What worked was a dxcam full-screen grab 
    one pixel (`mouse_event` MOVE +1, then -1), wait about 3 s, then grab; that gave the full 1920x1080 client (measured).
 7. Grab after 30 s, not before (w8362, ffu #1808, lothdesktop): a `--new-game` window's client came back black in every
    dxcam grab for the first 20 to 30 s after launch, then drew; keys sent at 34 s landed and the grabs showed them.
-   `--still` and the F12 offscreen shot leave out the narrator's subtitle, so a subtitle check needs this live grab
+   `--still` leaves out the narrator's subtitle, so a subtitle check needs this live grab
    (all measured).
 
-**Windowed fps A/B, shadows, own world, bug form, black F12:** [references/window-checks.md](references/window-checks.md).
+**Windowed fps A/B, shadows, own world, bug form, F12:** [references/window-checks.md](references/window-checks.md).
 A `window_shot.ps1` call takes about 5 s, so a dozen stills need about a minute of window. Copy `ffu.exe` to a name of your own (`ffu-wNNN.exe`) and pass
 `-ProcessName ffu-wNNN`, so the grab never picks another sandbox's `ffu` window. Stills of `ffu --world --window` need
 a zoomed-out view (`--view x,y,8`): a world:N:2:3 station keeps its buildings in a strip at one corner, so the default
