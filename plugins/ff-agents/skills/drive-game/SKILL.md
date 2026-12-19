@@ -367,7 +367,29 @@ UnityEditor.EditorApplication.Step(); UnityEditor.EditorApplication.Step(); // c
   the user to bring the Unity app to the foreground**, and it does not un-occlude the editor —
   the player loop still only advances on `Step()` (see Check 2 above).
 
-**World-only (no UI) — not available.** The only way to exclude overlay UI would be the
+**Channel C — the game camera into a RenderTexture (when A and B read back white; world-only, no UI)** (w9901,
+2026-12-19, measured in the beast/slot1 editor). After the load dialog of a player's save closed, every composited
+capture (A, B and `ScreenCapture`) came back pure white while the game drew fine. Rendering the camera into a texture
+of your own worked, and it **includes `Graphics.RenderMesh` draws** (the station hover outlines). A camera-only
+`manage_camera` capture leaves those draws out. `Camera.main` was null there, so use `Camera.allCameras[0]`. Two
+`execute_code` calls, with frames run in between (`EditorApplication.Step()` or a short wait):
+```csharp
+// 1: point the camera at a texture
+var c = UnityEngine.Camera.allCameras[0];
+c.targetTexture = new UnityEngine.RenderTexture(1920, 1080, 24, UnityEngine.RenderTextureFormat.ARGB32);
+// 2: read it back, give the camera back to the screen, write the PNG
+var c = UnityEngine.Camera.allCameras[0]; var rt = c.targetTexture;
+var prev = UnityEngine.RenderTexture.active; UnityEngine.RenderTexture.active = rt;
+var tex = new UnityEngine.Texture2D(rt.width, rt.height, UnityEngine.TextureFormat.RGB24, false);
+tex.ReadPixels(new UnityEngine.Rect(0, 0, rt.width, rt.height), 0, 0); tex.Apply();
+UnityEngine.RenderTexture.active = prev; c.targetTexture = null;
+System.IO.File.WriteAllBytes("<scratchpad>/shot.png", tex.EncodeToPNG());
+UnityEngine.Object.DestroyImmediate(tex); rt.Release(); UnityEngine.Object.DestroyImmediate(rt);
+```
+Screen-space overlay UI is not in the still. Stills a person or a PR's Evidence relies on still come from a built
+player (on BEAST, which runs no players, through `timed_place` with `via: leg`).
+
+**World-only (no UI) — Channel C above.** Older fallback: The only way to exclude overlay UI would be the
 camera-specified render, which is blank here. Nearest fallback:
 `manage_camera` `capture_source: scene_view`, which always works but shows world geometry + editor
 gizmos rather than the game's HUD.
