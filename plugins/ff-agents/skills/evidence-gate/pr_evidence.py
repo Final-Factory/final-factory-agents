@@ -2121,7 +2121,9 @@ def stale_problem(mine: str, released: str | None) -> str | None:
         return (f"this pr_evidence.py is ff-agents {mine}, but {released} is released: its rules are older than the "
                 f"team's. Update it (`claude plugin marketplace update final-factory-agents && claude plugin update "
                 f"ff-agents@final-factory-agents`, or registerAgents.sh in your checkout) and run the newest copy, "
-                f"found with `sort -V` (checklists/merge.md)")
+                f"found with `sort -V` (checklists/merge.md). A worker whose cache has no copy that new (w9862) runs the released "
+                f"one from a shallow clone: `git clone -q --depth 1 https://github.com/Final-Factory/final-factory-agents.git "
+                f"\"$TMPDIR/fa\"`, then `python3 \"$TMPDIR/fa/plugins/ff-agents/skills/evidence-gate/pr_evidence.py\"`")
     return None
 
 
