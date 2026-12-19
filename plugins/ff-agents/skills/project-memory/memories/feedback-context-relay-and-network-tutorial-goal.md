@@ -1,9 +1,9 @@
 ---
 name: feedback-context-relay-and-network-tutorial-goal
-description: "Ben (2026-09-11): at ~65% context, run /ff-agents:handoff and open a FRESH Claude Code instance on the same Mac to resume (no compaction, no chat handoff); and the standing goal is the Hand-Hold tutorial played across the network by TWO agents as real players with zero desyncs, fixing desyncs as they appear."
+description: "Ben (2026-09-11): the standing goal is the Hand-Hold tutorial played across the network by TWO agents as real players with zero desyncs, fixing desyncs as they appear. (The 65%-context relay he set the same day was removed: Ben, 2026-12-19, w8978.)"
 ---
 
-# Context relay and the network-tutorial goal (Ben, 2026-09-11)
+# The network-tutorial goal (Ben, 2026-09-11)
 
 **What Ben said.** "set a /goal of playing through the tutorial across the network with another
 agent playing (both have to be contributing to the tutorial meaningfully like real players)
@@ -12,24 +12,7 @@ you can just start another claude code instance on here when you get to 65% cont
 so i dont have to worry about handoff or compaction." Also: "dont worry about the loth FYI" —
 the Lothsahn Discord completion ping is not needed for this program.
 
-**Context relay — how to apply.** When a session is around 65% context (a long tool-heavy
-session; err early), do not let it compact and do not hand off by chat. Run `/ff-agents:handoff`
-(durable dated handoff in the active `specs/<NNN>-*/plan.md` + `local-handoff.md`), commit and
-push, then open a fresh Claude Code instance on the same Mac that resumes it:
-
-```
-osascript -e 'tell application "Terminal" to do script "cd /Users/benryding/nevergames/FinalFactory && claude --remote-control \"M5 FF<n>\" \"/ff-agents:resumeFromHandoff\""'
-```
-
-**Terminal naming (Ben, 2026-09-12 01:20 UTC).** Every relayed instance starts with Remote Control
-named `M5 FF<n>` — the `--remote-control [name]` flag of the interactive CLI, numbered in relay
-order (FF1 → FF2 → FF3 …). `claude remote-control` is a different subcommand; do not use it. Carry
-the next number in every handoff so the chain never repeats a name.
-
-Dry-tested on the M5 (opens a Terminal window and runs the command); `orca-cli` is not installed
-there. The old session ends its turn after launching the new one; the new one reads
-`local-handoff.md` per the `resumeFromHandoff` skill. Every relay leaves the durable record committed, so a
-lost baton costs nothing.
+**Context relay: removed** (Ben, 2026-12-19, w8978: "Yes, remove the hand-on rule."). Sessions no longer hand on to a fresh instance at 65% context; they use the automatic summary.
 
 **The standing goal — how to apply.** Play the Hand-Hold tutorial (78 objectives,
 `docs/HowToPlay.md` §2a) in a live networked session between machines on Ben's network
