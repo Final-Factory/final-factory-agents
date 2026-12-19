@@ -11,8 +11,8 @@ a release by hand any more (no `Build and Upload All`, no steamcmd, no ZIP uploa
 covers only the fallback upload (`mp-beta-deploy`).
 
 An upload made here is still a release to the testers, so it ends with the patch notes step of
-`mp-beta-deploy` (§8: the `ci-release` skill's `patch-notes.md`, posted as Max in #dev-patch-notes), and
-its vdf `"desc"` comes from the same notes file (`mp-beta-deploy` §5).
+`ci-release/patch-notes.md` (posted as Max in #dev-patch-notes); its vdf `"desc"` comes from the same notes
+file (`manual-build.md` section 4).
 
 **Which build skill, in one line:** a new dev build is a `ci-release`, a version bump merged into master (ffbox sets its main app
 live on `development`); a release to players is Ben or Lothsahn moving `pre-release` or the default branch by hand;
@@ -61,8 +61,8 @@ or expired) does Ben type the password and approve Steam Guard, at steamcmd's ow
 
 ## Recipe
 
-1. **The manual build + upload fallback is its own skill: `ff-agents:mp-beta-deploy`** (Ben's word only).
-   It carries the full verified procedure. This skill is the Steam login/upload mechanics it relies on.
+1. **The manual build + upload fallback is `ff-agents:mp-beta-deploy`** (Ben's word only), whose
+   procedure is `ci-release/references/manual-build.md`. This skill is the Steam mechanics it relies on.
    Never use the Build menu for the beta: every Build path strips the multiplayer define (`6c8dc3f99`).
 
 2. **Test the token:** `HOME=/Users/benryding/.steamcmd-home steamcmd +login slims20 +quit < /dev/null`.
@@ -76,7 +76,7 @@ or expired) does Ben type the password and approve Steam Guard, at steamcmd's ow
    to sign in there. A wrong password makes steamcmd exit: relaunch the same file.
 
 4. **Verify** the BuildID in the output. `app_info_print 1383150` from the separate home does NOT list the
-   password-protected branches, so it cannot confirm the branch; see `mp-beta-deploy` §6.
+   password-protected branches, so it cannot confirm the branch; see `manual-build.md` section 4.
 
 **First-time setup on a new home** (done on the M5 2026-09-27): `mkdir -p ~/.steamcmd-home`, then run
 `HOME=~/.steamcmd-home steamcmd +login slims20 +quit` in a Terminal window for Ben to sign in once.
@@ -84,7 +84,7 @@ or expired) does Ben type the password and approve Steam Guard, at steamcmd's ow
 ## Facts and gotchas
 
 - The three `*_mp_beta.vdf` in `cicd/` are UNTRACKED; the app vdf's `setlive` names the branch
-  (`mp-beta-deploy` §5), and the depot vdfs carry forward-slash contentroots pointing at the `cicd/mp_beta_upload/` snapshot. The canonical
+  (`manual-build.md` section 4), and the depot vdfs carry forward-slash contentroots pointing at the `cicd/mp_beta_upload/` snapshot. The canonical
   depot vdfs are left untouched.
 - The **in-editor uploader is Windows-only** (`FindSteamCmdPath` wants `steamcmd.exe`,
   `BuildCommand2.cs`), so the Mac path is always `steamcmd` on the command line.
