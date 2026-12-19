@@ -564,7 +564,9 @@ def keyed_visible(census: dict) -> dict:
     develop were called kept between windows the change moved (w1004, game PR #1466: `moves` found 0 moves)."""
     by_path: dict[str, list] = {}
     for e in census["elements"]:
-        if any(i in e["path"] for i in IGNORE):
+        # w9973: nor mask-only graphics, which draw no colour: the marker clip's stencil quads (`MarkerClipErase/Quad0`,
+        # `MarkerClipWrite/Quad0..3`) follow each open window, and `moves` listed 13 of them "gone from the screen".
+        if e.get("maskOnly") or any(i in e["path"] for i in IGNORE):
             continue
         by_path.setdefault(e["path"], []).append(e.get("visible") or e["rect"])
     out = {}
@@ -772,7 +774,9 @@ def keyed(census: dict) -> dict:
     are told apart by their place in reading order, top to bottom and left to right, on each side."""
     by_path: dict[str, list] = {}
     for e in census["elements"]:
-        if any(i in e["path"] for i in IGNORE):
+        # w9973: nor mask-only graphics, which draw no colour: the marker clip's stencil quads (`MarkerClipErase/Quad0`,
+        # `MarkerClipWrite/Quad0..3`) follow each open window, and `moves` listed 13 of them "gone from the screen".
+        if e.get("maskOnly") or any(i in e["path"] for i in IGNORE):
             continue
         by_path.setdefault(e["path"], []).append(e["rect"])
     out = {}
