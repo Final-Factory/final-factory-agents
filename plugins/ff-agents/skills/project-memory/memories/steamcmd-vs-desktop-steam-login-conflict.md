@@ -57,4 +57,4 @@ the next desktop-app sign-in wiped it (`Cached credentials not found`), because 
 folder. Fix: run steamcmd with `HOME=/Users/benryding/.steamcmd-home`. Ben signed in there once, and the
 cached login then worked twice with the desktop app running (offline after being replaced). Not yet observed: the token surviving a fresh desktop sign-in; expected, since the folders are now separate. Separately, every
 steamcmd login makes the desktop app log off (`Session Replaced`, "not auto reconnecting") until Steam is
-restarted. That is why quitting the desktop app first no longer helps. Recipe: [[steam-upload]], [[mp-beta-deploy]] §6.
+restarted. That is why quitting the desktop app first no longer helps. Recipe: [[steam-upload]]; the build and upload fallback: [[mp-beta-deploy]].

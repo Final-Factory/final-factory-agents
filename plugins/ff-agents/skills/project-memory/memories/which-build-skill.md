@@ -13,7 +13,7 @@ Decision table:
 |---|---|---|
 | A new dev / testers / friends build | [[ci-release]] (a version bump merged into **master**) | ffbox builds the players; main goes live on `development` by itself, demo is uploaded with nothing live |
 | A release to players | not an agent's step | Ben or Lothsahn move `pre-release` or the default branch by hand on the partner site |
-| A build while ffbox CI is actually down (with Ben's OK), or a special build Ben explicitly asks for that must not be a master bump | [[mp-beta-deploy]] (last-resort fallback) | built on the M5, uploaded with steamcmd, set live on the branch ffbox would have set |
+| A build while ffbox CI is actually down (with Ben's OK), or a special build Ben explicitly asks for that must not be a master bump | [[mp-beta-deploy]] (last-resort fallback; steps in `ci-release/references/manual-build.md`) | built on the M5, uploaded with steamcmd, set live on the branch ffbox would have set |
 | Local test players only, nothing uploaded | `honest-coop-play` / `LocalMultiplayerVerificationBuild` | local players |
 
 Both skills still run **only when Ben or Lothsahn asks**, never on an agent's own initiative.

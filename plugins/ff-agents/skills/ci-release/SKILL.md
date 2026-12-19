@@ -76,9 +76,9 @@ description: "Use when Ben or Lothsahn asks for a build in any words (\"push a n
 > handed by ffbox. We should update the version and just let ffbox build it"). That is the "FFBox builds again" that
 > Ben's w930 rule waited for (Ben, 2026-10-10: "for the next build, please just do the process on my m5 ... ffbox is
 > having issues with build speed so we are going to manually use my m5 for builds for a couple days"). A dev build is
-> now a normal bump (section 1), and an urgent one is `urgent-release.md`. `m5-manual-build.md` stays for the record
-> (Builds 97 and 99) and for a person who asks for an m5 build by name; `mp-beta-deploy` stays the last resort when
-> FFBox CI is down and Ben has OK'd it.
+> now a normal bump (section 1), and an urgent one is `urgent-release.md`. `references/manual-build.md` (the m5
+> route of Builds 97 and 99, and `mp-beta-deploy`) is for an m5 build asked for by name, and the last resort
+> when FFBox CI is down and Ben has OK'd it.
 >
 > History: the 0.50.0.36/.37/.39 Mac players failed with "Disk full" on the `ffghr-loth2400-*`
 > runners (2026-09-27). Lothsahn fixed it in ffbox (the nightly cache rebuild, FinalFactory #651, and
