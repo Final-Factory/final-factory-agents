@@ -16,7 +16,12 @@ your report which it is and when it will merge
 ([merge your own pull request](../lessons/merge-your-own-pr.md)). This list is what "verified"
 means, and `pr_evidence.py` checks the part a script can check. Run it alone and read its verdict before the merge:
 never `pr_evidence.py ... | tail && ff-pr merge`, whose exit is tail's (w4145, #3605). Take the newest installed checker
-(`ls -d <plugin cache>/ff-agents/* | sort -V | tail -1`) when `$FF_SKILLS` names an older one.
+(`ls -d <plugin cache>/ff-agents/* | sort -V | tail -1`) when `$FF_SKILLS` names an older one. When the checker answers that a
+newer ff-agents is released and no installed copy is that new (w9862: every slot's cache held 1.37.204, 1.37.206 was out), run
+the released one from a shallow clone in your temp folder: `git clone -q --depth 1
+https://github.com/Final-Factory/final-factory-agents.git "$TMPDIR/fa"`, then
+`python3 "$TMPDIR/fa/plugins/ff-agents/skills/evidence-gate/pr_evidence.py" --repo ... --pr <n>` from the game checkout,
+and delete the clone afterwards.
 
 **A worker, machine, installer, CI-script or runner-tooling change answers, in its PR: "Does this run on Windows, macOS and Linux? If not, what capability is missing? Does the rollout end on for all? Is a one-machine fix built into the shared code or installer?"** (lothsahn, w6996, 2026-11-29). Write a `## Platforms` section: one line per OS, built and tested, or left out with the missing capability and its evidence; the rollout's stages ending on for every worker, with no OS left off and no machine-specific switch left on; and, for a fix found on one machine, the shared code, installer or updater change that gives it to every worker. Machines differ only in their config files (sizing). Without those answers, it does not merge ([lesson](../lessons/clean-up-after-yourself.md#one-change-for-every-worker-and-every-os-a-one-machine-fix-goes-into-the-shared-code-w6996)).
 
