@@ -200,6 +200,12 @@ Recording notes:
   own `t_ns` instead: concat `duration` lines with `-fps_mode passthrough -enc_time_base 1/10000
   -video_track_timescale 10000`, and check the MP4's frame count against `frames.csv`; the default time base dropped 223
   of 560 frames without a word (project-memory `beast-clip-capture-and-slot-launch-traps`, item 13).
+  **`record_clip --pid` refused on lothdesktop** (w9864, 2026-12-19, master 24a18335) at once: 'Windows Graphics
+  Capture refused ... 0x80070005, a worker fenced at Low integrity'. The frames route worked: `-ffFeelProbe <csv>
+  -ffFeelFrames <dir> -ffFeelFramesAt 15+60 -ffFeelFramesWidth 1280 -ffFeelVsync 0 -ffFeelFps 60` beside
+  `-ffSoloNewGame` gave a median 16.4-16.7 ms per frame at 1280 wide (p95 about 20 ms) while the PC was busy with CI,
+  better than the 30 fps above. Stamp the ffauto commands with `perf_counter_ns`, build a constant 60 fps MP4, and
+  measure the bar's fill per frame; approach in w9864's report (read_work w9864).
   **`-ffFeelFrames` needs `-ffFeelProbe` beside it** (w1335, lothdesktop, 2026-10-15): `FeelFrameCapture.ArmFromArgs` runs
   only from `FeelProbe.Boot`, which returns without `-ffFeelProbe`, so the frames flags alone write nothing and say
   nothing. For a nightly scenario pass them through `ffnightly.py run --peer-arg "solo=-ffFeelProbe" --peer-arg

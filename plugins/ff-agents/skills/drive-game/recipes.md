@@ -206,6 +206,17 @@ Proven driving the full early tutorial with the editor occluded (Step-pumped).
   right-click) — re-issue in a loop (~350 steps between re-arms) until the objective count is done.
   One burst ≈ +26 ore. The `|<maxRange>` arg can false-negative on y-offset terrain (asteroid roots
   sit at y=-120); omit it.
+  **`mining.startnearest` takes ANY Mineable, Luminae Obelisks included** (w9864, lothdesktop, 2026-12-19, master
+  24a18335): `FindNearestMineableTarget` (LocalMultiplayerAutomationCommandRunner.cs) iterates
+  `Ecs.GetEntities<Mineable>()`, and with an asteroid and a placed obelisk both near the ship it activated the obelisk.
+  Place only the asteroid for a mining clip, or film the obelisk first. A placed obelisk
+  (`terrain.place|Luminae Obelisk|x|z` on FlatMap) activates in about 2.3 s with `mining.startnearestactivation`, then
+  the story cinematic starts (letterbox); once activated the command answers 'could not find any mineable activation
+  target'. For frame-accurate clips of such a bar, launch with the `-ffFeelProbe <csv> -ffFeelFrames <dir>
+  -ffFeelFramesAt 15+60 -ffFeelFramesWidth 1280 -ffFeelVsync 0 -ffFeelFps 60` flags beside `-ffSoloNewGame` (no
+  `-ffFeelLoad` needed); approach in w9864's report (read_work w9864).
+  **Git Bash trap** (w9864, 2026-12-19): it rewrites a `/v1/...` argument passed to python into a Windows path (MSYS
+  path conversion), so a channel helper fails with getaddrinfo. Set `MSYS_NO_PATHCONV=1`.
 - **Crafting panel**: open with the `PlayerManagement` HUD button (`Button.onClick.Invoke()` works).
   Category tabs are `Toggle`s under `TabPanel` (`LogisticsTab`, `CombatUnitsTab`, `ComponentsTab`,
   `InfrastructureTab`, `ProductionTab` — Production appears only after Mining Logistics research).
