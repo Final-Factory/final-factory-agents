@@ -164,6 +164,17 @@ bench ticket on FF Factory machines (ffu `CLAUDE.md`, "Timing claims"). `ffu-hea
   --ticks 2000 --threads <t> --out <csv>`, run on A and B interleaved with the order flipped every repeat, gave
   step_power 90 µs against 148 µs, with no overlap in 8 repeats (measured). Take each run's median tick per column,
   then the median over runs.
+- **A lean of a few percent can be code layout: control for it before calling it added work** (w9967, after w9902).
+  On biscuit, world-ff1 crosscheck at 1 thread, 400 ticks, 24 flipped pairs per row, `final` equal in every pair
+  (MEASURED, tickets t00000648-652): ffu#2803 (08781a480 -> 88fa04765) was +3.7% slower at the default release
+  profile, but **1.7% faster** with `CARGO_PROFILE_RELEASE_LTO=fat CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1` on both
+  sides; the same branch with only one constant changed (`INDEX_MIN_LEN = usize::MAX`) was +0.24% at the default
+  profile and +2.1% under fat LTO. Same source, same work, and the sign flips with the build profile: that size of
+  gap is layout. Step 7 (30faf7c74 -> e027d5a61) stayed +2.4% under fat LTO (+3.4% default), within the swing layout
+  alone produced here, so it is not proven to be work either. The control: build both sides again under fat LTO +
+  codegen-units 1, and one output-identical variant of B (a constant or a no-op edit); a lean that flips or moves by
+  its own size across them is layout. Build every side in the same checkout path (the ffu slot), so embedded paths
+  match.
 
 - **`tools/world_range.sh` hangs on a world the shard refuses** (w3739, ffu 551fa2e). `world:N:2:3` makes a sector
   2N+10 tall, and `MAX_SIDE` is 4096 (`crates/ffu-sim/src/sector.rs:80`), so N above 2043 exits at once with
