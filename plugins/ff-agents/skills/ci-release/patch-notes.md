@@ -55,6 +55,14 @@ branch moves before you trigger, re-read the new commits and add them.
 - **Every bullet comes from a commit in that range, checked against its body** (and the diff when the
   body is unclear). Nothing from memory, from a PR title alone, or from what the fix "probably" does.
   If a commit says a change is hardening and not proven to fix a report, the bullet does not claim a fix.
+- **Plus the lines waiting in `cicd/release-notes/pending.md`** (Ben, 2026-12-19, w9958: "Add
+  cicd/release-notes/pending.md and put the connector filter line there"): the one exception to "from the commits",
+  for a player-facing line no commit in the range carries (w7467's connector chain filter line missed 1.0 Builds 69
+  and 70 that way). After writing the bullets from the range, merge them in, each under its own heading:
+  `python3 scripts/release/pending_notes.py merge Temp/release-notes-<version>.md --rev origin/<branch>` (game repo).
+  Keep their wording; you may trim, but `trigger-ci-release.sh --notes` refuses notes that miss a pending line and
+  empties the file in the bump commit, so each line posts once. The file is per branch: the bump reads it on the
+  branch it bumps (master's serves the 1.0 line). Documentation/Release-Lanes.md, "Pending notes".
 - **Player-facing only: what a player sees and feels** (features, fixes, balance, performance, platform
   support). Leave out CI, tooling, docs, tests, and handoff/record commits. **Never write internal process**
   (Ben, 2026-10-13, w1190, about Build 101's "Dev builds now come from master: every change lands there first,
@@ -157,6 +165,7 @@ first post never waits for it (w2444). Omit a section that would be empty.
 Before triggering, check the post's length, dashes, version names and internal terms:
 
 ```sh
+python3 scripts/release/pending_notes.py check Temp/release-notes-<version>.md --rev origin/<branch>   # exit 0: every pending line is in (w9958)
 python scripts/release_notes_lint.py Temp/release-notes-<version>.md   # no branches, dev flow, CI, agents (w1190)
 CHECK=$(ls -d ~/.claude/plugins/cache/final-factory-agents/ff-agents/*/skills/evidence-gate/release_notes_check.py | sort -V | tail -1)
 python "$CHECK" Temp/release-notes-<version>.md --repo . --range <previous release sha>..origin/master   # exit 0: the lint's terms plus no toggled-off change (w1242)
