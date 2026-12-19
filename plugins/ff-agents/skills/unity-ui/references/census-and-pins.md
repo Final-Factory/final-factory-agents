@@ -44,6 +44,16 @@ Moved whole from unity-ui SKILL.md (w8914); the skill's core says when to read t
   edit` on FinalFactory fails with a Projects (classic) GraphQL deprecation error, so set the body with `gh api -X PATCH
   repos/<owner>/<repo>/pulls/<n> -F body=@<file>`; and `publish_review` renames a name already in the topic
   (`critic.md` became `critic-2.md`), so the PR's Critic line takes the path it answers.
+  **Build the Cargo Hold, don't place it (w9886, w9948).** In a new FlatMap game, `ffauto:construction.placeitem|Cargo
+  Hold|x|z` only places an unbuilt ghost: there are no construction bots ("You've placed blueprints but have no
+  construction bots to build them"). Selecting it brings up the Player Inventory but not Station Info, so `pins` still
+  reports Station Info "not shown". What worked: add the Cargo Hold to the tour's `ffauto:blueprint.place` blueprint,
+  which builds instantly. Decode the `ffblueprintstart` text (base64 of gzip JSON), copy an existing 1x1 item in
+  `Items`, set its `ItemName` to `Cargo Hold` and its `OriginalPlacedTile`/`GridTile` to a tile beside the Station
+  Core (relative tiles; w9886's blueprint at 10|10 put relative (3,0,1) at tile 12|10), then re-encode it.
+  `ui.selecttile` on it then gives a census with Station Info, the hover card and the Player Inventory all up: 0 broken,
+  0 not shown at 1920x1080 / 0.9, 1280x800 / 0.8 undocked, and 1280x800 docked (a `{"layout": "docked"}` step before a
+  second `ui.selecttile` and shot in the same run). Game PR FinalFactory #4846 has the resulting `Pinned:` line.
 - **A title-screen window has no HUD and no dock (w2799).** A census whose elements are all the title menu's (`MainMenuPanel(Clone)`: Mods, Settings, New Game before a game) is layout `title` (so is one with the upload or load bar, `Canvas/LoadingBars`, or a confirmation dialog over the menu, w4159): `ui_layout.py pins` counts its pins "on the title screen", not "not shown", and `pr_evidence.py` takes `1280x800 title` for both 1280x800 layouts. Tour such a window at 1920x1080 / 0.9 and 1280x800 / 0.8; no station selection or docked leg applies.
 - **The pins census needs a building with storage selected (w1064).** `pr_evidence.py` has no way out of a `Pinned:` line that reads
   "not shown", and `ui_layout.py pins` shows the Player Inventory only when it is up. With the Atomic Printer selected, `ffauto:ui.open|inventory`
