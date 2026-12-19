@@ -11,6 +11,14 @@ xlarge computer the rounds drift: in w7621 both sides lost 10-16 fps from round 
 The stats line holds other fields between `"fps"` and `"frame_ms"`: grep `"fps":[0-9.]*` and `"frame_ms":{[^}]*}`
 separately (w9145: one pattern across both matched nothing in all four legs).
 
+**An inspector-open leg on `factory:N`: find the crafter by scanning ticks, not one query** (w9989, lothdesktop,
+ffu main ff24de36, measured). `factory:20000:1`'s crafters craft in bursts of their 5-10 tick recipe and then wait for
+input, so `query {kind: crafter}` at tick 480 (or 1500, 4000) found 0 of 1078 with progress > 0. Step one tick at a
+time from 470 for 600 ticks and count each crafter's ticks with progress > 0: 1069 worked at some point; the
+robotic_parts crafters (index 20 at 20,0, 453 at 20,4, ...) worked 135 of 600. Then `--view 20,4,24` and the script
+`wait 3s / hover @tile:20,4 / wait 1s / key I / expect #inspector.progress timeout 10s / dump / wait 35s` opened
+"CRAFTER #453" in every run (the dump is on stderr, with the `{"ui_script":"pass"}` line; the fps line is on stdout).
+
 **Per-zoom fps cells** (w9863, lothdesktop Arc B580, ffu main 08781a48, measured): a `--ui-script` closes the window
 when its last line ends, before `--seconds` runs out. A script of `wait 3s / scroll @screen:50%,50% -5 / wait 1s` with
 `--seconds 25` exited at `"seconds":4.34`, so the exit line timed mostly the default zoom before the scroll. End such a
