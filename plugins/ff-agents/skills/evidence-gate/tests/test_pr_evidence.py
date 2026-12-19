@@ -1562,6 +1562,18 @@ class CloseUpTest(unittest.TestCase):
         self.assertNotIn("pulled in", pe.visual_claims(ui))
         self.assertIn("pulled in", pe.visual_claims("The freighter is dragged into the core.\n"))
 
+    def test_ui_drag_and_drop_wording_is_no_pulled_in_claim(self):
+        """w9921: FinalFactory #4824 (w9878, the circuit IF drag ghost) failed as a black-hole transition needing a
+        transition_strip close-up for these two sentences of its body."""
+        for ui in ("The ghost keeps the inner statements' depths relative to the dragged block.\n",
+                   "The still is taken mid-drag, with both feet dragged by the tour.\n",
+                   "A dragged row, a dragged item and the dragged ghost follow the pointer.\n",
+                   "The block is dragged by the pointer across the program.\n"):
+            self.assertNotIn("pulled in", pe.visual_claims(ui), ui)
+        for effect in ("The freighter is dragged into the core.\n", "Ships get dragged toward the hole.\n",
+                       "The asteroid is dragged by the black hole's pull.\n"):
+            self.assertIn("pulled in", pe.visual_claims(effect), effect)
+
     def test_the_lance_pr_fails_for_its_missing_close_ups(self):
         body, files, changes = self.lance()
         found = self.closeup(pe.check(body, files, changes=changes)[0])
