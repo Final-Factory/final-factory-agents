@@ -828,6 +828,15 @@ class MovedTest(unittest.TestCase):
         self.assertTrue(lines[0].startswith("Moved: 1 element move(s) over 4 px at 1280x800"))
         self.assertIn("GamePanels/BuildInfoPanel: gone from the screen: mark: ?", lines[1])
 
+    def test_a_mask_only_stencil_quad_is_never_gone(self):
+        # w9973: the marker clip's stencil quads draw no colour (maskOnly) and follow each open window; `moves` listed
+        # 13 of them "gone from the screen" between two sessions of the same screen.
+        before = self.census(station_info(558, 515) + [dict(el("MarkerClipErase/Quad0", [0, 0, 1280, 800]), maskOnly=True),
+                                                       dict(el("MarkerClipWrite/Quad1", [300, 200, 600, 500]), maskOnly=True)])
+        after = self.census(station_info(558, 515))
+        result = ul.moves(before, after)
+        self.assertEqual((result["gone"], result["moved"]), ([], []))
+
     def test_a_block_moved_under_another_parent_in_the_same_place_is_not_gone(self):
         # w1487: the map's arrow went from the canvas root to under GamePanels, so the windows draw over it.
         root = "InGameScene/UI Canvas"
