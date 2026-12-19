@@ -87,6 +87,21 @@ census (`<shot>.json`: small, clipped, off-screen and overlapping text, covered 
   LothDesktop linked its LFS files at about 11 a minute (hours for the game repo), and its `--library` copy (about
   24 GB) filled V: and held every new agent on the machine until it was deleted. `scratch_clone.sh` is retired and the
   guard refuses a full clone of the game repo (w3703): a before build waits until your editor can stop.
+- **A host and a client tour, side by side (w9908, BEAST 2026-12-19, FinalFactory #4853).** Some UI shows only to the
+  host or only to a client (w9908: the tool drawer's host-only stop switches). For those, tour both players of one
+  game. (1) Launch the pair from the player pool with the game repo's `scripts/nightly/player_launch.sh`
+  (`source` it, then `"${FF_LAUNCH[@]}" --peer 0 --detach <exe> -- ...` for the host and `--peer 1 --detach` for the
+  client). Give each `-ffAutomationRole Host|Client`, the same `-ffAutomationHost 127.0.0.1 -ffAutomationPort <n>` and
+  `-ffAutomationTargetClients 2`, and its own `-ffDeckTour`/`-ffDeckTourOut`. Start the client about 8 s after the
+  host. (2) The chat join lines and the host's `PlayersButton` come up on a join timer. A shot taken right after
+  `{"waitFor": "name:ToolsButton"}` catches them part way, and `ui_layout.py moves` then reports `ChatPanel/Lines`
+  as "gone" and `PlayersButton` as about 40 px of drift: neither is a real move. Put `{"wait": 45}` after the
+  `waitFor`, on both arms, before any shot. (3) A multiplayer tour selects no station, so its pins census reads
+  "not shown", and `pr_evidence.py` has no way out of that (census-and-pins.md, w1064). Take the `Pinned:` line from
+  the single-player station tour (`specs/w1064-craft-queue-grouping/run_station_tour.sh`) on the after player, at
+  1920x1080 0.9 and 1280x800 0.8 classic and docked. Take `Moved:`, `Style:` and the overlap lines from the pair.
+  w9908 got `0 broken, 0 not shown` this way. (4) Close every heredoc you open in a Bash call. A stray
+  `python - <<'EOF'` with no body hung the Windows Bash tool until its 2-minute timeout.
 - **The photos' states (w764).** `specs/w764-deck-thread/` in the game repo drives the tours that reproduce a player's
   Deck photos: `make_tour.py` parts `hub`, `docked`, `classic`, `persist` (a window dragged with the `drag` step, then the
   building opened again), `reload` (a save and load, then Info), `menus` (New Game > Custom); worlds `audit` (the saved
