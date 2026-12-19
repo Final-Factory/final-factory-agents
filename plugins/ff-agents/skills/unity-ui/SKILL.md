@@ -150,7 +150,7 @@ turn a gap into a PASS by listing it under "Not verified" while the title says t
 | File | Read it when |
 |---|---|
 | [ui-basics-and-editor-checks.md](references/ui-basics-and-editor-checks.md) | Before you change any UI: section 1 (canvas scale, the w723 setting rule, reuse the look, one owner per size, pooled elements) and section 3 (the rect audit, editor stills and their census, a tour started in editor play mode, pre-1.0) |
-| [deck-tour.md](references/deck-tour.md) | You run the Deck tour ("the tour notes"): the bench lock, a Mac's display, speed, a clean start, one language per fresh placement, tools outside this folder, a development player, a desktop pass, before builds |
+| [deck-tour.md](references/deck-tour.md) | You run the Deck tour ("the tour notes"): the bench lock, a Mac's display, speed, a clean start, one language per fresh placement, tools outside this folder, a development player, a desktop pass, before builds, a host and client pair (w9908) |
 | [tour-saves-and-worlds.md](references/tour-saves-and-worlds.md) | A tour loads a save or builds a world: quit saves (w1413), "Tour worlds on one station", tutorial steps, `devunlock`, big saves, a blueprint left in hand, flying the ship |
 | [tour-input.md](references/tour-input.md) | A tour clicks, presses keys or picks by selector: the pointer, keys, requests per click, `#N`, a shared name, Escape with nothing selected (w3041) |
 | [tour-clips.md](references/tour-clips.md) | You record or encode a clip, or read its frame times: upside-down frames, real rate, capture on a shared PC |
