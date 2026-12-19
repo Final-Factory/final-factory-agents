@@ -662,3 +662,16 @@ checklist 5o fired only on files under `art/`, not on the client code that picke
   lists every difference it sees, labelled measured. It also runs ffu's `cargo test -p ffu-client ff1_art --
   --nocapture`, which prints each building, unit and terrain kind drawn without FF1's art and fails when a new one
   appears without a line naming its request.
+
+## When record_clip is refused, dump the built player's own frames (w9905, 2026-12-19)
+
+On LothDesktop, `record_clip` was refused: Windows Graphics Capture answers access denied to a Low-integrity worker.
+The frame-by-frame before and after for a one-frame glitch came from the player instead. Launch it through
+`player_slots.py launch` with `-ffFeelProbe <csv> -ffFeelFrames <dir> -ffFeelFramesAt <start>+<seconds>
+-ffFeelFramesWidth 1280 -ffFeelVsync 0 -ffFeelFps 60`. The start is counted from world-ready. It writes one JPG per
+frame plus `frames.csv` (frame, t_ns, file), at about 50 fps on that machine. Build the clip with the ffmpeg concat
+demuxer, giving each frame its own `duration` from `t_ns`, and `-fps_mode passthrough -enc_time_base 1/10000
+-video_track_timescale 10000`. Look at contact sheets of each event frame by frame. A pixel scan of every frame (outline
+pixels off the correct outline) covers the frames you did not look at. Drive the player with `scripts/agent/peer.py`:
+it runs `main()` on import, so set `sys.argv` first. Never print its `list` output, because that prints the session's
+bearer token.
