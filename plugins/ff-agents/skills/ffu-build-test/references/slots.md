@@ -79,6 +79,9 @@ Moved whole from ffu-build-test SKILL.md (w8914); the skill's core says when to 
   (reference-transaction, pre-push, pre-rebase) that refuse a ref update, push or rebase by a session that does not
   hold the slot, or on a branch other than the one ffu-slot recorded, and `ff-pr push`/`merge` refuse the same; the
   message names the slot, its holder session and the holder's branch. It is live on a machine once its daemon deploys
-  #1354, on each slot's next take. It cannot stop `git reset --hard` or `git checkout -- <path>` rewriting files before
-  the refused ref move, nor a merge's merged files (run `git merge --abort`), so keep the checklist. A refusal means
-  you are in someone else's checkout: leave it, `take --branch <yours>`, and never work around it.
+  #1354, on each slot's next take. Those hooks fire only after git has rewritten the files and the index, so since w9993
+  (ff-factory #2380) the Bash guard also refuses, before git runs, any git write (checkout, switch, reset, restore,
+  stash, clean, merge, an alias) in a slot your session does not hold, wherever it points there (the shell's folder,
+  `cd`/`pushd`, `git -C`, `--git-dir`/`--work-tree`); read-only git (status, log, diff, show, fetch) still runs. Git
+  inside a script the guard cannot read is still caught only by the hooks, after the rewrite, so keep the checklist. A
+  refusal means you are in someone else's checkout: leave it, `take --branch <yours>`, and never work around it.
