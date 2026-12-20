@@ -703,8 +703,8 @@ did not catch the fix being reverted where the game uses it:
 - #3900 (w4708): `SetFromCircuitsLabelFitsEveryLanguageTest` runs the label's sizing on its own. The new
   `SetFromCircuitsLabelInsideTheRecipeWindowTest`, which builds the real switch into main.unity's recipe picker at the
   1280x720 room, went RED in 8 of 11 locales with `FitLabels` a no-op (en drawn to 266.1 against the row edge at 241.0).
-- The same review found `PlanTargets_TwoStations_LineUpInTheFormation` green with #3925's footprint-centre offset
-  dropped; only the off-centre case added for it (`...OffCentreCores_LineUpByTheirBuildings`) went RED.
+- w10016: #4836's own tests stayed green with each of 4 of its 6 sites (splitter `Subset`, `Blueprint.Subset`,
+  validator `IsValid`, placer `LinkPastedParents`) removed alone; one leg per site found it.
 
 **How to apply.**
 - For each fix, list the edits that make it work for a player, not only the new function: the call that uses it, the
