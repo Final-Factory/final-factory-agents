@@ -703,21 +703,14 @@ did not catch the fix being reverted where the game uses it:
 - #3900 (w4708): `SetFromCircuitsLabelFitsEveryLanguageTest` runs the label's sizing on its own. The new
   `SetFromCircuitsLabelInsideTheRecipeWindowTest`, which builds the real switch into main.unity's recipe picker at the
   1280x720 room, went RED in 8 of 11 locales with `FitLabels` a no-op (en drawn to 266.1 against the row edge at 241.0).
-- The same review found `PlanTargets_TwoStations_LineUpInTheFormation` green with #3925's footprint-centre offset
-  dropped; only the off-centre case added for it (`...OffCentreCores_LineUpByTheirBuildings`) went RED.
+- w10016: #4836's own tests stayed green with each of 4 of its 6 sites (splitter `Subset`, `Blueprint.Subset`,
+  validator `IsValid`, placer `LinkPastedParents`) removed alone; one leg per site found it.
 
 **How to apply.**
 - For each fix, list the edits that make it work for a player, not only the new function: the call that uses it, the
   value it is sized to, the input that makes it matter (an off-centre core, a long locale).
 - A RED leg reverts one of those at a time, locally, and is put back with `git checkout -- <file>` before anything is
   committed. Never push a reverted leg.
-- **A fix wired at several call sites gets one RED leg per site** (w10016, 2026-12-20, BEAST, nightly merge review).
-  #4836 (a pasted station blueprint keeps its Landing Zones' link to the core) is wired in six places: the capture, the
-  splitter's `Subset`, `Blueprint.Subset`, the host validator's `IsValid`, the placer's `LinkPastedParents` and the
-  remote peer's `Apply`. Its seven tests went RED on the capture, `From`, `Attach` and `Apply` legs, but stayed green
-  with each of the other four removed alone; only the review's new tests (a split blueprint, a malformed list, the
-  placer's link driven from the outcome) caught them. List every site with `git show <merge> --stat` plus a grep of
-  the new type's callers, and give each its own leg (a small mutants script that applies, runs and restores one at a time).
 - Report each fix as "covered by <test>" with the RED line from that leg; a test that stayed green on a leg is named
   as covering only what it did catch.
 - **An input fix is guarded by a test that runs what the press runs** (w5091, 2026-11-22). #4138's
