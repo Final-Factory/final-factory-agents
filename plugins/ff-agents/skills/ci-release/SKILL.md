@@ -118,8 +118,8 @@ cannot read checks and the guard refuses `gh pr checks` (w2015), so merge in two
 1. `gh run list -R Final-Factory/FinalFactory -b release/<version> -L 3 --json headSha,conclusion,name,status`: the
    newest Test Runner run is `completed`/`success` and its `headSha` is the PR's head
    (`gh pr view <n> -R Final-Factory/FinalFactory --json headRefOid -q .headRefOid`);
-2. `gh pr merge <n> -R Final-Factory/FinalFactory --merge --match-head-commit <that head>` (a push after the run
-   moves the head, and the merge then refuses instead of shipping an untested commit).
+2. once `pr_evidence.py`, run alone, says PASS (w9979),
+   `gh pr merge <n> -R Final-Factory/FinalFactory --merge --match-head-commit <that head>` (a later push: it refuses).
 
 The `Request:` line and `## Evidence` section below still go on the bump PR first: the ledger links the PR to
 the request by that line, and the section is the PR's record (`pr_evidence.py` checks it; run it yourself before step 2). With a token that can read checks
