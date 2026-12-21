@@ -176,6 +176,9 @@ cargo run --release -p ffu-headless -- crosscheck --threads 1,4,16 --golden gold
   between `// keep-sorted start` and `// keep-sorted end` (w3864). A match arm with an `if` guard inside such a block
   fails it ("a guarded arm goes outside the sorted list", run 43371893957): put the guarded arm above the
   `keep-sorted start` line, where it still matches first. The other five checks passed locally and missed it.
+  `--fix` sorts arms but never splits an arm that matches two variants (`Op::A { .. } | Op::B { .. } => ...`):
+  split it by hand into one arm per variant, a shared body moved into a small helper fn (w9034, ffu #2912: the
+  `Op::Place | Op::PlaceZone` arm in `sector/rate.rs` became two arms calling `wake_placed`).
 - `hashcheck` ends with `"golden_match":true`. A change that moves the hash on purpose updates
   `golden/hashcheck.txt` in the same PR and says why; re-pin a crosscheck trace with
   `ffu-headless crosscheck --golden golden/crosscheck --write-golden` only for a change meant to move it.
