@@ -1,5 +1,12 @@
 # ffu-ui: Screen & mock case studies (HUD, research picker, dropdowns)
 
+## Panel theme vs FF1 (w10059)
+
+- **FFU panels keep `looks/ffu.look`'s dark glass theme, not FF1's navy fill or green switches** (w10059, lothsahn,
+  2026-12-21: "Keep FFUs look consistent.  All panels keep its current theme for now.  But it should be themeining only
+  and not functional differences."). Do not flag FFU's dark glass fill, cyan border, or blue switches as a mismatch
+  against FF1 reference panels; every control, state, and behaviour must still match FF1.
+
 ## Matching a mock, measured (w4105, three ui-critic rounds)
 
 Measure each of these on the still beside the mock before a critic round; each one was a critic's UGLY:
