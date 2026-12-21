@@ -82,6 +82,9 @@ Design and code: ffbox repo `design/ffbuild_release_design.txt`, `scripts/releas
   read the counts from the run's artifact instead (w2312, 1.0.0.20: 17002 total, 16836 passed, 0 failed, 166 skipped):
   `gh run download <run id> -R Final-Factory/FinalFactory -n "Test results for editmode" -D "$TMPDIR/art-<time>"`,
   then the `<test-run>` element's `total`, `passed`, `failed` and `skipped` in its XML.
+- **Read `pr_evidence.py`'s PASS before the bump merge, in its own command** (w9979, 1.0.0.76):
+  `pr_evidence.py ... | tail -3 && gh pr merge ...` merged #4865 on a FAIL, since `tail` exits 0. That FAIL was only a
+  stale script copy and the released one then passed, but a real FAIL would have shipped.
   Where `gh run download` fails (w9979, m5 worker: "unknown flag: --interval" from the worker's gh), take the
   artifact through the API: `gh api repos/Final-Factory/FinalFactory/actions/runs/<run id>/artifacts -q '.artifacts[]|"\(.id) \(.name)"'`,
   then `gh api repos/Final-Factory/FinalFactory/actions/artifacts/<id>/zip > "$D/a.zip"` and unzip it.
