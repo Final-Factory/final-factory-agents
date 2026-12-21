@@ -65,6 +65,10 @@ code until they pick (UI checklist item 0, w2895 and w4008; FP.21's 32 pages of 
   the look file's `ui.*` keys replace it), so the still has no navy, no bevel and a teal-slab focus row. A ui-critic
   round in w5475 graded such a still a lost frame. The same holds for the map still (`ffu --map --still`, named in
   w5475's brief; the `--map` flag is not in the checkout I read, ffu `0b4e64c5`, so check `ffu --help` first).
+- **FFU panels keep `looks/ffu.look`'s theme, not FF1's navy fill or green switches** (w10059, lothsahn, 2026-12-21:
+  "Keep FFUs look consistent.  All panels keep its current theme for now.  But it should be themeining only and not
+  functional differences."). Do not flag FFU's dark glass panel fill, cyan border, or blue switches as a mismatch
+  against FF1 reference panels; every control, state, and behaviour must still match FF1.
 - **Add a state to the `ffu-ui` crate's examples for every visual change** (`crates/ffu-ui/examples/*.rs`: `crafting`,
   `inspector`, `minimap`, `station_menu`, ...). Each renders headless stills per state, so a changed or new panel state
   gets one there, not only a hand-driven client still.
