@@ -289,6 +289,7 @@ Each needs one answer. My recommendation is in bold.
 10. **Both, budgets.** (a) a cap may be raised with a reason, as today; **(b) a PR that adds always-loaded text removes as many bytes from the same file, unless it quotes an owner raising the cap**; (c) freeze.
    **Answered: (b).** Ben, 2026-12-17 (request w8978): "Added always-loaded text costs as many bytes cut, unless an owner raises the cap." The rule is in the cap checks' messages: `scripts/check_sizes.py` here, `server/promptBudget.test.ts` and `server/coordinatorContext.test.ts` in ff-factory.
 11. **Ben, speckit.** 1 of 216 commits since 2026-11-28 touched a spec or plan, and its hooks are all off. (a) it is still the process; **(b) keep the plugin and shrink CLAUDE.md's section to a pointer**; (c) unpublish.
+   **Answered: (b).** lothsahn for Ben, 2026-12-22 (request w8978): "Yes, shrink it to one line; an agent can still run the spec process when asked." CLAUDE.md's section is one line (FinalFactory #4888); the spec-number claim rule moved into ff-speckit `speckit-specify`.
 12. **Ben, LensScout.** Who files and approves its cleanup request, and does its work land by PR or by a person's approval?
 
 No change is proposed, so no question is asked, for evidence-gate's three lines and settle order, or for "say what every id is, every time" (request w302). Say so if you want either narrowed.
