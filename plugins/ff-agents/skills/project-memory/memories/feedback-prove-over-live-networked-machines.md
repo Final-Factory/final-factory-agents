@@ -3,7 +3,7 @@ name: feedback-prove-over-live-networked-machines
 description: "Ben (2026-09-11): always test in live networked multiplayer games between machines on his network — a determinism/multiplayer fix is proven by a cross-machine networked leg on whatever machines are free (a cross-OS pair only when the change can differ by platform, w1692), never by an editor pair on one box."
 ---
 
-# Prove multiplayer work over live networked machines (Ben, 2026-09-11; scoped 2026-12-21)
+# Prove multiplayer work over live networked machines (Ben, 2026-09-11; read by lothsahn 2026-12-22)
 
 **What Ben said:** "Remember you need to always be testing in live networked multiplayer games
 over machines on my network."
@@ -13,14 +13,18 @@ or OS limits the fleet we can use." A determinism pair is two players on whateve
 only when the change can differ by platform (evidence-gate `verify-simulation-at-a-slow-hosts-frame-rate.md`, "A determinism pair is any two free
 machines").
 
-## Use the machines a task needs, and as few as will do (2026-12-21)
+## Use whatever machines make a task finish fastest at the same quality (2026-12-22)
 
 Ben (2026-09-20): “make sure youre testing using all machines on the network, do real tests. make use of the other machines to do parallel tasks too if necessary. you are supposed to be orchestating work using all machines.”
 
 What he meant, lothsahn answering for Ben (2026-12-21, w8978): “what Ben meant was he wanted the dispatcher to more evenly spread work across computers instead of going in priority order.  He didn't intend that tasks spread themselves across computers unnecessarily.  Tasks should use as many machines as they need, but prefer using less machines if it will save system resources.  We are constrained on build and test resources, especially with FFU, so I'm asking you to please efficiently use resources.”
 
-- Spreading work across computers is the dispatcher's job. A task does not book every free
-  machine, and does not hand spare machines work to keep them busy.
+Then (2026-12-22): “Don't necessarily take my words literally.  Adjust how jobs are arranged and dispatched to efficiently use system resources.” and “For optimizing system resources, your primary optimization is to make sure that development speed and testing goes as fast as possible while maintaining quality.  All the machines in your pool are dedicated to you, so there's no value in keeping CPU or ram idle (unless it helps dev go faster somehow).  Your optimization should be about making things go fast, not idling machines, FYI”
+
+- A task uses whatever machines make it finish fastest at the same quality: parallel builds,
+  test legs or remote workers when they shorten the run. Leaving a machine idle saves nothing.
+- Avoid only work that slows other work down: the same test run twice, or two jobs contending
+  for one machine's build, editor or bench. Where jobs are placed is the dispatcher's job.
 - A task takes the machines its proof needs: a multiplayer or determinism fix is still proven
   in live built players on networked machines (two, unless the scenario needs more), with
   matching source revisions and verified build artifacts. Editor probes and unit tests are

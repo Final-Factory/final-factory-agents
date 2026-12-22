@@ -4,9 +4,9 @@ description: "Use when asked to playtest or watch the game, pursue a gameplay go
 ---
 
 
-**Use the machines a task needs, and as few as will do** (lothsahn for Ben, 2026-12-21: "We are
-constrained on build and test resources"). Spreading work across computers is the dispatcher's job;
-a multiplayer fix is still proven over networked machines ([the rule](../project-memory/memories/feedback-prove-over-live-networked-machines.md)).
+**Use whatever machines finish the task fastest at the same quality** (lothsahn for Ben,
+2026-12-22: "Your optimization should be about making things go fast, not idling machines"). Avoid only
+duplicate or contending jobs; a multiplayer fix is still proven on networked machines ([the rule](../project-memory/memories/feedback-prove-over-live-networked-machines.md)).
 # Agent playtest sessions (feature 020)
 
 **Verify action prerequisites and outcomes:** read
