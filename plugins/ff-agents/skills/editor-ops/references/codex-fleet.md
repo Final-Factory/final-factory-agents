@@ -7,7 +7,7 @@ worker (say it in the report, or `mcp__machine__hand_up_requests`), or through t
 operations (`timed_run` / `timed_place`, `request_pair`, `publish_attachment` + `fetch_attachment`).
 A native child is not a remote worker merely because its prompt names M3 or BEAST.
 
-**Required at lane start:** apply [Ben’s all-machines orchestration requirement](../../project-memory/memories/feedback-prove-over-live-networked-machines.md). Inventory the fleet, assign useful work across available machines, and plan real built-player acceptance on all of them before calling a gameplay/MP fix proven.
+**Use whatever machines make the task finish fastest at the same quality** ([the rule](../../project-memory/memories/feedback-prove-over-live-networked-machines.md), lothsahn for Ben, 2026-12-22), avoiding only duplicate or contending work. A gameplay/MP fix is still proven in built players on networked machines.
 
 ## Routing
 

@@ -20,7 +20,7 @@ Repair `1e45d7347` ignores resolved out-of-play hits, including `ColliderParent`
 completed structures still obstruct. This matches `ProjectilePhysicsCollisionSystem.Execute`'s
 existing exclusion. `CombatTargetingTest.LineOfSight_UnbuiltGateDoesNotOccludeButBuiltGateDoes`
 replays the observed fraction and checks obstruction returns when OutOfPlay is removed.
-Both cases failed before the fix, then passed; live acceptance must still run on all machines.
+Both cases failed before the fix, then passed; live acceptance must still run in built players on networked machines.
 
 Projectile collisions have a separate closest-hit failure. In
 `ProjectilePhysicsCollisionSystem.Execute`, the former path chose the closest
