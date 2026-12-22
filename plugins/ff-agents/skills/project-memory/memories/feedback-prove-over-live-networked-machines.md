@@ -3,7 +3,7 @@ name: feedback-prove-over-live-networked-machines
 description: "Ben (2026-09-11): always test in live networked multiplayer games between machines on his network — a determinism/multiplayer fix is proven by a cross-machine networked leg on whatever machines are free (a cross-OS pair only when the change can differ by platform, w1692), never by an editor pair on one box."
 ---
 
-# Prove multiplayer work over live networked machines (Ben, 2026-09-11; reinforced 2026-09-20)
+# Prove multiplayer work over live networked machines (Ben, 2026-09-11; scoped 2026-12-21)
 
 **What Ben said:** "Remember you need to always be testing in live networked multiplayer games
 over machines on my network."
@@ -13,24 +13,19 @@ or OS limits the fleet we can use." A determinism pair is two players on whateve
 only when the change can differ by platform (evidence-gate `verify-simulation-at-a-slow-hosts-frame-rate.md`, "A determinism pair is any two free
 machines").
 
-## Standing orchestration requirement — 2026-09-20
+## Use the machines a task needs, and as few as will do (2026-12-21)
 
-Ben: “make sure youre testing using all machines on the network, do real tests. make use of the other machines to do parallel tasks too if necessary. you are supposed to be orchestating work using all machines.”
+Ben (2026-09-20): “make sure youre testing using all machines on the network, do real tests. make use of the other machines to do parallel tasks too if necessary. you are supposed to be orchestating work using all machines.”
 
-- At the start of an orchestration lane, inventory every reachable machine in the project's
-  configured fleet, including additions to the saved routes. Assign each available machine a
-  concrete role. Do not quietly reduce the run to the driver's machine or a familiar pair.
-  Record an unavailable/busy machine and the actual reason; recover in-scope failures yourself.
-- Multiplayer/gameplay acceptance runs the actual scenario in live built players across all
-  available fleet machines, with matching source revisions and verified build artifacts. The
-  current desktop fleet is M5, M3 and BEAST. Editor probes and unit tests are intermediate
-  evidence; they do not replace this run. Host choice follows the scenario, not the historical
-  BEAST-host example below. Preserve architecture, platform, roles, PIDs, commands and reports.
-- Use spare machines for useful independent work while the critical path runs: platform builds,
-  test suites, artifact/save verification, source investigation, or bounded remote workers.
-  Prefer a real remote assignment when independent work and capacity exist. Local children all
-  run on the driver's host; naming one “M3” does not distribute work. Do not create busywork or
-  duplicate the same test merely to occupy a machine.
+What he meant, lothsahn answering for Ben (2026-12-21, w8978): “what Ben meant was he wanted the dispatcher to more evenly spread work across computers instead of going in priority order.  He didn't intend that tasks spread themselves across computers unnecessarily.  Tasks should use as many machines as they need, but prefer using less machines if it will save system resources.  We are constrained on build and test resources, especially with FFU, so I'm asking you to please efficiently use resources.”
+
+- Spreading work across computers is the dispatcher's job. A task does not book every free
+  machine, and does not hand spare machines work to keep them busy.
+- A task takes the machines its proof needs: a multiplayer or determinism fix is still proven
+  in live built players on networked machines (two, unless the scenario needs more), with
+  matching source revisions and verified build artifacts. Editor probes and unit tests are
+  intermediate evidence; they do not replace this run. Host choice follows the scenario.
+  Local children all run on the driver's host; naming one “M3” does not make it remote.
 - Keep a per-machine ownership/status record. One writer/editor/build owner per checkout; use
   isolated checkouts for concurrent edits. Never sync into a checkout with an active editor job.
   Bound remote workers, preserve other work, and collect real exit codes and artifacts.
@@ -57,8 +52,8 @@ Ben: “make sure youre testing using all machines on the network, do real tests
   retry into a fresh output directory. Preserve failed build reports. T65 archived 1,639 files
   from four closed BEAST build roots and restored about 8.4 GiB; its 8 GiB retry guard was specific
   to that retry, not a standing rule.
-- Apply this automatically. Ben should not need to repeat the multi-machine requirement.
-  An explicit narrower task or constraint from Ben can override it; explain any remaining gap.
+- Apply this automatically. An explicit task or constraint from Ben or lothsahn can override
+  it; explain any remaining gap.
 
 ## Coordinator sequencing and worker artifacts
 

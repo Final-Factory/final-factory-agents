@@ -4,10 +4,9 @@ description: "Use BEFORE any task that needs the live Unity editor: tests, a com
 ---
 
 
-**Multi-machine orchestration is the default:** read and apply
-[Ben's all-machines requirement](../project-memory/memories/feedback-prove-over-live-networked-machines.md).
-Assign the available fleet real work, run live built-player acceptance across those machines,
-and collect each job's result. Local tests and local subagents do not substitute for remote coverage.
+**Use the machines a task needs, and as few as will do** (lothsahn for Ben, 2026-12-21: "We are
+constrained on build and test resources"). Spreading work across computers is the dispatcher's job;
+a multiplayer fix is still proven over networked machines ([the rule](../project-memory/memories/feedback-prove-over-live-networked-machines.md)).
 # Editor operations (MCP bridge, verification, recovery)
 
 **Standing authorization:** Ben has authorized launching, driving, screenshotting, testing, and recovering Final Factory on his machines during development. Do not ask again for app use or routine playtest steps. Use existing project-specific tools, bounded calls, and autonomous recovery; platform permissions remain independently enforced. Read [the authorization and uninterrupted-run rule](../project-memory/memories/drive-interactive-verification.md) before handing any routine step back to Ben.

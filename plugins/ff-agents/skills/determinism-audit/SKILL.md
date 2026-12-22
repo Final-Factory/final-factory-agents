@@ -4,10 +4,9 @@ description: "Use when verifying any multiplayer or determinism change, running 
 ---
 
 
-**Multi-machine orchestration is the default:** read and apply
-[Ben's all-machines requirement](../project-memory/memories/feedback-prove-over-live-networked-machines.md).
-Assign the available fleet real work, run live built-player acceptance across those machines,
-and collect each job's result. Local tests and local subagents do not substitute for remote coverage.
+**Use the machines a task needs, and as few as will do** (lothsahn for Ben, 2026-12-21: "We are
+constrained on build and test resources"). Spreading work across computers is the dispatcher's job;
+a multiplayer fix is still proven over networked machines ([the rule](../project-memory/memories/feedback-prove-over-live-networked-machines.md)).
 # Verifying multiplayer work (the determinism harness)
 
 > 📇 **Which script for which scenario**: the game repo's

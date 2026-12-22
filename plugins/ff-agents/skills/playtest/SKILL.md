@@ -4,10 +4,9 @@ description: "Use when asked to playtest or watch the game, pursue a gameplay go
 ---
 
 
-**Multi-machine orchestration is the default:** read and apply
-[Ben's all-machines requirement](../project-memory/memories/feedback-prove-over-live-networked-machines.md).
-Assign the available fleet real work, run live built-player acceptance across those machines,
-and collect each job's result. Local tests and local subagents do not substitute for remote coverage.
+**Use the machines a task needs, and as few as will do** (lothsahn for Ben, 2026-12-21: "We are
+constrained on build and test resources"). Spreading work across computers is the dispatcher's job;
+a multiplayer fix is still proven over networked machines ([the rule](../project-memory/memories/feedback-prove-over-live-networked-machines.md)).
 # Agent playtest sessions (feature 020)
 
 **Verify action prerequisites and outcomes:** read
