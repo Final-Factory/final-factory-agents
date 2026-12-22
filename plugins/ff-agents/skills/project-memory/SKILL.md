@@ -1,6 +1,6 @@
 ---
 name: project-memory
-description: "Consult at the start and end of every Final Factory repository development task (so fixture selection and, in an ffbox run only, the @lothsahn completion note are not missed), and BEFORE debugging the MCP bridge, running tests, entering play mode, editing open scenes, diagnosing Burst NREs after a merge, or working on mod loading: standing user feedback and Unity, Burst/ECS, baking and modding lessons."
+description: "Consult when a Final Factory task touches its topics: BEFORE debugging the MCP bridge, running tests, entering play mode, choosing a playtest fixture, editing open scenes, diagnosing Burst NREs after a merge, working on mod loading, or setting up or running ffbox: standing user feedback and Unity, Burst/ECS, baking and modding lessons."
 ---
 
 # Final Factory project memory

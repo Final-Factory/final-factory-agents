@@ -276,16 +276,16 @@ return "frame=" + UnityEngine.Time.frameCount;                       // ALWAYS v
 1. **Pin this project's editor instance** (`mcpforunity://instances` → `set_active_instance`), then
    read `mcpforunity://editor/state` for `ready_for_tools` and `play_mode.is_playing`.
 2. **Run the MANDATORY preflight at the top of this file — Check 1 (`active_scene`) and Check 2
-   (`frameCount`) — now, before `play`.** Do not skip Check 1 because you checked earlier in the
-   session; the scene can be unloaded out from under you. A missing scene also looks identical to a
-   wiped-Library subscene hang, so establish it first and you rule out both.
+   (`frameCount`) — now, before `play`.** Even if you checked earlier: the scene can be unloaded
+   under you, and a missing scene looks like a wiped-Library subscene hang.
 3. **A compile error also silently blocks play mode** — entering play "succeeds" but
    `Application.isPlaying` stays false. Confirm a clean compile before diagnosing a bad boot.
 4. **Enter play mode:** `manage_editor` action `play`.
-5. **Wait for boot: ~30–40 s of RUNNING frames, i.e. roughly 1800–2400 frames at 60fps.** Budget that
-   before calling a boot slow or hung — a few hundred pumped Steps is not a boot. ❗The game boots to
+5. **Wait for boot: ~30–40 s of RUNNING frames (~1800–2400 at 60fps)** before calling it hung. ❗The game boots to
    the **MAIN MENU (TitleScreen), NOT into a game**; to get in-game you must drive New Game / Load
-   Game (recipes.md). Progress probes: `ItemConfig` singleton exists ≈ config loaded; a clean boot
+   Game (recipes.md); load the smallest save showing the behavior (Wittle Base, FlatMap), MeltCPU
+   only for worst-case scale or performance (project-memory
+   `feedback-focused-fixtures-before-meltcpu`). Progress probes: `ItemConfig` singleton exists ≈ config loaded; a clean boot
    ends with `System Start Controller finished loading...` and no error flood.
 6. **Send input:** write to `dev_command.trigger`; confirm via `read_console` filtered for
    `DevCommand` (e.g. `[DevCommand] Injected key: Escape`).
