@@ -8,16 +8,18 @@ date: 2026-10-02
 
 **Rule.** A rule worth keeping is written into a harness repo or the game repo's docs by pull
 request, by the worker who learned it, in the same request, before it says DONE. Its DONE report
-carries `Learned: <file or PR> (<one line>)`, or `Learned: nothing new`; FF Factory's ledger refuses
-a DONE without the line. A private memory folder is a pointer to it, and a place for one person's
+carries `Learned: <file or PR> (<one line>)`, `Learned: problem: <what got in the way, where>`, or
+`Learned: nothing new`; FF Factory's ledger refuses a DONE without the line. A private memory folder is a pointer to it, and a place for one person's
 preferences.
 
 **When something was learned.** Any of these, and `nothing new` is the usual answer:
 
 - **A person corrected you or reopened the request.** Always: write the check that would have
-  caught it (`Learned: nothing new` is refused on a reopened request; say `no check possible:
+  caught it (`Learned: nothing new` and `problem:` are refused on a reopened request; say `no check possible:
   <why>` when there really is none).
 - **A check failed on you before it passed**, or you redid the same step three or more times.
+  These may be a `Learned: problem:` line instead (lothsahn for Ben, 2026-12-22, w8978: "Yes, a
+  task may report the problem instead of adding a rule."); a problem reported before gets the check.
 - **A cluster**: `git log --since=14.days -- <the files you changed>` shows another fix of the same
   kind.
 - **A fact a future agent would have needed** (where something lives, a hidden coupling, a tool
@@ -39,14 +41,11 @@ sessions writing one):
 | One person's preferences | their orchestrator's memory folder; never in a public repo |
 
 **A second correction of the same kind is a harness bug.** The Deck UI took five rounds of Ben's
-corrections before a check changed: the w560 hub, w644's audit passing a hub broken on his Deck
-(#1251), w712's navy Blueprints window (#1272), w732's minimap buttons drifting after #1264, w723's
-overlapping classic panels. The checks came only when he asked for them (w718, w733, 2026-10-08),
-and the prose rule they needed had been in project-memory since 2026-09-22
-(`ui-screenshot-worst-case-before-done`). Each correction landed on a different worker, so no
-worker saw the second one: his orchestrator did. So the person's orchestrator keeps one memory line
+corrections (w560, w644, w712, w732, w723) before a check changed, only when he asked (w718,
+2026-10-08). Each landed on a different worker: only his orchestrator saw the second. So the person's orchestrator keeps one memory line
 per correction (the date, the request, the kind, the person's words verbatim) and, on the second of
-a kind, files the harness work itself in that turn (FF Factory `personalBrief`). A worker that gets
+a kind, files the harness work itself in that turn (FF Factory `personalBrief`); a worker's earlier
+problem line of that kind counts. A worker that gets
 the second correction itself adds the check in the same request as the fix.
 
 **The person's latest words win.** When a lesson or a check disagrees with what a person just told
