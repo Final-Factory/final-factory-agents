@@ -155,6 +155,18 @@ bash "$FF_SKILLS/ffu-build-test/ci_local.sh" --why "<reason>" [PR] [BODY_FILE]  
   Since w7642 a pull request's own CI runs only the merge gate (section 4), and main runs the whole
   set after the merge.
 
+**Heavy tests by hand go through the machine's memory gate** (w10514). On 2026-12-23 whole-save import tests (`ff1_import_*`)
+run on biscuit straight from the test binary grew to 15 GB and more, and the pull request step CI's gate had already admitted was
+OOM-killed. Your own memory cap does not prevent that: it is 90% of the machine. So:
+
+- Build with `tools/ci-runners/build_gate.sh cargo test --release ... --no-run`, then run
+  `tools/ci-runners/build_gate.sh --need <its peak in GB> <test binary> <filter>`, one such run at a time. Its last line
+  (`held at most 5.4 of 6.0 GB claimed`) gives the next claim. This holds for any test, bench or tool over 2 GB, run from a script too.
+- A test that reads a player's save (`FFU_FF1_*`, `FFU_WITTLEBASE3`) refuses to run without a claim that covers it, and names the
+  command. Never set `FFU_GATE_NEED_GB` yourself. Peaks per test: ffu's docs/ci-runners.md, "Heavy tests by hand". Some pass 18 GB,
+  which biscuit cannot admit: run those on a machine with more memory.
+- After `going on` or `running ungated` there is no claim: run it again later. Never cut test threads to fit (lothsahn, w7990).
+
 The same steps by hand, for reading or running one:
 
 ```sh
