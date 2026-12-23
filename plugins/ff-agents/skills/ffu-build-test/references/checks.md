@@ -44,6 +44,9 @@ test caught in the 75 full local runs of 2026-12-21 to 12-23 (w10214, measured),
 
 ### The full run
 
+It was the rule before every push from w4917 to w10331 (ffu PR #876 went red on a CI step its worker had not run; in w4889 running
+every step caught a failing `ffu-client` test before the push). Now the PR gate runs those tests.
+
 `ci_local.sh` (beside SKILL.md) reads `.github/workflows/ci.yml` at your HEAD and runs every step of the jobs
 main's batch runs on your OS, as written there, so a job or step CI adds runs here with no change to the script:
 

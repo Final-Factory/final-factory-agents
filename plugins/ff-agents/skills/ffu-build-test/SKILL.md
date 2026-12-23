@@ -54,27 +54,24 @@ whole into `references/`; the table at the end says which file to read when.
 
 ## 2. The checks, in CI's order
 
-**Before a push, check only what your change touches; the PR gate runs the rest** (lothsahn, w10331; it replaces
-w4917's full local run):
+**Before a push, check only what your change touches; the PR gate runs the rest** (lothsahn, w10331, replacing w4917):
 
 ```sh
 cargo fmt --all --check
 cargo clippy -p <each crate you changed> --all-targets --all-features --locked -- -D warnings
-cargo test -p ffu-lint --test it repo::                
+cargo test -p ffu-lint --test it repo::
 cargo test -p <crate> --all-features --locked <the tests your change is about>
-python3 tools/ci-runners/gate_select.py --base origin/main  # what the gate runs: do not repeat it
+python3 tools/ci-runners/gate_select.py --base origin/main  # the gate runs these: do not repeat
 ```
 
-1. **Push and open the PR at once.** Run rule 2's tests while CI runs, then `ffu-slot release`; take a slot again only to
-   fix a red.
+1. **Push and open the PR at once.** Run rule 2's tests while CI runs, then `ffu-slot release`.
 2. **A slow or GPU test that covers your code and is not in the gate's `extra_tests` runs once, by name, before the merge**
-   ("Slow tests by the code you change", [references/checks.md](references/checks.md)); its result goes in the PR body.
+   ("Slow tests by the code you change", [references/checks.md](references/checks.md)); put its result in the PR body.
 3. **Threading, job order or partitions changed:** crosscheck at 1, 4 and 16 threads here; the gate runs one.
-4. **A full `ci_local.sh` run needs a reason, in the PR body** (`Full local run: <why>`; the reasons are in checks.md). One
-   going without a reason: stop it, do 1 and 2.
+4. **A full `ci_local.sh` run needs a reason, in the PR body** (`Full local run: <why>`; the reasons are in checks.md).
+   One going without a reason: stop it, do 1 and 2.
 
-The rest of this section (jobs, its 1 h run, output, the steps by hand, GPU rows, the lint block, crosscheck,
-goldens, fuzzing): [references/checks.md](references/checks.md).
+The rest (the full run, steps by hand, GPU rows, crosscheck, goldens, fuzzing): [references/checks.md](references/checks.md).
 
 ## 3. The rules a sim change keeps
 
