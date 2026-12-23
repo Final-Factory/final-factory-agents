@@ -838,6 +838,86 @@ def check_workflow(repo: Path) -> list:
     return probs
 
 
+SLOW_LINE = re.compile(r"^(slow|slow-linux|slow-windows|slow-macos|gpu-fast|gpu-slow)\s+(\S+)")
+
+
+def not_in_gate(suites_text: str, crates, extra) -> list:
+    """The slow and GPU tests of `crates` that the PR gate leaves out: [(suite, key)], from test_suites.txt (w10331)."""
+    out = []
+    for line in suites_text.splitlines():
+        m = SLOW_LINE.match(line)
+        if m and m.group(2).split("/")[0] in crates \
+                and not any(m.group(2) == e or m.group(2).startswith(e + "::") for e in extra):
+            out.append((m.group(1), m.group(2)))
+    return out
+
+
+def changed(args) -> int:
+    """The quick checks (w10331): fmt, clippy of the changed crates, ffu-lint's repo checks. Every one runs, after a
+    failure too; then what the PR gate runs, and the slow tests of the changed crates it leaves out, are printed."""
+    repo, out = Path(args.repo).resolve(), Path(args.out)
+
+    def git(*a):
+        r = subprocess.run(["git", *a], cwd=repo, capture_output=True, text=True, encoding="utf-8")
+        if r.returncode != 0:
+            raise PlanError(f"git {' '.join(a)}: {r.stderr.strip()[:200]}")
+        return r.stdout
+
+    mb = git("merge-base", f"origin/{args.base}", "HEAD").strip()
+    # against the working tree, so edits not committed yet, and new files, count too
+    files = sorted(set(git("diff", "--name-only", mb).splitlines()
+                       + git("ls-files", "--others", "--exclude-standard").splitlines()))
+    crates = []
+    for d in sorted({f.split("/")[1] for f in files if f.startswith("crates/") and f.count("/") > 1}):
+        toml = repo / "crates" / d / "Cargo.toml"  # gone when the change deletes the crate
+        m = re.search(r'^name\s*=\s*"([^"]+)"', toml.read_text(encoding="utf-8"), re.M) if toml.is_file() else None
+        if m:
+            crates.append(m.group(1))
+    print(f"ci_local: quick checks of {len(files)} changed file(s) since origin/{args.base}, crates: "
+          f"{', '.join(crates) or 'none'}", flush=True)
+    steps = [("fmt", ["cargo", "fmt", "--all", "--check"])]
+    if crates:
+        steps.append(("clippy", ["cargo", "clippy", *[x for c in crates for x in ("-p", c)], "--all-targets",
+                                 "--all-features", "--locked", "--", "-D", "warnings"]))
+    steps.append(("ffu-lint", ["cargo", "test", "-p", "ffu-lint", "--test", "it", "--locked", "repo::"]))
+    failed = []
+    for name, cmd in steps:
+        log = out / f"quick-{name}.log"
+        with open(log, "w", encoding="utf-8") as f:
+            rc = subprocess.run(cmd, cwd=repo, stdout=f, stderr=subprocess.STDOUT).returncode
+        print(f"{'PASS' if rc == 0 else 'FAIL'}  {name}  ({' '.join(cmd)}; {log})", flush=True)
+        if rc != 0:
+            failed.append(name)
+            print("\n".join(log.read_text(encoding="utf-8", errors="replace").splitlines()[-30:]), flush=True)
+
+    sel = out / "gate.txt"
+    sel.write_text("", encoding="utf-8")
+    r = subprocess.run([sys.executable, "tools/ci-runners/gate_select.py", "--github-output", str(sel), "--files", *files],
+                       cwd=repo, capture_output=True, text=True, encoding="utf-8")
+    gate = dict(x.split("=", 1) for x in sel.read_text(encoding="utf-8").splitlines() if "=" in x)
+    if r.returncode != 0 or "crates" not in gate:
+        failed.append("gate_select")
+        print(f"FAIL  gate_select  {(r.stderr or r.stdout).strip()[-500:]}")
+    else:
+        extra = [x for x in gate.get("extra_tests", "").split(",") if x]
+        print(f"\nThe PR gate runs these, so do not run them here: the fast suite of {gate['crates'] or 'ffu-lint alone'}"
+              + (f"; the slow tests {', '.join(extra)}" if extra else "")
+              + ("; the one-thread crosscheck" if gate.get("crosscheck") == "true" else ""))
+        suites = repo / "tools" / "ci-runners" / "test_suites.txt"
+        left = not_in_gate(suites.read_text(encoding="utf-8"), set(crates), extra) if suites.is_file() else []
+        if left:
+            print("Slow or GPU tests of the crates you changed that only main runs. Run by name, once, the ones that cover "
+                  "your change (checks.md, \"Slow tests by the code you change\"), not all of them:")
+            for suite, key in left:
+                print(f"  {suite:<12} {key}")
+    if failed:
+        print(f"\nci_local: quick checks FAILED: {', '.join(failed)}")
+        return 1
+    print("\nci_local: quick checks passed. NOT a full run: no test of your change ran here. Run the ones it is about, push, "
+          "and let the PR gate run the rest.")
+    return 0
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -856,7 +936,17 @@ def main(argv=None) -> int:
     c.add_argument("--log", required=True)
     k = sub.add_parser("check", help="dry-run parse and plan every job in <repo>/.github/workflows/ci.yml (w9574)")
     k.add_argument("--repo", required=True)
+    g = sub.add_parser("changed", help="the quick checks of what this branch changed (w10331)")
+    g.add_argument("--repo", required=True)
+    g.add_argument("--out", required=True)
+    g.add_argument("--base", default="main")
     args = p.parse_args(argv)
+    if args.cmd == "changed":
+        try:
+            return changed(args)
+        except PlanError as e:
+            print(f"ci_local: {e}", file=sys.stderr)
+            return 2
     if args.cmd == "classify":
         return classify(args)
     if args.cmd == "check":

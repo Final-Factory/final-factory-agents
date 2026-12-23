@@ -51,10 +51,11 @@ every step caught a failing `ffu-client` test before the push). Now the PR gate 
 main's batch runs on your OS, as written there, so a job or step CI adds runs here with no change to the script:
 
 ```sh
-bash "$FF_SKILLS/ffu-build-test/ci_local.sh" [PR] [BODY_FILE]   # Codex/no FF_SKILLS: the plugin's skills/ffu-build-test/
+bash "$FF_SKILLS/ffu-build-test/ci_local.sh" --why "<reason>" [PR] [BODY_FILE]   # Codex/no FF_SKILLS: the plugin's skills/ffu-build-test/
 #   PR / BODY_FILE: run as on that pull request (or, BODY_FILE alone, a new one) instead of a push to main.
 #   The row checks are not among the steps it runs (they are in the gate job): run them by hand, below.
-#   --list prints the plan; --jobs check-oracle runs named jobs only (comma-separated)
+#   --list prints the plan (no reason needed); --jobs check-oracle runs named jobs only (comma-separated)
+#   Without --why it runs only the quick checks of the changed crates (w10331); --jobs without --why exits 2.
 ```
 - **Which jobs** (w8415): by default every job whose `if:` holds for a push to main, that has no `needs:` and that
   lists your OS in its `runs-on` or matrix. On ffu main 041f7d86 that is `check`, `check-oracle` and `check-release` on
@@ -83,7 +84,7 @@ bash "$FF_SKILLS/ffu-build-test/ci_local.sh" [PR] [BODY_FILE]   # Codex/no FF_SK
   | `check-release` twice | `target/release/ffu`, rebuilt with and without `agent-api` while the other run probes it | refused, exit 3 |
   | any other job (`gate`, `release`, ...) | not worked out, so it counts as both | refused beside any run |
 
-  To run `check` and `check-oracle`, name both in one run (`--jobs check,check-oracle`): it runs them in turn, each with
+  To run `check` and `check-oracle`, name both in one run (`--why "<reason>" --jobs check,check-oracle`): it runs them in turn, each with
   its own results. The default run has all of main's batch, so nothing runs beside it. Runs in different checkouts (two
   ffu slots, each with its own target) never refuse each other. `--list` takes no lock. The locks are
   `ci-local-debug.lock` and `ci-local-release.lock` in the checkout's git dir and `$TMPDIR/rt<N>.lock`; a killed run's
@@ -319,7 +320,7 @@ cargo run --release -p ffu-headless -- crosscheck --threads 1,4,16 --golden gold
   to 0 and every later child failed; run 23344 lost 368 of 481 programs in its last minute at 2 workers and 70 of 128 GB). Start
   `ci_local.sh` with `run_in_background` and `timeout: 7200000` (the longest allowed), never stop it while you still want its
   result, and run the lost programs again after such a storm. On a busy beast the whole run took over 2 h and hit that limit
-  (w10264): there, run `--jobs check` in one background task and `--jobs test` in a second one after it. An ffu checkout with w10264 ends the run by itself, prints `ENVIRONMENT FAULT` and exits 3; that is
+  (w10264): there, run `--why "<reason>" --jobs check` in one background task and the same with `--jobs test` in a second one after it. An ffu checkout with w10264 ends the run by itself, prints `ENVIRONMENT FAULT` and exits 3; that is
   neither a failed test nor a pass (ffu `docs/testing.md`).
 - **Test exes missing after a storm ("never executed", os error 2): rerun those packages** (w4284, ffu #817). On lothdesktop a
   full `cargo test --workspace --all-features --no-fail-fast` lost 98 targets to 0xc0000142; `-j 4 -- --test-threads 6`
