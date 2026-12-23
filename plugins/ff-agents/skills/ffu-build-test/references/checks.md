@@ -12,7 +12,12 @@ test binaries with `cargo test <spec> --no-run --message-format=json`, take each
 
 **What to run before a push is in SKILL.md section 2** (w10331): fmt, clippy and ffu-lint, the tests your change is about, and the
 slow or GPU tests below that the gate leaves out. Then push, and the PR gate runs the rest. The full `ci_local.sh` run is only
-for the reasons listed there.
+for a reason written in the PR body: a change to `ci.yml`, `tools/ci-runners/` or the test runner; a toolchain or build-setup
+change; a thread-count or determinism change no named test covers; or a request that asks for full runs as its proof (w10305).
+"To be safe" is no reason: of 75 full local runs in two days 56 failed, mostly for the machine, a flake or a red main (measured,
+w10331). To stop a full run already going, find it with `ff-leftovers list`; `ff-leftovers end` ends everything you started, so
+not while you need another run of yours. Read nothing into the tests it was in the middle of. Find a slow test by name with
+`grep -E '^(slow|gpu)' tools/ci-runners/test_suites.txt | grep <crate or feature>`.
 
 ### Slow tests by the code you change (w10331)
 
