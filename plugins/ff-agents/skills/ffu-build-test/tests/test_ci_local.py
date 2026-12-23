@@ -759,6 +759,9 @@ jobs:
     PAIR = """\
 jobs:
   check:
+    defaults:
+      run:
+        shell: bash
     steps:
       - name: own
         run: |
@@ -766,9 +769,15 @@ jobs:
           touch "$HOLD/up-check"; until [ -e "$HOLD/go" ] || [ -e "$HOLD/go-check" ]; do sleep 0.1; done
           test "$(cat "$RUNNER_TEMP/mark")" = mine && test -d "$GITHUB_WORKSPACE/crosscheck-out"
   check-oracle:
+    defaults:
+      run:
+        shell: bash
     steps:
       - run: echo "i am check-oracle"
   check-release:
+    defaults:
+      run:
+        shell: bash
     steps:
       - name: own
         run: |
@@ -862,6 +871,91 @@ jobs:
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertFalse((self.tmp / "rt2").exists())
         self.assertFalse(any(f.exists() for f in locks))
+
+    def failing_ln(self):
+        """A `ln` that fails with Permission denied, as Git Bash's ln does on Windows ReFS Dev Drives (w10290)."""
+        d = self.tmp / "bin-noln"
+        d.mkdir(exist_ok=True)
+        ln_bin = d / "ln"
+        ln_bin.write_text('#!/bin/sh\necho "ln: failed to create hard link: Permission denied" >&2\nexit 1\n',
+                          encoding="utf-8")
+        ln_bin.chmod(0o755)
+        return {"PATH": str(d) + os.pathsep + os.environ["PATH"]}
+
+    def test_failing_ln_falls_back_to_noclobber_and_takes_over_stale_locks(self):
+        self.pair_setup()
+        noln = self.failing_ln()
+        gone = subprocess.run([git_bash(), "-c", "echo $$"], capture_output=True, text=True).stdout.strip()
+        locks = [self.tmp / "rt.lock", self.repo / ".git" / "ci-local-debug.lock"]
+        for f in locks:
+            f.write_text(f"{gone} /nowhere\n", encoding="utf-8")
+        r = self.run_local(self.PAIR, "--jobs", "check-oracle", **noln)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertRegex(r.stdout, r"PASS  check-oracle-01-")
+        self.assertFalse(any(f.exists() for f in locks))
+
+    def test_two_runs_racing_for_the_same_lock_with_failing_ln_have_one_winner(self):
+        self.pair_setup()
+        noln = self.failing_ln()
+        a, b = self.start("check", **noln), self.start("check", **noln)
+        # Exactly one run wins the debug lock and reaches up-check; the other must be refused with exit 3.
+        end = time.time() + 60
+        loser = None
+        while loser is None or not (self.tmp / "up-check").exists():
+            self.assertLess(time.time(), end, "timed out waiting for race winner and loser")
+            for p in (a, b):
+                if p.poll() is not None and loser is None:
+                    loser = p
+            time.sleep(0.05)
+        winner = b if loser is a else a
+        self.assertIsNone(winner.poll(), "winner ended before go")
+        l_out, l_err = loser.communicate(timeout=30)
+        self.assertEqual(loser.returncode, 3, l_out + l_err)
+        self.assertIn("REFUSED, nothing ran", l_err)
+        self.assertEqual(l_out, "")
+        (self.tmp / "go").touch()
+        w_out, w_err = winner.communicate(timeout=60)
+        self.assertEqual(winner.returncode, 0, w_out + w_err)
+        self.assertRegex(w_out, r"PASS  check-01-own")
+        self.assertEqual(list(self.tmp.glob("*.lock*")) + list((self.repo / ".git").glob("ci-local-*")), [])
+
+    def test_incomplete_lock_file_waits_for_full_line_without_corruption(self):
+        self.pair_setup()
+        noln = self.failing_ln()
+        gone = subprocess.run([git_bash(), "-c", "echo $$"], capture_output=True, text=True).stdout.strip()
+        lock = self.repo / ".git" / "ci-local-debug.lock"
+        # Simulate a racing set -C writer that has created the lock file but not yet written the trailing newline.
+        lock.write_text(f"{gone}", encoding="utf-8")
+        p = self.start("check-oracle", **noln)
+        time.sleep(0.4)
+        self.assertIsNone(p.poll(), "ci_local.sh should wait while lock line is incomplete")
+        self.assertEqual(lock.read_text(encoding="utf-8"), f"{gone}")
+        # Completing the line lets ci_local.sh see the dead PID, take over the lock, and pass.
+        lock.write_text(f"{gone} /nowhere\n", encoding="utf-8")
+        out, err = p.communicate(timeout=60)
+        self.assertEqual(p.returncode, 0, out + err)
+        self.assertRegex(out, r"PASS  check-oracle-01-")
+        self.assertFalse(lock.exists())
+
+    def test_lock_creation_failure_reports_reason_without_delete_hint(self):
+        # Extract live() and claim() from ci_local.sh and verify that failing lock creation reports the actual error
+        # rather than telling the user to delete a lock file that does not exist (w10290).
+        script = (HERE / "ci_local.sh").read_text(encoding="utf-8")
+        start = script.index("locks=()")
+        end = script.index("# The steps' RUNNER_TEMP")
+        harness = self.tmp / "claim_err.sh"
+        missing = (self.tmp / "no-such-dir" / "rt.lock").as_posix()
+        harness.write_text(
+            "#!/usr/bin/env bash\nset -uo pipefail\n"
+            f'run_dir="{self.tmp.as_posix()}/run"\n'
+            + script[start:end]
+            + f'claim "{missing}"\n',
+            encoding="utf-8",
+        )
+        r = subprocess.run([git_bash(), str(harness)], capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+        self.assertIn("cannot create", r.stderr)
+        self.assertNotIn("delete it", r.stderr)
 
     def test_no_temp_folder_of_its_own_stops_it(self):
         env = {k: v for k, v in self.env.items() if k not in ("TMPDIR", "TMP", "TEMP")}
