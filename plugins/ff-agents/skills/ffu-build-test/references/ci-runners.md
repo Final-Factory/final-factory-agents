@@ -55,7 +55,7 @@ Moved whole from ffu-build-test SKILL.md (w8914); the skill's core says when to 
   not open or cannot merge. So rely on the PR's own CI: main's train runs the slow, OS-specific and cross-OS legs, and `culprit` names the PR that broke them.
   Do not dispatch `ci.yml` (`verify=true` or `batch=true`) on your PR branch as a routine step (w7944: 10 such runs held
   5 of 8 shared runners while 22 PRs waited). A full-batch dispatch needs a reason named in your request (a CI-workflow change that can't be
-  tested otherwise), at most one per PR; for a platform worry use the matching `ci_local.sh` job. What the gate selected is printed in
+  tested otherwise), at most one per PR; for a platform worry use the matching job, `ci_local.sh --why "<reason>" --jobs <job>`. What the gate selected is printed in
   the `select` job's log. Before w7642 every PR ran the full set: 198 job-minutes per merged PR (measured,
   2026-11-29..12-02, docs/ci-runners.md "The merge gate and the batch on main").
 - **Before moving an ffu job onto FFBox, set its length against FFBox's own job watchdog** (w4076): the host ends any

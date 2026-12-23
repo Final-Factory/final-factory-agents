@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
-# ci_local.sh [options] [PR] [BODY_FILE]: run every step of ffu CI's whole-workspace jobs here, before a push (w4917).
+# ci_local.sh: the quick checks of what you changed, before a push (w10331): fmt, clippy of the changed crates and
+# ffu-lint's repo checks, then what the pull request's gate will run and which slow tests of those crates it leaves out.
+# ci_local.sh --why "<reason>" [options] [PR] [BODY_FILE]: the full run, every step of ffu CI's whole-workspace jobs
+# (w4917). It repeats what the gate and main run and takes a machine for up to an hour, so it needs a reason, which
+# goes in the PR body (references/checks.md, "The full run", lists them). --jobs needs one too.
 #
+# The full run:
 # Run it from an ffu checkout (an ffu slot: `eval "$(ffu-slot take ...)"`), after merging origin/main in, as CI tests a
 # pull request merged into main. It reads .github/workflows/ci.yml at your HEAD (ci_local.py), so the steps cannot
 # drift from CI's; a step key it does not know stops it with exit 2 and names the step. Each step prints one line,
@@ -29,8 +34,9 @@
 #   BODY_FILE  the PR body (the file you give `ff-pr push --body-file`); with it and no PR, a new pull request.
 #              With neither, a push to main. The row checks (row_numbers.py, check_row_docs.py) live in the gate
 #              job's build step, which reads steps.reuse / steps.sel and so is NOT RUN here: run them by hand (SKILL.md)
+#   --why R    why this change needs a full run here; without it only the quick checks run
 #   --jobs J   the jobs to run, comma-separated (default: main's batch on this OS, above; --list shows them)
-#   --list     print the plan and run nothing
+#   --list     print the full run's plan and run nothing (needs no reason)
 #   --all      also run the steps that pass only on Linux (sweep_target_test.sh)
 #   --ci-cargo-env  keep the workflow's CARGO_INCREMENTAL and CARGO_PROFILE_DEV_DEBUG (left out by default: they
 #              change how cargo builds, not what passes, and flipping them rebuilds your warm target)
@@ -42,14 +48,16 @@
 set -uo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
-jobs="" list=0 extra=() pr="" body=""
+jobs="" list=0 extra=() pr="" body="" why="" base=main full_opts="" quick=0
 while [ $# -gt 0 ]; do
   case "$1" in
-    --jobs) jobs=$2; shift 2 ;;
-    --base) extra+=(--base "$2"); shift 2 ;;
+    --why) why=${2:-}; [ -n "${why//[[:space:]]/}" ] || { echo "ci_local.sh: --why needs a reason" >&2; exit 2; }
+      shift 2 ;;
+    --jobs) jobs=$2; full_opts="--jobs"; shift 2 ;;
+    --base) base=$2; extra+=(--base "$2"); shift 2 ;;
     --list) list=1; shift ;;
-    --all | --ci-cargo-env) extra+=("$1"); shift ;;
-    -h | --help) sed -n '2,41p' "$0"; exit 0 ;;
+    --all | --ci-cargo-env) extra+=("$1"); full_opts=$1; shift ;;
+    -h | --help) sed -n '2,47p' "$0"; exit 0 ;;
     -*) echo "ci_local.sh: unknown option $1" >&2; exit 2 ;;
     *)
       if [ -z "$pr" ] && [[ "$1" =~ ^[0-9]+$ ]]; then pr=$1
@@ -62,6 +70,15 @@ done
 repo=$(git rev-parse --show-toplevel 2> /dev/null) || { echo "ci_local.sh: run it inside an ffu checkout" >&2; exit 2; }
 [ -f "$repo/.github/workflows/ci.yml" ] && [ -f "$repo/tools/check_sim_rules.sh" ] \
   || { echo "ci_local.sh: $repo is not an ffu checkout (no ci.yml or tools/check_sim_rules.sh)" >&2; exit 2; }
+
+if [ "$list" = 0 ] && [ -z "$why" ]; then
+  if [ -n "$full_opts" ]; then
+    echo "ci_local.sh: $full_opts is part of a full run, which needs --why \"<reason>\" (w10331). The PR gate and main run" \
+      "these tests; with no options this runs the quick checks of what you changed. Nothing ran." >&2
+    exit 2
+  fi
+  quick=1
+fi
 
 native() { if command -v cygpath > /dev/null; then cygpath -m "$1"; else printf '%s\n' "$1"; fi; }
 # The worker's own temp folder (FF Factory sets TMPDIR; Git Bash may have only TMP or TEMP): /tmp may be closed to an
@@ -149,7 +166,7 @@ claim() {  # claim FILE: 0 taken, 1 a live run has it (its line in $holder), 2 i
 # So not in the run folder: the first of rt, rt2 .. rt9 no live run holds, emptied (a runner empties RUNNER_TEMP at each
 # job): an earlier run's leftovers would fail the leak checks.
 runner_temp="$tmp/rt"
-if [ "$list" = 0 ]; then
+if [ "$list" = 0 ] && [ "$quick" = 0 ]; then  # the quick checks write nothing there, so they need no lock
   for k in "" 2 3 4 5 6 7 8 9 none; do
     [ "$k" = none ] && { echo "ci_local.sh: nine runs are live in $tmp (rt to rt9)" >&2; exit 3; }
     claim "$tmp/rt$k.lock"; rc=$?
@@ -209,6 +226,11 @@ if ! command -v cmake > /dev/null && command -v cygpath > /dev/null; then
   fi
   command -v cmake > /dev/null || echo "note: no cmake on PATH; ffu-client's SDL3 build will fail" >&2
 fi
+
+if [ "$quick" = 1 ]; then
+  exec "$PY" "$here/ci_local.py" changed --repo "$(native "$repo")" --out "$(native "$run_dir")" --base "$base"
+fi
+[ -n "$why" ] && [ "$list" = 0 ] && echo "ci_local.sh: full run. Put this line in the PR body: Full local run: $why" >&2
 
 [ -n "$body" ] && body=$(native "$(cd "$(dirname "$body")" && pwd)/$(basename "$body")")
 args=(plan --repo "$(native "$repo")" --out "$(native "$run_dir")" --runner-temp "$(native "$runner_temp")" ${extra[@]+"${extra[@]}"})

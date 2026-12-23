@@ -614,8 +614,72 @@ class EndToEnd(unittest.TestCase):
 
     def run_local(self, wf, *args, **env):
         (self.repo / ".github" / "workflows" / "ci.yml").write_text(wf, encoding="utf-8")
+        return self.script("--why", "a test", *args, **env)
+
+    def script(self, *args, **env):
         return subprocess.run([git_bash(), str(HERE / "ci_local.sh"), *args], cwd=self.repo,
                               env=dict(self.env, **env), capture_output=True, text=True, encoding="utf-8")
+
+    def test_a_full_run_needs_a_reason(self):
+        # w10331: --jobs check is the whole test run, so it needs one as well; --list runs nothing and does not
+        wf = "jobs:\n  lint:\n    steps:\n      - name: ran\n        run: touch \"$HOLD/ran\"\n"
+        (self.repo / ".github" / "workflows" / "ci.yml").write_text(wf, encoding="utf-8")
+        hold = dict(HOLD=self.env["TMPDIR"])
+        for args in (["--jobs", "lint"], ["--all"], ["--why", " "], ["--why"]):
+            r = self.script(*args, **hold)
+            self.assertEqual(r.returncode, 2, (args, r.stdout, r.stderr))
+            self.assertIn("--why", r.stderr, args)
+        self.assertEqual(self.script("--list", "--jobs", "lint", **hold).returncode, 0)
+        self.assertFalse((self.tmp / "ran").exists())
+        r = self.script("--why", "a toolchain change", "--jobs", "lint", **hold)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("Full local run: a toolchain change", r.stderr)
+        self.assertTrue((self.tmp / "ran").exists())
+
+    def quick(self, cargo="#!/bin/sh\necho \"$*\" >> \"$HOLD/cargo\"\n"):
+        """A branch with one crate changed, not committed: run the quick checks; the cargo calls they made."""
+        git = lambda *a: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *a], cwd=self.repo,
+                                        check=True, capture_output=True)
+        for c in ("ffu-a", "ffu-b"):
+            (self.repo / "crates" / c / "src").mkdir(parents=True)
+            (self.repo / "crates" / c / "Cargo.toml").write_text(f'[package]\nname = "{c}"\n', encoding="utf-8")
+        (self.repo / ".github" / "workflows" / "ci.yml").write_text("jobs:\n", encoding="utf-8")
+        cir = self.repo / "tools" / "ci-runners"
+        cir.mkdir()
+        (cir / "gate_select.py").write_text(
+            "import sys\na = sys.argv\nopen(a[a.index('--github-output') + 1], 'a').write("
+            "'crates=ffu-a,ffu-b\\nextra_tests=ffu-a/test/gated\\ncrosscheck=true\\n')\n", encoding="utf-8")
+        (cir / "test_suites.txt").write_text(
+            "# slow  ffu-a/test/comment\nslow  ffu-a/test/gated::one  why\nslow  ffu-a/test/left  why\n"
+            "gpu-slow  ffu-a/test/draws  why\nslow  ffu-b/test/other  why\n", encoding="utf-8")
+        git("add", "-A")
+        git("commit", "-qm", "base")
+        git("update-ref", "refs/remotes/origin/main", "HEAD")
+        (self.repo / "crates" / "ffu-a" / "src" / "new.rs").write_text("", encoding="utf-8")
+        (self.tmp / "bin" / "cargo").write_text(cargo, encoding="utf-8")
+        r = self.script(HOLD=self.env["TMPDIR"], PATH=f"{self.tmp / 'bin'}{os.pathsep}{os.environ['PATH']}")
+        calls = self.tmp / "cargo"
+        return r, calls.read_text(encoding="utf-8").splitlines() if calls.exists() else []
+
+    def test_no_reason_runs_the_quick_checks_of_the_changed_crates(self):
+        r, calls = self.quick()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(calls, ["fmt --all --check",
+                                 "clippy -p ffu-a --all-targets --all-features --locked -- -D warnings",
+                                 "test -p ffu-lint --test it --locked repo::"])
+        self.assertIn("NOT a full run", r.stdout)
+        self.assertIn("ffu-a/test/left", r.stdout)
+        self.assertIn("ffu-a/test/draws", r.stdout)
+        for key in ("ffu-a/test/gated::one", "ffu-b/test/other", "ffu-a/test/comment"):  # the gate's, not changed, prose
+            self.assertNotIn(key, r.stdout)
+
+    def test_a_failed_quick_check_fails_and_the_rest_still_run(self):
+        r, calls = self.quick('#!/bin/sh\necho "$*" >> "$HOLD/cargo"\n[ "$1" = clippy ] && { echo "the lint"; exit 101; }\nexit 0\n')
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertEqual(len(calls), 3)
+        self.assertRegex(r.stdout, "FAIL  clippy")
+        self.assertIn("the lint", r.stdout)
+        self.assertNotIn("quick checks passed", r.stdout)
 
     def test_a_pr_body_with_an_emoji_passes_the_row_doc_read(self):
         # ffu ci.yml's row-doc step prints the PR body to a file with Python; on Windows that wrote cp1252 and the
@@ -787,7 +851,7 @@ jobs:
 """
 
     def start(self, jobs, **env):
-        p = subprocess.Popen([git_bash(), str(HERE / "ci_local.sh"), "--jobs", jobs], cwd=self.repo,
+        p = subprocess.Popen([git_bash(), str(HERE / "ci_local.sh"), "--why", "a test", "--jobs", jobs], cwd=self.repo,
                              env=dict(self.env, HOLD=self.env["TMPDIR"], CI_LOCAL_STEP_MINUTES="1", **env),
                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8")
         self.addCleanup(lambda: (p.poll() is None and p.kill(), p.communicate()))
