@@ -10,9 +10,44 @@ executed) ... Access is denied. (os error 5)" ran no test** (w7620): the slot's 
 test binaries with `cargo test <spec> --no-run --message-format=json`, take each `"executable"`, and run it from
 `crates/<crate>` (cargo's working folder for a test), reading its `test result:` line.
 
-**Before every ffu push, run `ci_local.sh` (beside this file) in your checkout, after merging `origin/main` in** (ben,
-w4917: ffu PR #876 went red on a CI step its worker had not run; in w4889 running every step caught a failing
-`ffu-client` test before the push). It reads `.github/workflows/ci.yml` at your HEAD and runs every step of the jobs
+**What to run before a push is in SKILL.md section 2** (w10331): fmt, clippy and ffu-lint, the tests your change is about, and the
+slow or GPU tests below that the gate leaves out. Then push, and the PR gate runs the rest. The full `ci_local.sh` run is only
+for a reason written in the PR body: a change to `ci.yml`, `tools/ci-runners/` or the test runner; a toolchain or build-setup
+change; a thread-count or determinism change no named test covers; or a request that asks for full runs as its proof (w10305).
+"To be safe" is no reason: of 75 full local runs in two days 56 failed, mostly for the machine, a flake or a red main (measured,
+w10331). To stop a full run already going, find it with `ff-leftovers list`; `ff-leftovers end` ends everything you started, so
+not while you need another run of yours. Read nothing into the tests it was in the middle of. Find a slow test by name with
+`grep -E '^(slow|gpu)' tools/ci-runners/test_suites.txt | grep <crate or feature>`.
+
+### Slow tests by the code you change (w10331)
+
+The PR gate runs the fast suite, plus the slow tests `gate_select.py` prints as `extra_tests` for your files (raids and
+camps, FF1 import, mining, the `ui_drive` window scripts), the one-thread crosscheck for a sim change, and the panels' UI
+gate when ffu-ui is selected. Everything else marked `slow` or `gpu-*` in `tools/ci-runners/test_suites.txt` runs only on
+main after the merge. So run the ones that cover your code once, by name, before the merge:
+
+| You change | Run |
+|---|---|
+| Station moves, trips, landing, `world/directory.rs`, `cells/shifted.rs` | `cargo test -p ffu-sim --all-features --test it directory::` |
+| Links, cargo between stations | `... -p ffu-sim ... --test it links_conserve::` |
+| Building sites, yards, supply across stations | `... -p ffu-sim ... --test it site_reaches::`, then `site_unbuild_across::` |
+| Cells battles, how they split or run in parallel | `... -p ffu-headless ... --test it world_cells_`, `... -p ffu-sim ... --test it battle_handover::` |
+| Threads, job order, rate mode | `cargo run --release -p ffu-headless -- crosscheck --threads 1,4,16 --golden golden/crosscheck`, `... -p ffu-headless ... --test it rate_` |
+| Snapshots, saves, loading | `... -p ffu-server ... --test it saves::` |
+| Shards, owners, standbys, gateways, deploys | the `ffu-server` file of that name (`peers::`, `failover::`, `gateway_`, `station_move::` in `it`; `--test owner_term`, `--test rolling_deploy`, `--test sim_switch`) |
+| Drawing (ffu-render, the client's effects, captures) | that effect's own `gpu-*` tests by name; the gate has no graphics card |
+| Sound | `... -p ffu-audio ...` with the test's name |
+
+One failure among them is worth one rerun alone, to tell your change from a loaded machine; a second failure is yours
+until main fails it too. This table comes from what the tests cover; the first row is the one real defect that only a slow
+test caught in the 75 full local runs of 2026-12-21 to 12-23 (w10214, measured), the others are read from the suite list.
+
+### The full run
+
+It was the rule before every push from w4917 to w10331 (ffu PR #876 went red on a CI step its worker had not run; in w4889 running
+every step caught a failing `ffu-client` test before the push). Now the PR gate runs those tests.
+
+`ci_local.sh` (beside SKILL.md) reads `.github/workflows/ci.yml` at your HEAD and runs every step of the jobs
 main's batch runs on your OS, as written there, so a job or step CI adds runs here with no change to the script:
 
 ```sh
@@ -116,8 +151,8 @@ bash "$FF_SKILLS/ffu-build-test/ci_local.sh" [PR] [BODY_FILE]   # Codex/no FF_SK
   red to `culprit_early.py` is skipped; the output folders steps make in your tree (`lavapipe-captures/`, `warp-captures/`, `crosscheck-out/`) move into the run folder after it, so `ffu-slot release` is not refused for them (w8434).
 - It does not run `select`, `gate`, `green-mark`, `crosscompare`, `culprit-early` or `release` (pull-request, `needs:`
   or release jobs), nor another OS's jobs; hashcheck and crosscheck by hand, below, when your change touches the sim.
-  Since w7642 a pull request's own CI runs only the merge gate (section 4), so `ci_local.sh` is the whole-workspace
-  test run before merge.
+  Since w7642 a pull request's own CI runs only the merge gate (section 4), and main runs the whole
+  set after the merge.
 
 The same steps by hand, for reading or running one:
 
@@ -141,8 +176,8 @@ cargo run --release -p ffu-headless -- crosscheck --threads 1,4,16 --golden gold
 ```
 
 - **`check_row_docs.py check` needs `--base`** (w9151): without it, it dies on a TypeError in `pr_base(None)`.
-- **Run the whole lint block before every push, `check_row_docs.py` included** (w4510; `ci_local.sh` runs the rest,
-  not `row_numbers.py check` or `check_row_docs.py check`, which CI runs in the gate job). It needs only python and git on
+- **Run the row checks, `check_row_docs.py` included, before a push that touches a row** (w4510; `ci_local.sh` does
+  not run `row_numbers.py check` or `check_row_docs.py check`, which CI runs in the gate job). It needs only python and git on
   Windows, macOS and Linux; no CI-only tool. It enforces docs/PLAN.md "Taking a row": a row's status or new row goes in
   `docs/rows/<Id>.md` and its FF1 notes in `docs/oracle/<Id>.md`, never an added PLAN.md table line or ff1-oracle.md
   line, unless the PR body has a line `Plan-edit: <why>`. CI reads that body from the PR event, so pass the same file

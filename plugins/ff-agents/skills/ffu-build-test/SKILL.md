@@ -54,20 +54,24 @@ whole into `references/`; the table at the end says which file to read when.
 
 ## 2. The checks, in CI's order
 
-**Before every ffu push, run `ci_local.sh` (beside this file) in your checkout, after merging `origin/main` in** (ben,
-w4917: ffu PR #876 went red on a CI step its worker had not run; in w4889 running every step caught a failing
-`ffu-client` test before the push). It reads `.github/workflows/ci.yml` at your HEAD and runs every step of the jobs
-main's batch runs on your OS, as written there, so a job or step CI adds runs here with no change to the script:
+**Before a push, check only what your change touches; the PR gate runs the rest** (lothsahn, w10331, replacing w4917):
 
 ```sh
-bash "$FF_SKILLS/ffu-build-test/ci_local.sh" [PR] [BODY_FILE]   # Codex/no FF_SKILLS: the plugin's skills/ffu-build-test/
-#   PR / BODY_FILE: run as on that pull request (or, BODY_FILE alone, a new one) instead of a push to main.
-#   The row checks are not among the steps it runs (they are in the gate job): run them by hand, below.
-#   --list prints the plan; --jobs check-oracle runs named jobs only (comma-separated)
+cargo fmt --all --check
+cargo clippy -p <each crate you changed> --all-targets --all-features --locked -- -D warnings
+cargo test -p ffu-lint --test it repo::
+cargo test -p <crate> --all-features --locked <the tests your change is about>
+python3 tools/ci-runners/gate_select.py --base origin/main  # the gate runs these
 ```
 
-The rest of this section (jobs, its 1 h run, output, the steps by hand, GPU rows, the lint block, crosscheck,
-goldens, fuzzing): [references/checks.md](references/checks.md).
+1. **Push and open the PR at once.** Run rule 2's tests while CI runs, then `ffu-slot release`.
+2. **A slow or GPU test that covers your code and is not in the gate's `extra_tests` runs once, by name, before the merge**
+   ("Slow tests by the code you change", [references/checks.md](references/checks.md)); put its result in the PR body.
+3. **Threading, job order or partitions changed:** crosscheck at 1, 4 and 16 threads here; the gate runs one.
+4. **A full `ci_local.sh` run needs a reason, in the PR body** (`Full local run: <why>`; the reasons are in checks.md).
+   One going without a reason: stop it, do 1 and 2.
+
+The rest (the full run, steps by hand, GPU rows, crosscheck, goldens, fuzzing): [references/checks.md](references/checks.md).
 
 ## 3. The rules a sim change keeps
 
@@ -94,9 +98,8 @@ The lessons of kinds, hash parts, snapshot sections and fixtures: [references/si
   nothing and restarts your PR's whole CI: 66 of ffu's 85 PR runs in 3 hours were such merges (w7942). `ff-pr push`
   merges main in only on a conflict (`--merge-base` when you need main's new code). A semantic clash that slips past
   your PR's run is caught by main's batch and its `culprit` ([lesson](../evidence-gate/lessons/merge-your-own-pr.md#merge-main-into-your-pr-branch-only-on-a-conflict-w7947-2026-12-03)).
-- Before every push, run `ci_local.sh` (section 2) until it prints no `FAIL` (w4917), and the row checks by hand
-  (`row_numbers.py check`, `check_row_docs.py check --base origin/main --body-file B`, section 2): CI runs those in
-  the gate job, which `ci_local.sh` does not.
+- Run the row checks by hand when you touch a row (`row_numbers.py check`,
+  `check_row_docs.py check --base origin/main --body-file B`).
 - Merge on green: `gh pr merge <n> -R Final-Factory/ffu --merge --match-head-commit <sha>`. "Not mergeable" means
   another PR touched the same lines (now mostly code lists: `Kind` arms, op encode/decode, `SECTIONS`): `git merge origin/main`, keep both sides, push, wait for CI
   again. Never force-push or rebase a pushed branch.
