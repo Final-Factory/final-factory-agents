@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -703,7 +704,7 @@ jobs:
         self.assertIn("| line-two", out)
         self.assertRegex(out, r"PASS  lint-04-echo-after-the-red-one")
         self.assertRegex(out, r"PASS  check-01-test-ffu-require-gpu-1")
-        self.assertTrue((self.tmp / "step-lint-03-red-one.log").exists())
+        self.assertEqual(len(list(self.tmp.glob("ci-local-*/step-lint-03-red-one.log"))), 1)
 
 
     def test_a_not_run_step_keeps_the_summary_from_saying_every_step_passed(self):
@@ -752,6 +753,115 @@ jobs:
         r = self.run_local(wf, "--jobs", "check")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("every step passed", r.stdout)
+
+    # --- two runs at once (w10271) ---
+    # Each step says its job, then waits for the file `go`, so both runs are certainly live together.
+    PAIR = """\
+jobs:
+  check:
+    steps:
+      - name: own
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/crosscheck-out" && echo mine > "$RUNNER_TEMP/mark" && echo "i am check"
+          touch "$HOLD/up-check"; until [ -e "$HOLD/go" ] || [ -e "$HOLD/go-check" ]; do sleep 0.1; done
+          test "$(cat "$RUNNER_TEMP/mark")" = mine && test -d "$GITHUB_WORKSPACE/crosscheck-out"
+  check-oracle:
+    steps:
+      - run: echo "i am check-oracle"
+  check-release:
+    steps:
+      - name: own
+        run: |
+          test ! -e "$RUNNER_TEMP/mark" && echo other > "$RUNNER_TEMP/mark" && echo "i am check-release"
+          touch "$HOLD/up-check-release"; until [ -e "$HOLD/go" ] || [ -e "$HOLD/go-check-release" ]; do sleep 0.1; done
+          test "$(cat "$RUNNER_TEMP/mark")" = other && exit 7
+"""
+
+    def start(self, jobs, **env):
+        p = subprocess.Popen([git_bash(), str(HERE / "ci_local.sh"), "--jobs", jobs], cwd=self.repo,
+                             env=dict(self.env, HOLD=self.env["TMPDIR"], CI_LOCAL_STEP_MINUTES="1", **env),
+                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8")
+        self.addCleanup(lambda: (p.poll() is None and p.kill(), p.communicate()))
+        return p
+
+    def pair_setup(self):
+        (self.repo / ".github" / "workflows" / "ci.yml").write_text(self.PAIR, encoding="utf-8")
+
+    def wait_for(self, name, *procs):
+        end = time.time() + 60
+        while not (self.tmp / name).exists():
+            self.assertLess(time.time(), end, f"no {name}")
+            for p in procs:
+                self.assertIsNone(p.poll(), "a run ended early")
+            time.sleep(0.05)
+
+    def frozen_date(self):
+        """A `date` that answers one second for the run folder's name: every run starts in the same second."""
+        real = shutil.which("date").replace("\\", "/")
+        d = self.tmp / "bin" / "date"
+        d.write_text('#!/bin/sh\ncase "$1" in +%Y*) echo 20261222-130700 ;; *) exec "' + real + '" "$@" ;; esac\n',
+                     encoding="utf-8")
+        d.chmod(0o755)
+        return {"PATH": str(self.tmp / "bin") + os.pathsep + os.environ["PATH"]}
+
+    def test_two_runs_in_the_same_second_each_run_and_report_their_own_jobs(self):
+        self.pair_setup()
+        same = self.frozen_date()
+        a, b = self.start("check,check-oracle", **same), self.start("check-release", **same)
+        self.wait_for("up-check", a, b)
+        self.wait_for("up-check-release", a, b)
+        # check-release ends first: it must leave the live run's crosscheck-out, runner temp and locks alone
+        (self.tmp / "go-check-release").touch()
+        b_out, b_err = b.communicate(timeout=60)
+        (self.tmp / "go-check").touch()
+        a_out, a_err = a.communicate(timeout=60)
+        self.assertEqual(a.returncode, 0, a_out + a_err)
+        self.assertEqual(b.returncode, 1, b_out + b_err)
+        self.assertRegex(a_out, r"PASS  check-01-own")
+        self.assertRegex(a_out, r"PASS  check-oracle-01-")
+        self.assertIn("every step passed (2 in the plan", a_out)
+        self.assertNotIn("check-release", a_out)
+        self.assertRegex(b_out, r"FAIL  check-release-01-own .*exit 7")
+        self.assertNotRegex(b_out, r"check-01-|check-oracle-01-")
+        dirs = {d.name: d for d in self.tmp.glob("ci-local-*")}
+        self.assertEqual(set(dirs), {"ci-local-20261222-130700", "ci-local-20261222-130700-2"})
+        by_jobs = {(d / "jobs").read_text(encoding="utf-8").split()[0]: d for d in dirs.values()}
+        for job in ("check", "check-release"):
+            log = (by_jobs[job] / f"step-{job}-01-own.log").read_text(encoding="utf-8")
+            self.assertEqual(log.strip(), f"i am {job}")
+        self.assertTrue((by_jobs["check"] / "crosscheck-out").is_dir())
+        self.assertEqual(list(self.tmp.glob("*.lock*")) + list((self.repo / ".git").glob("ci-local-*")), [])
+
+    def test_a_job_that_shares_a_build_folder_with_a_live_run_is_refused(self):
+        self.pair_setup()
+        a = self.start("check")
+        self.wait_for("up-check", a)
+        other = self.tmp / "other-tmp"  # another worker's temp folder: the checkout is what they share
+        other.mkdir()
+        for jobs in ("check-oracle", "check", "check-oracle,check-release"):
+            r = self.run_local(self.PAIR, "--jobs", jobs, TMPDIR=str(other).replace("\\", "/"))
+            self.assertEqual(r.returncode, 3, r.stdout + r.stderr)
+            self.assertIn("REFUSED, nothing ran", r.stderr)
+            self.assertEqual(r.stdout, "")
+        r = self.run_local(self.PAIR, "--list", "--jobs", "check")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertTrue((self.repo / "crosscheck-out").is_dir())
+        (self.tmp / "go").touch()
+        out, err = a.communicate(timeout=60)
+        self.assertEqual(a.returncode, 0, out + err)
+        r = self.run_local(self.PAIR, "--jobs", "check-oracle")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_a_killed_runs_locks_are_taken_over(self):
+        self.pair_setup()
+        gone = subprocess.run([git_bash(), "-c", "echo $$"], capture_output=True, text=True).stdout.strip()
+        locks = [self.tmp / "rt.lock", self.repo / ".git" / "ci-local-debug.lock"]
+        for f in locks:
+            f.write_text(f"{gone} /nowhere\n", encoding="utf-8")
+        r = self.run_local(self.PAIR, "--jobs", "check-oracle")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertFalse((self.tmp / "rt2").exists())
+        self.assertFalse(any(f.exists() for f in locks))
 
     def test_no_temp_folder_of_its_own_stops_it(self):
         env = {k: v for k, v in self.env.items() if k not in ("TMPDIR", "TMP", "TEMP")}

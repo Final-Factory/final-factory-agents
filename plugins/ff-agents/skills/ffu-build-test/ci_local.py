@@ -715,6 +715,8 @@ def plan(args) -> int:
             if mins and not re.fullmatch(r"\d+(\.\d+)?", mins):
                 raise PlanError(f"job {job} step {n} ({name}): timeout-minutes {mins!r} is not a number")
             rows.append(("RUN", slug, script.as_posix(), name, mins or "-"))
+    # the jobs, one a line: ci_local.sh takes the locks they need from it (w10271)
+    (out / "jobs").write_text("".join(f"{j}\n" for j in chosen), encoding="utf-8", newline="\n")
     with open(out / "plan.tsv", "w", encoding="utf-8", newline="\n") as f:
         for r in rows:
             f.write("\t".join(x.replace("\t", " ").replace("\n", " ") for x in r) + "\n")
