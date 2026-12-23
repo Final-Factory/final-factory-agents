@@ -261,8 +261,8 @@ for d in $([ "$debug" = 1 ] && echo lavapipe-captures warp-captures crosscheck-o
   if [ ! -e "$repo/$d" ]; then outputs="$outputs $d"
   elif [ -n "$(git -C "$repo" ls-files -- "$d" | head -n 1)" ]; then
     tracked="$tracked $d"
-    git -C "$repo" diff --name-only -- "$d" | sort > "$st/$d.mod"
-    git -C "$repo" ls-files --others --exclude-standard -- "$d" | sort > "$st/$d.new"
+    git -C "$repo" -c core.quotePath=false diff --name-only -- "$d" | sort > "$st/$d.mod"
+    git -C "$repo" -c core.quotePath=false ls-files --others --exclude-standard -- "$d" | sort > "$st/$d.new"
   fi
 done
 
@@ -318,15 +318,40 @@ for d in $outputs; do
 done
 
 for d in $tracked; do
-  { git -C "$repo" diff --name-only -- "$d" | sort | comm -23 - "$st/$d.mod"; } > "$st/$d.restore"
-  git -C "$repo" ls-files --others --exclude-standard -- "$d" | sort | comm -23 - "$st/$d.new" > "$st/$d.added"
+  { git -C "$repo" -c core.quotePath=false diff --name-only -- "$d" | sort | comm -23 - "$st/$d.mod"; } > "$st/$d.restore"
+  git -C "$repo" -c core.quotePath=false ls-files --others --exclude-standard -- "$d" | sort | comm -23 - "$st/$d.new" > "$st/$d.added"
   mkdir -p "$run_dir/$d"
   while IFS= read -r f; do
     [ -n "$f" ] && [ -f "$repo/$f" ] && mkdir -p "$run_dir/$(dirname "$f")" && cp "$repo/$f" "$run_dir/$f"
   done < <(cat "$st/$d.restore" "$st/$d.added")
-  while IFS= read -r f; do [ -n "$f" ] && git -C "$repo" checkout -- "$f"; done < "$st/$d.restore"
-  while IFS= read -r f; do [ -n "$f" ] && rm -f "$repo/$f"; done < "$st/$d.added"
-  echo "$d: tracked; restored $(wc -l < "$st/$d.restore" | tr -d ' ') rewritten, removed $(wc -l < "$st/$d.added" | tr -d ' ') new; the run's copies: $run_dir/$d"
+  # Batch all rewritten files into one git restore call (w10291: one-by-one checkout took ~10 min for ~465 files
+  # on Windows and ignored missed files); --pathspec-from-file avoids Windows command-line length limits.
+  [ -s "$st/$d.restore" ] && git -C "$repo" restore --worktree --pathspec-from-file="$(native "$st/$d.restore")"
+  if [ -s "$st/$d.added" ]; then
+    while IFS= read -r f; do [ -n "$f" ] && rm -f "$repo/$f"; done < "$st/$d.added"
+  fi
+  # Check git status afterwards; retry once if anything was left dirty, and report any file still changed.
+  { git -C "$repo" -c core.quotePath=false diff --name-only -- "$d" | sort | comm -23 - "$st/$d.mod"; } > "$st/$d.left"
+  git -C "$repo" -c core.quotePath=false ls-files --others --exclude-standard -- "$d" | sort | comm -23 - "$st/$d.new" > "$st/$d.left-new"
+  if [ -s "$st/$d.left" ] || [ -s "$st/$d.left-new" ]; then
+    sleep 0.5
+    [ -s "$st/$d.left" ] && git -C "$repo" restore --worktree --pathspec-from-file="$(native "$st/$d.left")"
+    if [ -s "$st/$d.left-new" ]; then
+      while IFS= read -r f; do [ -n "$f" ] && rm -f "$repo/$f"; done < "$st/$d.left-new"
+    fi
+    { git -C "$repo" -c core.quotePath=false diff --name-only -- "$d" | sort | comm -23 - "$st/$d.mod"; } > "$st/$d.left"
+    git -C "$repo" -c core.quotePath=false ls-files --others --exclude-standard -- "$d" | sort | comm -23 - "$st/$d.new" > "$st/$d.left-new"
+  fi
+  n_restored=$(wc -l < "$st/$d.restore" | tr -d ' ')
+  n_added=$(wc -l < "$st/$d.added" | tr -d ' ')
+  n_left=$(($(wc -l < "$st/$d.left" | tr -d ' ') + $(wc -l < "$st/$d.left-new" | tr -d ' ')))
+  if [ "$n_left" != 0 ]; then
+    echo "$d: tracked; WARNING: $n_left file(s) still dirty after restore retry (attempted $n_restored rewritten, $n_added new); the run's copies: $run_dir/$d"
+    echo "ci_local.sh: WARNING: $d still has $n_left unrestored file(s) after retry:" >&2
+    sed 's/^/  /' "$st/$d.left" "$st/$d.left-new" >&2
+  else
+    echo "$d: tracked; restored $n_restored rewritten, removed $n_added new; the run's copies: $run_dir/$d"
+  fi
 done
 
 [ "$list" = 1 ] && exit 0
