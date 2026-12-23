@@ -91,8 +91,11 @@ until mkdir "$run_dir" 2> /dev/null; do
   k=$((k + 1)); run_dir="$stamp-$k"
 done
 
-# Locks (w10271): a file "<pid> <run folder>", hard-linked into place so it appears whole or not at all (neither macOS
-# nor Git Bash has flock). The run's end removes its locks; a killed run's are taken over once its process is gone.
+# Locks (w10271, w10290): a file "<pid> <run folder>", hard-linked into place so it appears whole or not at all
+# (neither macOS nor Git Bash has flock). Where `ln` fails (e.g. Git Bash on Windows ReFS Dev Drives returns
+# Permission denied), fall back to an exclusive create (`set -C`, O_CREAT|O_EXCL) and only accept a complete
+# newline-terminated line when reading so a racing reader never acts on an empty or half-written lock. The run's end
+# removes its locks; a killed run's are taken over once its process is gone.
 locks=()
 trap 'for l in ${locks[@]+"${locks[@]}"}; do rm -f "$l"; done' EXIT
 live() {  # is PID still a ci_local run? In doubt (a sandbox may refuse the signal and ps), yes.
@@ -104,16 +107,27 @@ live() {  # is PID still a ci_local run? In doubt (a sandbox may refuse the sign
 }
 holder=""
 claim() {  # claim FILE: 0 taken, 1 a live run has it (its line in $holder), 2 it could not be made
-  local f=$1 try
-  printf '%s %s\n' "$$" "$run_dir" > "$f.$$" || return 2
+  local f=$1 try ln_err="" fb_err="" line=""
+  if ! fb_err=$(printf '%s %s\n' "$$" "$run_dir" > "$f.$$" 2>&1); then
+    echo "ci_local.sh: cannot create the lock staging file $f.$$: $fb_err" >&2
+    return 2
+  fi
   for try in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
-    if ln "$f.$$" "$f" 2> /dev/null; then rm -f "$f.$$"; locks+=("$f"); return 0; fi
-    holder=$(cat "$f" 2> /dev/null)
+    if ln_err=$(ln "$f.$$" "$f" 2>&1); then rm -f "$f.$$"; locks+=("$f"); return 0; fi
+    if [ ! -e "$f" ]; then
+      if fb_err=$({ set -C; printf '%s %s\n' "$$" "$run_dir" > "$f"; } 2>&1); then
+        rm -f "$f.$$"; locks+=("$f"); return 0
+      fi
+    fi
+    holder=""
+    if IFS= read -r line < "$f" 2> /dev/null; then holder=$line; fi
     if [ -n "$holder" ]; then
       if live "${holder%% *}"; then rm -f "$f.$$"; return 1; fi
       # one run at a time removes a dead run's lock, and only if it is still that one: never a lock just taken over
       if mkdir "$f.break" 2> /dev/null; then
-        [ "$(cat "$f" 2> /dev/null)" = "$holder" ] && rm -f "$f"
+        line=""
+        IFS= read -r line < "$f" 2> /dev/null || line=""
+        [ "$line" = "$holder" ] && rm -f "$f"
         rmdir "$f.break"
         continue
       fi
@@ -121,7 +135,11 @@ claim() {  # claim FILE: 0 taken, 1 a live run has it (its line in $holder), 2 i
     sleep 0.1
   done
   rm -f "$f.$$"
-  echo "ci_local.sh: cannot take the lock $f; if no ci_local.sh runs, delete it and $f.break" >&2
+  if [ -e "$f" ]; then
+    echo "ci_local.sh: cannot take the lock $f; if no ci_local.sh runs, delete it and $f.break" >&2
+  else
+    echo "ci_local.sh: cannot create the lock $f (ln: $ln_err${fb_err:+; noclobber: $fb_err})" >&2
+  fi
   return 2
 }
 
@@ -243,8 +261,8 @@ for d in $([ "$debug" = 1 ] && echo lavapipe-captures warp-captures crosscheck-o
   if [ ! -e "$repo/$d" ]; then outputs="$outputs $d"
   elif [ -n "$(git -C "$repo" ls-files -- "$d" | head -n 1)" ]; then
     tracked="$tracked $d"
-    git -C "$repo" diff --name-only -- "$d" | sort > "$st/$d.mod"
-    git -C "$repo" ls-files --others --exclude-standard -- "$d" | sort > "$st/$d.new"
+    git -C "$repo" -c core.quotePath=false diff --name-only -- "$d" | sort > "$st/$d.mod"
+    git -C "$repo" -c core.quotePath=false ls-files --others --exclude-standard -- "$d" | sort > "$st/$d.new"
   fi
 done
 
@@ -300,15 +318,40 @@ for d in $outputs; do
 done
 
 for d in $tracked; do
-  { git -C "$repo" diff --name-only -- "$d" | sort | comm -23 - "$st/$d.mod"; } > "$st/$d.restore"
-  git -C "$repo" ls-files --others --exclude-standard -- "$d" | sort | comm -23 - "$st/$d.new" > "$st/$d.added"
+  { git -C "$repo" -c core.quotePath=false diff --name-only -- "$d" | sort | comm -23 - "$st/$d.mod"; } > "$st/$d.restore"
+  git -C "$repo" -c core.quotePath=false ls-files --others --exclude-standard -- "$d" | sort | comm -23 - "$st/$d.new" > "$st/$d.added"
   mkdir -p "$run_dir/$d"
   while IFS= read -r f; do
     [ -n "$f" ] && [ -f "$repo/$f" ] && mkdir -p "$run_dir/$(dirname "$f")" && cp "$repo/$f" "$run_dir/$f"
   done < <(cat "$st/$d.restore" "$st/$d.added")
-  while IFS= read -r f; do [ -n "$f" ] && git -C "$repo" checkout -- "$f"; done < "$st/$d.restore"
-  while IFS= read -r f; do [ -n "$f" ] && rm -f "$repo/$f"; done < "$st/$d.added"
-  echo "$d: tracked; restored $(wc -l < "$st/$d.restore" | tr -d ' ') rewritten, removed $(wc -l < "$st/$d.added" | tr -d ' ') new; the run's copies: $run_dir/$d"
+  # Batch all rewritten files into one git restore call (w10291: one-by-one checkout took ~10 min for ~465 files
+  # on Windows and ignored missed files); --pathspec-from-file avoids Windows command-line length limits.
+  [ -s "$st/$d.restore" ] && git -C "$repo" restore --worktree --pathspec-from-file="$(native "$st/$d.restore")"
+  if [ -s "$st/$d.added" ]; then
+    while IFS= read -r f; do [ -n "$f" ] && rm -f "$repo/$f"; done < "$st/$d.added"
+  fi
+  # Check git status afterwards; retry once if anything was left dirty, and report any file still changed.
+  { git -C "$repo" -c core.quotePath=false diff --name-only -- "$d" | sort | comm -23 - "$st/$d.mod"; } > "$st/$d.left"
+  git -C "$repo" -c core.quotePath=false ls-files --others --exclude-standard -- "$d" | sort | comm -23 - "$st/$d.new" > "$st/$d.left-new"
+  if [ -s "$st/$d.left" ] || [ -s "$st/$d.left-new" ]; then
+    sleep 0.5
+    [ -s "$st/$d.left" ] && git -C "$repo" restore --worktree --pathspec-from-file="$(native "$st/$d.left")"
+    if [ -s "$st/$d.left-new" ]; then
+      while IFS= read -r f; do [ -n "$f" ] && rm -f "$repo/$f"; done < "$st/$d.left-new"
+    fi
+    { git -C "$repo" -c core.quotePath=false diff --name-only -- "$d" | sort | comm -23 - "$st/$d.mod"; } > "$st/$d.left"
+    git -C "$repo" -c core.quotePath=false ls-files --others --exclude-standard -- "$d" | sort | comm -23 - "$st/$d.new" > "$st/$d.left-new"
+  fi
+  n_restored=$(wc -l < "$st/$d.restore" | tr -d ' ')
+  n_added=$(wc -l < "$st/$d.added" | tr -d ' ')
+  n_left=$(($(wc -l < "$st/$d.left" | tr -d ' ') + $(wc -l < "$st/$d.left-new" | tr -d ' ')))
+  if [ "$n_left" != 0 ]; then
+    echo "$d: tracked; WARNING: $n_left file(s) still dirty after restore retry (attempted $n_restored rewritten, $n_added new); the run's copies: $run_dir/$d"
+    echo "ci_local.sh: WARNING: $d still has $n_left unrestored file(s) after retry:" >&2
+    sed 's/^/  /' "$st/$d.left" "$st/$d.left-new" >&2
+  else
+    echo "$d: tracked; restored $n_restored rewritten, removed $n_added new; the run's copies: $run_dir/$d"
+  fi
 done
 
 [ "$list" = 1 ] && exit 0
