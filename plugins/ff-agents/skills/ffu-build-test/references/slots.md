@@ -4,6 +4,8 @@ Moved whole from ffu-build-test SKILL.md (w8914); the skill's core says when to 
 
 - **A second branch takes a second slot** (`ffu-slot take --branch <b>` again with the other branch; two per worker at
   most, each with its own checkout and target; `ffu-slot --help`, w6204). Never two checkouts in one target.
+- **Why never a build in your temp folder** (w5885): on LothDesktop on 2026-11-25 five workers built in theirs while one
+  Unity worker held a slot all day, and one such target held 15.4 GB (w3330).
 - **Exit 5 is the other exception** (w5870, ff-factory #1315): `ffu-slot take` or `where` refused you because you run
   outside the worker fences. Clone ffu into your own temp folder (`git clone https://github.com/Final-Factory/ffu.git
   "$TMPDIR/ffu"`, `CARGO_TARGET_DIR="$TMPDIR/ffu-target"`, inside ffw) and build there, as the refusal message says. Exit 4

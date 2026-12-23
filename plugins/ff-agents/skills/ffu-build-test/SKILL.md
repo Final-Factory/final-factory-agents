@@ -27,9 +27,7 @@ whole into `references/`; the table at the end says which file to read when.
   says every slot is held or the drive is short (exit 4 since ff-factory w5885; exit 3 before, whose message still said
   "Build in your temp folder this time": ignore that), run `ffu-slot take --wait 9 --branch <yours>` (it looks every
   30 s; keep it under the Bash tool's 10 min), or set a `wake_me` check-in (15 min) and end your turn, then take
-  again. Never a `$TMPDIR/ffu-target`, a clone or a worktree of your own with a cargo build in it: on LothDesktop on
-  2026-11-25 five workers built in their temp folders while one Unity worker held a slot all day, and one such target
-  held 15.4 GB (w3330). A stale holder's slot frees itself: on no open request at once, stopped or waiting after 30 min
+  again. Never a `$TMPDIR/ffu-target`, a clone or a worktree of your own with a cargo build in it. A stale holder's slot frees itself: on no open request at once, stopped or waiting after 30 min
   unused, any holder after 2 h unused, its work saved first on branch `rescue/ffu-slot/<slot>-<holder>-<sha8>`
   (ff-factory docs/ffu-sandboxes.md). A light clone in `$TMPDIR` with no cargo build (to read code, or a `git merge`
   only) is fine: it holds no target. No `ffu-slot` command at all (a machine without w3764) is the one case for a
@@ -68,6 +66,8 @@ cargo test -p <crate> --all-features --locked <the tests your change is about>
 3. **Threading, job order or partitions changed:** crosscheck at 1, 4 and 16 threads here; the gate runs one.
 4. **A full run is `ci_local.sh --why "<reason>"`, the reason also in the PR body** (`Full local run: <why>`; see checks.md).
    One going without a reason: stop it, do 1 and 2.
+5. **A run that holds over 2 GB goes through the memory gate** (w10514):
+   `tools/ci-runners/build_gate.sh --need <peak GB> <test binary> <filter>` (checks.md, Heavy tests).
 
 The rest (the full run, steps by hand, GPU rows, crosscheck, goldens, fuzzing): [references/checks.md](references/checks.md).
 
