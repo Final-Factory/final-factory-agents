@@ -278,12 +278,18 @@ cargo run --release -p ffu-headless -- crosscheck --threads 1,4,16 --golden gold
   fuzz.yml's halves (`FUZZ_SHARD` 1/2 and 2/2, every other target of the list) still ends well inside FFBox's 240-minute
   job watchdog: about 10 min per target there, 13 to 30 for a few (agent_line, replica_file, world), plus a 16 to 21
   min cold build (w4076, run 43584973167). Past it, add a third half rather than raise `timeout-minutes`.
-- **A storm of 0xc0000142 or missing test exes on Windows is load, not your change: rerun narrower before you count
-  it** (w4284, ffu #817). On lothdesktop a full `cargo test --workspace --all-features --no-fail-fast` at default
-  parallelism failed 98 test targets with STATUS_DLL_INIT_FAILED (0xc0000142), none of them real. `-j 4 --
-  --test-threads 6` cleared it, but six targets of untouched crates (ffu-crash, ffu-platform, ffu-render, ffu-testdir)
-  were then "never executed" (os error 2, the exe missing); `cargo test -p <those packages>` passed. Run the workspace
-  at `-j 4 -- --test-threads 6` there, rerun any missing or DLL-init target per package, and say so in the PR evidence.
+- **A storm of 0xc0000142 on Windows means the run's console closed: the programs never ran, so count none as failed** (w10264).
+  Stopping a background Bash task (TaskStop) or its time limit can end the shell and console while the test runner lives on;
+  every program it starts after that exits 0xc0000142 (measured on beast: a stopped task's runner went from 4 processes on its console
+  to 0 and every later child failed; run 23344 lost 368 of 481 programs in its last minute at 2 workers and 70 of 128 GB). Start
+  `ci_local.sh` with `run_in_background` and `timeout: 7200000` (the longest allowed), never stop it while you still want its
+  result, and run the lost programs again after such a storm. On a busy beast the whole run took over 2 h and hit that limit
+  (w10264): there, run `--jobs check` in one background task and `--jobs test` in a second one after it. An ffu checkout with w10264 ends the run by itself, prints `ENVIRONMENT FAULT` and exits 3; that is
+  neither a failed test nor a pass (ffu `docs/testing.md`).
+- **Test exes missing after a storm ("never executed", os error 2): rerun those packages** (w4284, ffu #817). On lothdesktop a
+  full `cargo test --workspace --all-features --no-fail-fast` lost 98 targets to 0xc0000142; `-j 4 -- --test-threads 6`
+  ran without them (whether that run's console had closed was not checked), but six targets of untouched crates were then missing, and
+  `cargo test -p <those packages>` passed. Say so in the PR evidence.
 - **ffu-server's `peers::a_loose_shard_killed_on_a_slow_disk_rewinds_its_clients_and_conserves_cargo` fails under a
   long Windows TMP** (w5187, ffu #981): "crash monitor: specified path is too long" from a worker's
   `V:/ffw/tmp/ffa-<session>` temp folder, not your change. Rerun it alone with a short TMP (`TMP=V:/ffw/tmp/p<N>
