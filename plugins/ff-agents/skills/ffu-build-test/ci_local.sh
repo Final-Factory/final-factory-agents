@@ -4,7 +4,7 @@
 # Run it from an ffu checkout (an ffu slot: `eval "$(ffu-slot take ...)"`), after merging origin/main in, as CI tests a
 # pull request merged into main. It reads .github/workflows/ci.yml at your HEAD (ci_local.py), so the steps cannot
 # drift from CI's; a step key it does not know stops it with exit 2 and names the step. Each step prints one line,
-# PASS, FAIL or SKIP (runner upkeep, with the reason), and logs to $TMPDIR/step-<job>-<NN>-<name>.log; a failed step
+# PASS, FAIL or SKIP (runner upkeep, with the reason), and logs to <run folder>/step-<job>-<NN>-<name>.log; a failed step
 # prints its last lines. Every step runs, after a failure too, so one run names every red. A step that runs past its
 # `timeout-minutes`, else CI_LOCAL_STEP_MINUTES (default 60), is ended and prints TIMEOUT, so no step hangs the run
 # (w4987: a test of tools/ci-runners/postmerge_culprit.py hung for 20 min and more on BEAST). Every step runs with
@@ -14,8 +14,12 @@
 # (w6836), so a Mac runs the Linux ones, its own slow suite (slow-macos) in place of slow-linux, and a step CI runs on
 # Linux only is NOT RUN there. A step (or a job: <job>-00-job) whose `if:` or `${{ }}` reads what a local run has no
 # value for (steps.*, needs.*) prints SKIP with "NOT RUN" and the expression, and the summary counts them. Steps run
-# with RUNNER_TEMP, TMPDIR, TMP and TEMP at $TMPDIR/rt, emptied at each run (TMPDIR must be your own temp folder, not
-# /tmp; one run at a time per TMPDIR), short enough on macOS for the crash monitor's socket path (100 bytes).
+# with RUNNER_TEMP, TMPDIR, TMP and TEMP at $TMPDIR/rt (rt2 to rt9 while other runs hold the earlier ones), emptied at
+# each run (TMPDIR must be your own temp folder, not /tmp), short enough on macOS for the crash monitor's socket path
+# (100 bytes).
+# Runs side by side (w10271): each has its own run folder ($TMPDIR/ci-local-<time>[-N]: plan, scripts, logs) and rt. In
+# one checkout check-release may run beside check, check-oracle or test; two of those three share target/debug and
+# crosscheck-out, and two check-release runs share target/release, so the later run is refused with exit 3.
 # A failed step whose every failed test failed only for what this machine lacks (a GPU adapter, a crash monitor allowed
 # to start: ci_local.py LACKS) prints SKIP with that reason and counts neither as passed nor as failed (w5994: a
 # sandboxed, screen-locked m5). Any other failure in it keeps it FAIL.
@@ -33,7 +37,8 @@
 #   --base B   the base branch (default main)
 #
 # Exit 0 when no step failed (the last line says "every step passed" only when none was SKIPPED for what this machine
-# lacks or NOT RUN), 1 when one failed, 2 when the plan could not be made. Linux, macOS, Git Bash.
+# lacks or NOT RUN), 1 when one failed, 2 when the plan could not be made, 3 when another live run in this checkout holds
+# what these jobs share (nothing ran). Linux, macOS, Git Bash.
 set -uo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -44,7 +49,7 @@ while [ $# -gt 0 ]; do
     --base) extra+=(--base "$2"); shift 2 ;;
     --list) list=1; shift ;;
     --all | --ci-cargo-env) extra+=("$1"); shift ;;
-    -h | --help) sed -n '2,36p' "$0"; exit 0 ;;
+    -h | --help) sed -n '2,41p' "$0"; exit 0 ;;
     -*) echo "ci_local.sh: unknown option $1" >&2; exit 2 ;;
     *)
       if [ -z "$pr" ] && [[ "$1" =~ ^[0-9]+$ ]]; then pr=$1
@@ -76,15 +81,65 @@ case $shown in
     echo "ci_local.sh: set TMPDIR to your own temp folder (FF Factory sets it); it is '${shown:-unset}', and $shown/rt is emptied at each run" >&2
     exit 2 ;;
 esac
-run_dir="$tmp/ci-local-$(date +%Y%m%d-%H%M%S)"
-mkdir -p "$run_dir"
+# One folder per run: a plain mkdir makes it or fails, so two runs started in the same second never share a plan.tsv
+# (w10271: they did, and the run of check and check-oracle ran check-release's steps and printed PASS).
+mkdir -p "$tmp"
+stamp="$tmp/ci-local-$(date +%Y%m%d-%H%M%S)"
+run_dir=$stamp k=1
+until mkdir "$run_dir" 2> /dev/null; do
+  [ -e "$run_dir" ] || { echo "ci_local.sh: cannot make $run_dir" >&2; exit 2; }
+  k=$((k + 1)); run_dir="$stamp-$k"
+done
+
+# Locks (w10271): a file "<pid> <run folder>", hard-linked into place so it appears whole or not at all (neither macOS
+# nor Git Bash has flock). The run's end removes its locks; a killed run's are taken over once its process is gone.
+locks=()
+trap 'for l in ${locks[@]+"${locks[@]}"}; do rm -f "$l"; done' EXIT
+live() {  # is PID still a ci_local run? In doubt (a sandbox may refuse the signal and ps), yes.
+  local err cmd
+  err=$(export LC_ALL=C; kill -0 "$1" 2>&1) || case $err in *"No such process"*) return 1 ;; esac
+  if [ -r "/proc/$1/cmdline" ]; then cmd=$(tr '\0' ' ' < "/proc/$1/cmdline" 2> /dev/null)
+  else cmd=$(ps -p "$1" -o command= 2> /dev/null); fi
+  case $cmd in "" | *ci_local*) return 0 ;; *) return 1 ;; esac  # else the pid was given to another program
+}
+holder=""
+claim() {  # claim FILE: 0 taken, 1 a live run has it (its line in $holder), 2 it could not be made
+  local f=$1 try
+  printf '%s %s\n' "$$" "$run_dir" > "$f.$$" || return 2
+  for try in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+    if ln "$f.$$" "$f" 2> /dev/null; then rm -f "$f.$$"; locks+=("$f"); return 0; fi
+    holder=$(cat "$f" 2> /dev/null)
+    if [ -n "$holder" ]; then
+      if live "${holder%% *}"; then rm -f "$f.$$"; return 1; fi
+      # one run at a time removes a dead run's lock, and only if it is still that one: never a lock just taken over
+      if mkdir "$f.break" 2> /dev/null; then
+        [ "$(cat "$f" 2> /dev/null)" = "$holder" ] && rm -f "$f"
+        rmdir "$f.break"
+        continue
+      fi
+    fi
+    sleep 0.1
+  done
+  rm -f "$f.$$"
+  echo "ci_local.sh: cannot take the lock $f; if no ci_local.sh runs, delete it and $f.break" >&2
+  return 2
+}
+
 # The steps' RUNNER_TEMP and temp folder: short, as check_temp_leaks.sh makes ffu-leak-check.XXXXXX in it and the crash
 # monitor's socket (ffu-crash-<pid>-<ms>.sock, about 36 bytes) must fit in 100 bytes below that; longer, the monitor
 # falls back to /tmp, which a Mac's agent sandbox refuses ("crash monitor: Operation not permitted", w5591, w8364).
+# So not in the run folder: the first of rt, rt2 .. rt9 no live run holds, emptied (a runner empties RUNNER_TEMP at each
+# job): an earlier run's leftovers would fail the leak checks.
 runner_temp="$tmp/rt"
-# emptied at the start of each run (a runner empties RUNNER_TEMP at each job): an earlier run's leftovers would fail the
-# leak checks. Two runs at once in one TMPDIR would empty each other's: run one at a time per temp folder.
-[ "$list" = 1 ] || rm -rf "$runner_temp"
+if [ "$list" = 0 ]; then
+  for k in "" 2 3 4 5 6 7 8 9 none; do
+    [ "$k" = none ] && { echo "ci_local.sh: nine runs are live in $tmp (rt to rt9)" >&2; exit 3; }
+    claim "$tmp/rt$k.lock"; rc=$?
+    [ "$rc" = 2 ] && exit 2
+    [ "$rc" = 0 ] && { runner_temp="$tmp/rt$k"; break; }
+  done
+  rm -rf "$runner_temp"
+fi
 mkdir -p "$runner_temp"
 if [ "$(uname -s)" = Darwin ] && [ "${#runner_temp}" -gt 41 ]; then
   echo "note: $runner_temp is ${#runner_temp} bytes, over the 41 the crash monitor's socket path leaves; its tests may fall back to /tmp" >&2
@@ -144,6 +199,35 @@ args=(plan --repo "$(native "$repo")" --out "$(native "$run_dir")" --runner-temp
 [ -n "$body" ] && args+=(--body-file "$body")
 "$PY" "$here/ci_local.py" "${args[@]}" || exit 2
 
+# What the jobs share in one checkout, whatever TMPDIR its runs have (w10271): check, check-oracle and test build and
+# run target/debug, keep the test times and peaks beside it and write the output folders below; check-release writes
+# only target/release and its base builds, and its probes read binaries there that a second one would rebuild with other
+# features. A job not named here takes both locks.
+debug=0
+if [ "$list" = 0 ]; then
+  echo "ci_local: run folder $run_dir" >&2
+  groups=""
+  while IFS= read -r j; do
+    case $j in
+      check | check-oracle | test) groups="$groups debug" ;;
+      check-release) groups="$groups release" ;;
+      *) groups="$groups debug release" ;;
+    esac
+  done < "$run_dir/jobs"
+  gitdir=$(git -C "$repo" rev-parse --absolute-git-dir) || exit 2
+  for g in debug release; do
+    case " $groups " in *" $g "*) ;; *) continue ;; esac
+    claim "$gitdir/ci-local-$g.lock"; rc=$?
+    [ "$rc" = 2 ] && exit 2
+    if [ "$rc" = 1 ]; then
+      echo "ci_local.sh: REFUSED, nothing ran: another ci_local.sh (pid ${holder%% *}, run folder ${holder#* }) is live in" \
+        "$repo and shares target/$g with these jobs. Wait for it to end, or name all the jobs in one run (--jobs a,b)." >&2
+      exit 3
+    fi
+    [ "$g" = debug ] && debug=1
+  done
+fi
+
 if ! git -C "$repo" merge-base --is-ancestor origin/main HEAD 2> /dev/null; then
   echo "note: HEAD does not hold origin/main; CI tests your PR merged into main, so merge origin/main in first" >&2
 fi
@@ -151,9 +235,11 @@ fi
 # the run move beside the logs after it, so your tree stays clean and `ffu-slot release` is not refused (w8434).
 # A folder git tracks (warp-captures/) already exists, so it stays: after the run its rewritten tracked files are restored
 # and the untracked files the run added are moved to the run folder, so `git status --short` is as it was (w9992).
+# Only a run that holds the debug lock does this: they are its jobs' folders, and a check-release run that ended first
+# would take them from under a live check-oracle (w10271).
 outputs=""; tracked=""
-st="$tmp/pre-status"; mkdir -p "$st"
-for d in lavapipe-captures warp-captures crosscheck-out; do
+st="$run_dir/pre-status"; mkdir -p "$st"
+for d in $([ "$debug" = 1 ] && echo lavapipe-captures warp-captures crosscheck-out); do
   if [ ! -e "$repo/$d" ]; then outputs="$outputs $d"
   elif [ -n "$(git -C "$repo" ls-files -- "$d" | head -n 1)" ]; then
     tracked="$tracked $d"
@@ -179,7 +265,7 @@ while IFS=$'\t' read -r verdict slug third name mins; do
     printf 'RUN   %-52s %s\n' "$slug" "$name"
     continue
   fi
-  log="$tmp/step-$slug.log"
+  log="$run_dir/step-$slug.log"
   start=$(date +%s)
   m=$step_minutes; [ "${mins:--}" != - ] && m=$mins
   if [ -n "$tmo" ]; then
@@ -213,7 +299,7 @@ for d in $outputs; do
   [ -d "$repo/$d" ] && mv "$repo/$d" "$run_dir/" && echo "$d: $run_dir/$d"
 done
 
-for d in $([ "$list" = 0 ] && echo $tracked); do
+for d in $tracked; do
   { git -C "$repo" diff --name-only -- "$d" | sort | comm -23 - "$st/$d.mod"; } > "$st/$d.restore"
   git -C "$repo" ls-files --others --exclude-standard -- "$d" | sort | comm -23 - "$st/$d.new" > "$st/$d.added"
   mkdir -p "$run_dir/$d"
@@ -233,5 +319,5 @@ if [ "$fails" = 0 ]; then
   else echo "ci_local: no step failed$skipped ($n in the plan; scripts in $run_dir)"; fi
   exit 0
 fi
-echo "ci_local: $fails step(s) failed$skipped; logs at $tmp/step-<name>.log, scripts in $run_dir"
+echo "ci_local: $fails step(s) failed$skipped; logs (step-<name>.log) and scripts in $run_dir"
 exit 1

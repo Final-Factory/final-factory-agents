@@ -29,12 +29,30 @@ bash "$FF_SKILLS/ffu-build-test/ci_local.sh" [PR] [BODY_FILE]   # Codex/no FF_SK
   on stderr first; a job of this OS whose `if:` cannot be read is a `NOT RUN` row (`<job>-00-job`).
   ci.yml has no `lint` job since w7943 (its checks are tests in the suites); `--jobs` with a job ci.yml lacks exits 2.
 
-- It prints one `PASS`, `FAIL` or `SKIP` line per step, writes each step's log to `$TMPDIR/step-<job>-<NN>-<name>.log`,
+- It prints one `PASS`, `FAIL` or `SKIP` line per step, writes each step's log to `<run folder>/step-<job>-<NN>-<name>.log`
+  (the run folder, `$TMPDIR/ci-local-<date>-<time>`, prints on stderr at the start; before w10271 the logs were in `$TMPDIR` itself),
   and prints the last 30 lines of every failed step. Every step runs after a failure too, so one run names every red.
   Exit 0 no step failed (only the last line `every step passed` means none was SKIPPED or NOT RUN either), 1 a step
-  failed, 2 no plan (or TMPDIR unset or `/tmp`). On ffu main c919026a on lothdesktop it planned 30 steps, ran 15 and
+  failed, 2 no plan (or TMPDIR unset or `/tmp`), 3 refused beside a live run (nothing ran; next item). On ffu main c919026a on lothdesktop it planned 30 steps, ran 15 and
   all passed in about 25 min with a warm slot target: clippy 26 s, the test build 269 s, `cargo test --workspace` 994 s,
   the lavapipe step 189 s (measured, w4917).
+- **Two runs at once** (w10271: two runs started in the same second shared a run folder, and the one for `check` and
+  `check-oracle` ran `check-release`'s steps and printed only PASS). Each run now has its own run folder (plan, scripts,
+  logs) and its own runner temp folder (`rt`, or `rt2` to `rt9` while others are held). What two runs in **one checkout**
+  still share decides, whatever `TMPDIR` each has (read from ci.yml and its scripts on ffu main, 2026-12-22):
+
+  | Jobs | Share | Side by side in one checkout |
+  |---|---|---|
+  | `check-release` beside `check`, `check-oracle` or `test` | nothing they write (`target/release`, `target/compat-base`, `deploy-base`, `sim-switch-b` against `target/debug`) | yes |
+  | any two of `check`, `check-oracle`, `test`, or one of them twice | `target/debug`, `ffu-test-times.json` and `ffu-test-mem.json` beside it, `crosscheck-out/` (emptied by a run's step, moved away at a run's end), the capture folders | refused, exit 3 |
+  | `check-release` twice | `target/release/ffu`, rebuilt with and without `agent-api` while the other run probes it | refused, exit 3 |
+  | any other job (`gate`, `release`, ...) | not worked out, so it counts as both | refused beside any run |
+
+  To run `check` and `check-oracle`, name both in one run (`--jobs check,check-oracle`): it runs them in turn, each with
+  its own results. The default run has all of main's batch, so nothing runs beside it. Runs in different checkouts (two
+  ffu slots, each with its own target) never refuse each other. `--list` takes no lock. The locks are
+  `ci-local-debug.lock` and `ci-local-release.lock` in the checkout's git dir and `$TMPDIR/rt<N>.lock`; a killed run's
+  are taken over by the next run once its process is gone (its cargo may outlive it: end that first).
 - It skips only runner upkeep, each with its reason on the `SKIP` line: PATH setup and non-bash temp setup (a bash
   step that writes `TMPDIR` to `$GITHUB_ENV` runs, harmlessly, as the key is kept out), `actions/*`, `rustup
   toolchain install`, `keep_target.sh`, `runner_health.sh`; and on Windows and macOS `sweep_target_test.sh` (`--all`
@@ -82,13 +100,13 @@ bash "$FF_SKILLS/ffu-build-test/ci_local.sh" [PR] [BODY_FILE]   # Codex/no FF_SK
 - **Drift stops it**: a step key it does not expect, or a job `--jobs` names that ci.yml lacks, ends the plan with
   exit 2 naming it. A shell other than bash is a `NOT RUN` skip, and on Windows a step with no `shell:` (job or
   workflow `defaults` included) runs in pwsh on GitHub, so it is one too.
-- **Temp folder** (w8415): every step's `TMPDIR` (and on Windows `TMP`/`TEMP`) is `$TMPDIR/rt`, as CI points them at
+- **Temp folder** (w8415): every step's `TMPDIR` (and on Windows `TMP`/`TEMP`) is `$TMPDIR/rt` (`rt2` to `rt9` beside live runs), as CI points them at
   `runner.temp`. It is short on purpose: the crash monitor's socket path must fit in 100 bytes (`ffu-crash`
   `SOCKET_PATH_ROOM`) and falls back to `/tmp` otherwise, which a Mac worker's sandbox refuses ("crash monitor:
   Operation not permitted", every crash-monitor test, w8364). The script warns on macOS when `$TMPDIR/rt` passes 41
   bytes; then export a shorter `TMPDIR` under your worker root before running it. `RUNNER_TOOL_CACHE` is
-  `$TMPDIR/tool-cache` unless set (`$TMPDIR/rt` is emptied at the start of each run, so run one `ci_local.sh` at a
-  time per `TMPDIR`; an unset `TMPDIR` or `/tmp` exits 2): `pg_cluster.sh` unpacks PostgreSQL there once, not into the step's temp folder,
+  `$TMPDIR/tool-cache` unless set, shared by all runs (`pg_cluster.sh` moves its unpacked copy into place whole). A run
+  empties its own `rt` at its start (an unset `TMPDIR` or `/tmp` exits 2): `pg_cluster.sh` unpacks PostgreSQL there once, not into the step's temp folder,
   where `check_temp_leaks.sh` failed check's Postgres step for the leftover `ffu-ci` folder (w8415, m3).
 - Local differences, each kept small on purpose: `git fetch --depth=1` runs without `--depth` (it would make the shared
   clone behind an ffu slot shallow); `--target-dir target` becomes your `CARGO_TARGET_DIR`; the workflow's
@@ -290,7 +308,7 @@ cargo run --release -p ffu-headless -- crosscheck --threads 1,4,16 --golden gold
 - A new test that takes a GPU adapter passes a plain `cargo test` and fails the parallel run under `FFU_FORBID_GPU`
   (its rerun alone too) until `tools/ci-runners/test_suites.txt` lists it in `gpu-fast`; then run
   `python3 tools/ci-runners/test_suites.py check` (w9048 and w9145 both hit it; references/ci-runners.md). A failed
-  step's whole log is `$TMPDIR/step-<step>.log`: grep it for `panicked`.
+  step's whole log is `<run folder>/step-<step>.log`: grep it for `panicked`.
 - `ci_local.sh` leaves `git status --short` as it found it (w9992): an output folder git tracks (`warp-captures/`) has its
   rewritten tracked files restored and the untracked files the run added removed afterwards, the run's copies kept in
   `<run folder>/<dir>`; files that were already modified or untracked before the run stay. Before this fix a run left
