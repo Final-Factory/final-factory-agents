@@ -61,7 +61,7 @@ cargo fmt --all --check
 cargo clippy -p <each crate you changed> --all-targets --all-features --locked -- -D warnings
 cargo test -p ffu-lint --test it repo::
 cargo test -p <crate> --all-features --locked <the tests your change is about>
-python3 tools/ci-runners/gate_select.py --base origin/main  # the gate runs these: do not repeat
+python3 tools/ci-runners/gate_select.py --base origin/main  # the gate runs these
 ```
 
 1. **Push and open the PR at once.** Run rule 2's tests while CI runs, then `ffu-slot release`.
