@@ -91,8 +91,11 @@ until mkdir "$run_dir" 2> /dev/null; do
   k=$((k + 1)); run_dir="$stamp-$k"
 done
 
-# Locks (w10271): a file "<pid> <run folder>", hard-linked into place so it appears whole or not at all (neither macOS
-# nor Git Bash has flock). The run's end removes its locks; a killed run's are taken over once its process is gone.
+# Locks (w10271, w10290): a file "<pid> <run folder>", hard-linked into place so it appears whole or not at all
+# (neither macOS nor Git Bash has flock). Where `ln` fails (e.g. Git Bash on Windows ReFS Dev Drives returns
+# Permission denied), fall back to an exclusive create (`set -C`, O_CREAT|O_EXCL) and only accept a complete
+# newline-terminated line when reading so a racing reader never acts on an empty or half-written lock. The run's end
+# removes its locks; a killed run's are taken over once its process is gone.
 locks=()
 trap 'for l in ${locks[@]+"${locks[@]}"}; do rm -f "$l"; done' EXIT
 live() {  # is PID still a ci_local run? In doubt (a sandbox may refuse the signal and ps), yes.
@@ -104,16 +107,27 @@ live() {  # is PID still a ci_local run? In doubt (a sandbox may refuse the sign
 }
 holder=""
 claim() {  # claim FILE: 0 taken, 1 a live run has it (its line in $holder), 2 it could not be made
-  local f=$1 try
-  printf '%s %s\n' "$$" "$run_dir" > "$f.$$" || return 2
+  local f=$1 try ln_err="" fb_err="" line=""
+  if ! fb_err=$(printf '%s %s\n' "$$" "$run_dir" > "$f.$$" 2>&1); then
+    echo "ci_local.sh: cannot create the lock staging file $f.$$: $fb_err" >&2
+    return 2
+  fi
   for try in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
-    if ln "$f.$$" "$f" 2> /dev/null; then rm -f "$f.$$"; locks+=("$f"); return 0; fi
-    holder=$(cat "$f" 2> /dev/null)
+    if ln_err=$(ln "$f.$$" "$f" 2>&1); then rm -f "$f.$$"; locks+=("$f"); return 0; fi
+    if [ ! -e "$f" ]; then
+      if fb_err=$({ set -C; printf '%s %s\n' "$$" "$run_dir" > "$f"; } 2>&1); then
+        rm -f "$f.$$"; locks+=("$f"); return 0
+      fi
+    fi
+    holder=""
+    if IFS= read -r line < "$f" 2> /dev/null; then holder=$line; fi
     if [ -n "$holder" ]; then
       if live "${holder%% *}"; then rm -f "$f.$$"; return 1; fi
       # one run at a time removes a dead run's lock, and only if it is still that one: never a lock just taken over
       if mkdir "$f.break" 2> /dev/null; then
-        [ "$(cat "$f" 2> /dev/null)" = "$holder" ] && rm -f "$f"
+        line=""
+        IFS= read -r line < "$f" 2> /dev/null || line=""
+        [ "$line" = "$holder" ] && rm -f "$f"
         rmdir "$f.break"
         continue
       fi
@@ -121,7 +135,11 @@ claim() {  # claim FILE: 0 taken, 1 a live run has it (its line in $holder), 2 i
     sleep 0.1
   done
   rm -f "$f.$$"
-  echo "ci_local.sh: cannot take the lock $f; if no ci_local.sh runs, delete it and $f.break" >&2
+  if [ -e "$f" ]; then
+    echo "ci_local.sh: cannot take the lock $f; if no ci_local.sh runs, delete it and $f.break" >&2
+  else
+    echo "ci_local.sh: cannot create the lock $f (ln: $ln_err${fb_err:+; noclobber: $fb_err})" >&2
+  fi
   return 2
 }
 
