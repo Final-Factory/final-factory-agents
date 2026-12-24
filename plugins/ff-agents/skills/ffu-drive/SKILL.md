@@ -20,13 +20,9 @@ A sector starts from `--start factory:N[:seed]` (a generated factory of about N 
 (Stingers flying at Gatling Turrets) or a `file.snap` a run saved. Every `ffu-headless` command ends with one JSON line
 on stdout: read that line, not stderr, unless it fails.
 
-`combat:N` and `ambush` are fights in a **world** of one station, since only a world's map cells hold fighting (w10978,
-ffu #3395; from 2026-12-23, ffu #3107, until then they ran with no enemies). `combat:N` keeps at most about N Stingers
-alive, from eight spawners 12 tiles outside a square ring of at least 4 Gatling Turrets, which fire and kill (measured:
-`combat:8`, 600 ticks: 4 turrets, 274 shots, 5 deaths). `run`, `serve`, `settle`, `heavy`, `ffu-server --start` and the
-`ffu` window take both. One-sector commands (`phases`, `inspect`) refuse them and name what works; time combat alone with
-`phases --camps stinger|trident:N`. On a fight, `run` does not take `--ops`, `--hashes`, `--record`, `--fault` or the
-rate-mode flags. Read `ops_rejected` in the last line: anything but 0 means the start is not what it says.
+`combat:N` and `ambush` are **worlds** of one station (ffu #3395); `combat:N` camps 12 tiles outside a ring of 4+ turrets
+that fire. `phases` and `inspect` refuse them (time combat with `phases --camps`), and `run` takes no `--ops`,
+`--hashes`, `--record`, `--fault` or rate flags there. `ops_rejected` not 0: the start is not what it says.
 
 ## Headless: run, inspect, measure
 
@@ -35,7 +31,7 @@ $B/ffu-headless run --start factory:20000:1 --ticks 256 --timings t.csv      # m
 $B/ffu-headless run --start factory:2000:1 --ticks 600 --save end.snap       # a snapshot to start from later
 $B/ffu-headless inspect --start factory:2000:1 --ticks 200 --stalled 3       # stalled buildings and why
 $B/ffu-headless inspect --start end.snap --at 64,2                            # one building
-$B/ffu-headless phases --start factory:2000:1 --ticks 600                    # µs per tick phase; combat: --camps stinger:400
+$B/ffu-headless phases --camps stinger:400 --ticks 600           # µs per tick phase
 ```
 
 `--threads N` runs the parallel phases on N threads (no thread count changes a hash). `--rate-mode [--doze-at T0]
