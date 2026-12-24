@@ -7,7 +7,8 @@ Moved whole from ffu-build-test SKILL.md (w8914); the skill's core says when to 
 - **Resolve a merge conflict in your ffu slot, not in a partial clone** (w7809): a `--filter=blob:none` clone in
   `$TMPDIR` cannot be fetched from ("lazy fetching disabled ... could not fetch ... from promisor remote"), so its
   merge commit never reaches the slot. Take the slot (`ffu-slot take --wait 9`), merge there, check, `ff-pr push`.
-  Where no slot is free and you merge in a partial clone anyway, check `git log -1` and `git diff --stat origin/main`
+  No slot free: wait asleep for one (SKILL.md, section 1), since a resolved conflict is code nothing has compiled.
+  After a clean merge in a partial clone, check `git log -1` and `git diff --stat origin/main`
   before the push (w7936): a promisor fetch error ("not our ref") left the merge undone, and the push sent the old head.
 - **A PR run cancelled in `select` with every other job skipped may have been cancelled on purpose** (w7809,
   2026-12-03: lothsahn had queued feature-PR runs cancelled so the CI queue fixes ffu #1605 to #1607 got runners

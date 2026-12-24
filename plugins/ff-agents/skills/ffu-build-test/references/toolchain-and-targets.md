@@ -17,7 +17,7 @@ Moved whole from ffu-build-test SKILL.md (w8914); the skill's core says when to 
   ```sh
   export RUSTUP_HOME=V:/ffw/tools/rustup CARGO_HOME=V:/ffw/tools/cargo
   export PATH=/v/ffw/tools/cargo/bin:/v/ffw/tools/cmake-4.4.5-windows-x86_64/bin:$PATH
-  # CARGO_TARGET_DIR is your slot's (ffu-slot where); no slot free: wait for one (above), never "$TMPDIR/ffu-target"
+  # CARGO_TARGET_DIR is your slot's (ffu-slot where); no slot free: wait asleep for one (SKILL.md, section 1), never "$TMPDIR/ffu-target"
   ```
 
   `ffu-client` (the `ffu` binary) builds SDL3 from source and needs cmake on PATH: without it the build stops with
@@ -57,7 +57,7 @@ Moved whole from ffu-build-test SKILL.md (w8914); the skill's core says when to 
   the slot, `git checkout <main sha>` there, build and run, then check your branch out again: one checkout, one target,
   both builds stay warm, and the slot's stale-unit sweep keeps both while either is recent. Since ff-factory #973 the
   guard refuses `CARGO_TARGET_DIR`/`--target-dir` into your temp folder while you hold a slot, and the clean-up takes
-  such a target (cap 0). With no slot free, wait for one (w5885, above); `$TMPDIR/ffu-target` is only for a machine
+  such a target (cap 0). With no slot free, wait asleep for one (SKILL.md, section 1); `$TMPDIR/ffu-target` is only for a machine
   with no `ffu-slot` command at all.
 - **On a machine with no `ffu-slot` command, give a second checkout its own target** (w3480): a `main` worktree for the RED run and your branch
   must not share one `CARGO_TARGET_DIR`. After building main's tests there, `cargo test` on the branch ran main's stale
@@ -79,10 +79,10 @@ Moved whole from ffu-build-test SKILL.md (w8914); the skill's core says when to 
   while fresh targets were 3.3 to 3.6 GB (measured 2026-11-07). Count the copies with
   `ls target/debug/deps | sed -E 's/-[0-9a-f]{16}.*//' | sort | uniq -c | sort -rn | head`; when no cargo of yours
   runs, `rm -rf "$TMPDIR/ffu-target/debug/incremental"` is rebuildable and frees most of it.
-- **Never delete an ffu slot's checkout or target, and `ffu-slot release` once your work is pushed** (w3764): the target
+- **Never delete an ffu slot's checkout or target, and run `ffu-slot release`, as its own command, once your work is pushed** (w3764): the target
   is the next worker's warm build; FF Factory's clean-up caps it at 16 GB (incremental first) and drops a slot's target
-  after 7 days unheld (rule `ffu-slot-target`, ff-factory docs/ffu-sandboxes.md). A slot with uncommitted or unpushed
-  work stays yours while you are stopped. sccache: biscuit slots use it (w8705, above); BEAST slots do not (0 Rust cache hits, measured, w3764).
+  after 7 days unheld (rule `ffu-slot-target`, ff-factory docs/ffu-sandboxes.md). When a held slot is
+  freed, and where its unpushed work goes: [slots.md](slots.md). sccache: biscuit slots use it (w8705, above); BEAST slots do not (0 Rust cache hits, measured, w3764).
 - **Delete your temp-folder targets and clones before DONE** (Ben, 2026-11-08, w3686: "Please address this problem with a harness
   update so you're cleaning up after yourself"). On 2026-11-08, cargo targets were 19% of the 102.6 GB in V:\ffw\tmp
   (measured). Once your PR is merged, or before a long wait you will not build through, run

@@ -22,16 +22,16 @@ whole into `references/`; the table at the end says which file to read when.
   every slot. A new branch is made from `origin/main`; a branch another slot has comes detached at its tip (push with
   `git push origin HEAD:<branch>`). Branch from `main` (ffu's trunk is `main`, not `master`). Commit as
   `Final Factory <481770+bryding@users.noreply.github.com>`.
-- **No free slot: wait for one; never build ffu anywhere else** (w5885, lothsahn: "Update instructions so workers block
-  on those slots instead of doing builds in temp directories to workaround and causing space issues"). When `take`
-  says every slot is held or the drive is short (exit 4 since ff-factory w5885; exit 3 before, whose message still said
-  "Build in your temp folder this time": ignore that), run `ffu-slot take --wait 9 --branch <yours>` (it looks every
-  30 s; keep it under the Bash tool's 10 min), or set a `wake_me` check-in (15 min) and end your turn, then take
-  again. Never a `$TMPDIR/ffu-target`, a clone or a worktree of your own with a cargo build in it. A stale holder's slot frees itself: on no open request at once, stopped or waiting after 30 min
-  unused, any holder after 2 h unused, its work saved first on branch `rescue/ffu-slot/<slot>-<holder>-<sha8>`
-  (ff-factory docs/ffu-sandboxes.md). A light clone in `$TMPDIR` with no cargo build (to read code, or a `git merge`
-  only) is fine: it holds no target. No `ffu-slot` command at all (a machine without w3764) is the one case for a
-  clone of your own in `$TMPDIR`.
+- **No free slot (`take` exits 4): wait asleep in line; never build ffu anywhere else** (w5885, w10898). Call
+  `mcp__machine__blocked_on` with `ffu_slot: true`, alone (other waits beside it are refused), and end your turn: you
+  keep your place while you sleep, where on a timer a freed slot goes to a worker behind you. FF Factory resumes you when
+  a slot is set aside for you, for 10 minutes, so your first command then is
+  `eval "$(ffu-slot take --wait 9 --branch <your branch>)"`; on exit 4 again, wait the same way. Meanwhile push no ffu
+  code that was never compiled: a plain error costs a whole CI run. No cargo build in `$TMPDIR` or a clone of your own:
+  its target fills the disk. A light clone there to read code or for a clean `git merge` is fine. Only a machine with no
+  `ffu-slot` command, or exit 5 ([references/slots.md](references/slots.md)), builds in a clone in `$TMPDIR`.
+- **Work pushed: run `ffu-slot release` as a command of its own, before any clean-up** (w10898): a refused delete beside
+  it stops the release too, and the slot stays held. When an unreleased slot is freed: references/slots.md.
 - **Take the slot only from a `take` or `where` that just succeeded; the fence refuses the rest** (w5920; the stories
   behind it, w2895, w3962, w5476, w5656, w5681, w6256, w7626, w7916 and w8372, are in
   [references/slots.md](references/slots.md)). Start every shell call with `eval "$(ffu-slot where)"`, and after any
@@ -60,7 +60,7 @@ bash "$FF_SKILLS/ffu-build-test/ci_local.sh"   # fmt, clippy and lint of the cha
 cargo test -p <crate> --all-features --locked <the tests your change is about>
 ```
 
-1. **Push and open the PR at once.** Run rule 2's tests while CI runs, then `ffu-slot release`.
+1. **Push and open the PR at once.** Run rule 2's tests while CI runs, then `ffu-slot release`, as its own command.
 2. **A slow or GPU test that covers your code and is not in the gate's `extra_tests` runs once, by name, before the merge**
    ("Slow tests by the code you change", [references/checks.md](references/checks.md)); put its result in the PR body.
 3. **Threading, job order or partitions changed:** crosscheck at 1, 4 and 16 threads here; the gate runs one.

@@ -3,27 +3,34 @@
 Moved whole from ffu-build-test SKILL.md (w8914); the skill's core says when to read this file. The rules here bind as they did there.
 
 - **A second branch takes a second slot** (`ffu-slot take --branch <b>` again with the other branch; two per worker at
-  most, each with its own checkout and target; `ffu-slot --help`, w6204). Never two checkouts in one target.
+  most, each with its own checkout and target; `ffu-slot --help`, w6204). Never two checkouts in one target. While you hold a slot, `blocked_on` with `ffu_slot: true`
+  is refused: with no second slot free, push the first branch, run `ffu-slot release`, then take for the other.
 - **Why never a build in your temp folder** (w5885): on LothDesktop on 2026-11-25 five workers built in theirs while one
   Unity worker held a slot all day, and one such target held 15.4 GB (w3330).
 - **Exit 5 is the other exception** (w5870, ff-factory #1315): `ffu-slot take` or `where` refused you because you run
   outside the worker fences. Clone ffu into your own temp folder (`git clone https://github.com/Final-Factory/ffu.git
   "$TMPDIR/ffu"`, `CARGO_TARGET_DIR="$TMPDIR/ffu-target"`, inside ffw) and build there, as the refusal message says. Exit 4
   still means wait for a free slot.
-- **A wait loop for a slot tests the exit code, and keeps asking** (w8704, 2026-12-06, lothdesktop). `ffu-slot where`
-  and a failed `ffu-slot take` print `false` on stdout, so `[ -n "$(ffu-slot take ...)" ]` or `[ -n "$(ffu-slot where)" ]`
-  says "taken" with no slot held (it did twice). Write `ffu-slot take --wait 9 --branch <b> >/dev/null 2>&1; if ffu-slot
-  where >/dev/null 2>&1; then ...`. Your place in the line holds only while you ask: during a 15 min `wake_me` check-in
-  the freed slot went to the worker behind (ffbcb182). With several waiters, loop `take --wait 9` in one background
-  command (`timeout` 7200000) and read the slot with `ffu-slot where` when it ends.
+- **Test a take by its exit code, not its output** (w8704, 2026-12-06, lothdesktop). `ffu-slot where` and a failed
+  `ffu-slot take` print `false` on stdout, so `[ -n "$(ffu-slot take ...)" ]` or `[ -n "$(ffu-slot where)" ]` says
+  "taken" with no slot held (it did twice). In a script write `ffu-slot take --wait 9 --branch <b> >/dev/null 2>&1; if
+  ffu-slot where >/dev/null 2>&1; then ...`. On exit 4 wait with `blocked_on` and `ffu_slot: true` (SKILL.md, section 1),
+  not in a loop or on a timer: it keeps your place while you sleep.
 - **Other slots' cargo builds run beside your exclusive bench ticket** (w8704): 3 cargo and 6 to 9 rustc processes were
   sampled during its ffu-sim-only rounds, and one of five equal rounds took 550 s against 295 to 367 s. In a cargo
   timing leg, sample `tasklist` (cargo, rustc, players) every 15 s per round, run an extra round, and report the counts.
   After leg edits in a dev build, a release "no-op" run first rebuilds the edited crates: run it twice.
-- **Your slot may be given away while you wait** (w5885): stopped or waiting past 30 min unused, it goes to the next
-  worker that needs one. Your work is never lost: your next `take` says `your slot slotN went to another worker ...;
-  your work there is on branch rescue/ffu-slot/...` (pushed to origin). Take a slot again and merge that branch, or
-  check it out. Release your slot with `ffu-slot release` as soon as your work is pushed and you wait on CI.
+- **When a slot you did not release is freed** (ff-factory `machine/ffuSlots.ts`, docs/ffu-sandboxes.md). Never while a
+  process of a running holder uses it; "unused" counts from the last take, git write, build or run in it:
+  - holder on no open request: at once;
+  - turn over, waiting only on CI, everything pushed: after 2 min unused, at the daemon's next look (every 2 min);
+  - stopped, or its requests all wait: after 5 min unused (stopped with everything pushed: at once). One stopped on a `wake_me` check-in with its request open keeps
+    it while nobody else needs a slot;
+  - running on a working request: after 2 h unused, or 25 min when others are in line and no slot can be had.
+
+  Your work is never lost: unpushed work is saved first, and your next `take` says `your slot slotN went to another
+  worker ...; your work there is on branch rescue/ffu-slot/...` (pushed to origin). Take a slot again and merge that
+  branch, or check it out.
 - **`eval "$(ffu-slot where)"` resets `TMPDIR` to `/tmp` in Git Bash** (w5259): re-export your own temp folder after it
   (`export TMPDIR=/v/ffw/tmp/ffa-<session>`), or stills, logs and scratch land in `/tmp`, which is not yours.
 - **Never `cd` into a slot path you remember; take it from `ffu-slot where`** (w2895, 2026-11-25): after a context
