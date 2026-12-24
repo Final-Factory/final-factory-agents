@@ -20,9 +20,9 @@ A sector starts from `--start factory:N[:seed]` (a generated factory of about N 
 (Stingers flying at Gatling Turrets) or a `file.snap` a run saved. Every `ffu-headless` command ends with one JSON line
 on stdout: read that line, not stderr, unless it fails.
 
-`combat:N`'s Stingers stay round their camps (spawners 4 tiles in from each edge and corner); they do not fly to the
-centre, whatever `scenario.rs`'s doc says. A turret at the centre never fires; one 8 tiles from a spawner fights
-(measured, w2895 FP.22: combat:8 seed 3, a turret at (64,12) from tick 136 had 51 kills by tick 2403).
+`combat:N` and `ambush` are **worlds** of one station (ffu #3395); `combat:N` camps 12 tiles outside a ring of 4+ turrets
+that fire. `phases` and `inspect` refuse them (time combat with `phases --camps`), and `run` takes no `--ops`,
+`--hashes`, `--record`, `--fault` or rate flags there. `ops_rejected` not 0: the start is not what it says.
 
 ## Headless: run, inspect, measure
 
@@ -31,7 +31,7 @@ $B/ffu-headless run --start factory:20000:1 --ticks 256 --timings t.csv      # m
 $B/ffu-headless run --start factory:2000:1 --ticks 600 --save end.snap       # a snapshot to start from later
 $B/ffu-headless inspect --start factory:2000:1 --ticks 200 --stalled 3       # stalled buildings and why
 $B/ffu-headless inspect --start end.snap --at 64,2                            # one building
-$B/ffu-headless phases --start combat:400:1 --ticks 600                      # µs per tick phase
+$B/ffu-headless phases --camps stinger:400 --ticks 600           # µs per tick phase
 ```
 
 `--threads N` runs the parallel phases on N threads (no thread count changes a hash). `--rate-mode [--doze-at T0]
