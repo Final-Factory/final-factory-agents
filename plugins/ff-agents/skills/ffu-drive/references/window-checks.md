@@ -73,7 +73,7 @@ w9907, ffu #2816, lothdesktop, measured:
 
 ## Filming an ffu window on LothDesktop (w9880)
 
-**LothDesktop's worker sandboxes cannot film an `ffu` window** (w9880, 2026-12-19, all measured). `gfxcapture` was
+**LothDesktop's worker sandboxes cannot capture an `ffu` window off the desktop** (a client's own `--clip` works: below) (w9880, 2026-12-19, all measured). `gfxcapture` was
 refused with 0x80070005 because the worker is fenced at Low integrity. `ddagrab` answered "Desktop duplication access
 denied" while the monitor slept (Win32_DesktopMonitor Availability 8), and `SetThreadExecutionState` plus a mouse
 nudge did not wake it. `gdigrab` recorded 112 s of black. The game cannot film a scripted run itself either:
@@ -81,3 +81,17 @@ ffu-client refuses `--clip` with `--ui-script` outside `--world` (`crates/ffu-cl
 Record a 3 s `record_clip.py --pid` test of any window BEFORE you build. If it gives no real frames, hand the filming
 to m5, which allows non-timing work. w9986 filmed it there and read the bar's fill from its pixels on every frame,
 because `watch_video` locked onto a cinematic's flash and not the bar.
+
+### What does film there: a client that renders its own clip, and a second one that clicks (w10237, 2026-12-24)
+
+Only capturing the desktop fails. `ffu --connect` with `--world --clip` renders and encodes the frames itself, so a
+worker on LothDesktop filmed a scripted change at 60 fps (measured). `--clip` refuses `--ui-script` outside `--world`,
+so split the job over one server:
+
+1. `ffu-server --dir <new folder> --start world:ride --listen 127.0.0.1:<port>`
+2. The camera: `ffu --connect 127.0.0.1:<port> --world --clip out.mp4 --fps 60 --seconds 40 --view 56,6,14 --size 1920x1080`
+3. The hands: `ffu --connect 127.0.0.1:<port> --station 1 --hauler 1 --route --headless-window --ui-script take.ffs`
+
+Start the script with `expect #route.status text~"In transit to Salt Flat" timeout 60s`, so a before and an after act at
+the same moment. Film while no cargo build runs: takes made during one played unevenly, in flights nobody touched
+too, and the takes after it ended were even (measured; the load as cause is a guess).
