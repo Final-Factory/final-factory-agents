@@ -23,16 +23,15 @@ whole into `references/`; the table at the end says which file to read when.
   `git push origin HEAD:<branch>`). Branch from `main` (ffu's trunk is `main`, not `master`). Commit as
   `Final Factory <481770+bryding@users.noreply.github.com>`.
 - **No free slot (`take` exits 4): wait asleep in line; never build ffu anywhere else** (w5885, w10898). Call
-  `mcp__machine__blocked_on` with `ffu_slot: true` and `what`, no other wait beside it (it is refused), and end your turn:
-  you keep your place in line while you sleep; on a timer, a slot that frees goes to a worker behind you. FF Factory
-  resumes you when a slot is set aside for you, for 10 minutes, so your first command then is
-  `eval "$(ffu-slot take --wait 9 --branch <your branch>)"`; on exit 4 again, wait the same way. Meanwhile push no ffu code that was never compiled: CI would be its first compile, and a plain error
-  costs a whole run. No cargo build in `$TMPDIR` or a clone or worktree of your own: those targets fill the disk. A light
-  clone there with no cargo build (to read code, or a clean `git merge`) is fine. Only a machine with no `ffu-slot`
-  command, or exit 5 ([references/slots.md](references/slots.md)), builds in a clone in `$TMPDIR`.
-- **Work pushed: run `ffu-slot release` as a command of its own, before any clean-up** (w10898): a refused delete in the
-  same command stops the release too, and the slot stays held. When an unreleased slot is freed:
-  [references/slots.md](references/slots.md).
+  `mcp__machine__blocked_on` with `ffu_slot: true`, alone (other waits beside it are refused), and end your turn: you
+  keep your place while you sleep, where on a timer a freed slot goes to a worker behind you. FF Factory resumes you when
+  a slot is set aside for you, for 10 minutes, so your first command then is
+  `eval "$(ffu-slot take --wait 9 --branch <your branch>)"`; on exit 4 again, wait the same way. Meanwhile push no ffu
+  code that was never compiled: a plain error costs a whole CI run. No cargo build in `$TMPDIR` or a clone of your own:
+  its target fills the disk. A light clone there to read code or for a clean `git merge` is fine. Only a machine with no
+  `ffu-slot` command, or exit 5 ([references/slots.md](references/slots.md)), builds in a clone in `$TMPDIR`.
+- **Work pushed: run `ffu-slot release` as a command of its own, before any clean-up** (w10898): a refused delete beside
+  it stops the release too, and the slot stays held. When an unreleased slot is freed: references/slots.md.
 - **Take the slot only from a `take` or `where` that just succeeded; the fence refuses the rest** (w5920; the stories
   behind it, w2895, w3962, w5476, w5656, w5681, w6256, w7626, w7916 and w8372, are in
   [references/slots.md](references/slots.md)). Start every shell call with `eval "$(ffu-slot where)"`, and after any
