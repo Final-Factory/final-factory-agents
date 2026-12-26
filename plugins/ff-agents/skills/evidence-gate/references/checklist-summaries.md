@@ -17,8 +17,8 @@ Moved whole from evidence-gate SKILL.md (w8914); the skill's core says when to r
   your tool list, ToolSearch before a deferred tool (Monitor, TaskStop), no prefix on a built-in, an Edit's old_string
   copied from a fresh Read, a schema error's field fixed to its stated limit; and any shell call that pushes or merges
   fails closed in the wrong checkout (an unpiped slot `eval`, `cd "${FFU_DIR:?no ffu slot}"`, w7916).
-- [Decision cards](../checklists/card.md) (w7369): before `ask_person`, `waiting_on_person` or a relayed `[needs you]`: what
-  the request is and why now, in plain words in `about`; what each answer does; readable from the card alone.
+- [Decision cards](../checklists/card.md) (w7369): before `ask_person`, `waiting_on_person` or a relayed `[needs you]`: whether
+  the card should exist at all (w11569), what the request is and why now, in plain words in `about`; what each answer does; readable from the card alone.
 - [Visual changes](../checklists/visual.md)
 - [UI changes](../checklists/ui.md): screens, panels, tabs, HUD, layouts: a late-game save, every
   sub-view, the whole content, the classic look side by side, a real-rate clip, one written line
