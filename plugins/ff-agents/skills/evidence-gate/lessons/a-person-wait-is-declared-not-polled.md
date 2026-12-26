@@ -35,10 +35,8 @@ to run installers.  Update your instructions.  Stop doing that.  When we say upd
 including installers if necessary". Ben, 2026-10-10 (w935, from w934, where worker b384063a found Unity open on his m5
 main clone and stopped with "What Ben needs to do: close Unity... then tell me", git commands included): "Dude, why are
 you telling me to close Unity? You can close Unity. There's tons of instructions on how to manage Unity instances. I
-can't believe I'm still having to tell you this. The workers are opening and closing and doing whatever they want with
-Unity all the time, so I'm sure they can handle it." A tool's refusal ("its sandbox count comes from its installer")
-points at the step to send, not at a question. The dispatcher hands the step to the requester's orchestrator in a
-`decide_work` note; an orchestrator calls the tool in any turn. Only then declare the wait, below.
+can't believe I'm still having to tell you this." The dispatcher hands such a
+step to the requester's orchestrator in a `decide_work` note. Only then declare the wait, below.
 
 **Rule.** When only a person can move you on (they must reboot or log in to a computer, decide,
 approve, hand over a secret), call `mcp__machine__waiting_on_person` with `who` and `what`, then end
@@ -46,16 +44,12 @@ your turn with a report that names the same person and action and carries a
 `wNNN: still open: waiting on <Name> to <do what>` line. The ledger then shows the request
 **Waiting on input (on <Name>)**. A `wake_me` check-in is for machines and jobs (CI, a build, an
 import); you may set one as a fallback, but never instead of the declaration. Your next message
-ends the declaration, so declare again if a person is still needed. A daemon too old to offer the
-tool: say it in the still-open line ("(a person)", "waiting for Ben to …"); the ledger reads that
-as a backstop.
+ends the declaration, so declare again if a person is still needed.
 
 **Why.** 2026-10-08 (w691, from w665, Ben's Mac GPU page fault): from 01:52 UTC worker d558ba14
 needed Ben to reboot and log in to the m3 (FileVault). It set `wake_me` check-ins of 2 h and 6 h and
-reported "w665: still open: m3 reboot and login (a person), …". The ledger counts a worker with a
-pending check-in as Working, so w665 read Working for about 10 hours while nobody could act and Ben
-did not know he was needed. Check-ins are Working on purpose (the worker comes back by itself); a
-person does not come back because a timer fired.
+reported "w665: still open: m3 reboot and login (a person), …". The ledger counts a pending check-in as Working, so for
+about 10 hours nobody could act and Ben did not know he was needed.
 
 **How to apply.**
 
@@ -64,10 +58,21 @@ person does not come back because a timer fired.
 - Waiting on CI, a build, a lock or another request is not this: use the check-in or a
   dispatcher-set blocker (`decide_work block`). The test: would a timer change who must act next?
   If not, it is a person.
-- Dispatcher and orchestrators: a worker's report with such a line and no declaration is a worker to
-  correct, not a Working request to leave.
 - FF Factory side: `docs/orchestrators.md`, "Waiting, Queued, Blocked" (`waiting_on_person`,
   `personWaitIn`).
+
+## Your orchestrator reviews the card first; most cards should not exist (w11569, 2026-12-26)
+
+**Rule.** Ask nothing that is safe, can be undone and lies within what the person already asked for, that their words
+already cover, or that research settles: do it and say so. Any other card goes first (where the portal's `cardReview` setting is on) to the project's own orchestrator,
+which passes it on, corrects it, sends it back or answers it. Its answer is the orchestrator's, never the person's
+words, so it opens no gate that needs those. Sent back: fix what it names or go on, never raise it again unchanged. A
+card that needs the person stays open until they answer, however long: no expiry, no default pick.
+
+**Why.** A card asked whether to copy 31 misplaced reports back, though lothsahn had written "Please take whatever
+actions you need to protect data": "Why did you ask for my permission to do that?" Then: "Let's have a review step
+where you review every card that comes to you" and "If the card truly needs human input, leave it open even if an
+operator is slow to answer."
 
 ## Never ask a person what they already answered (w1812)
 
@@ -96,11 +101,9 @@ answered: "i already said it looks good and asked for the fog to be a blueish no
   answer: pass it on.
 - FF Factory also refuses `waiting_on_person` and `ask_person` when the person's own notes on the request, of any date,
   may settle the question (w2756: "lothsahn's notes may settle question 1 of 1", "their note of <time> may settle it").
-  Read the note it names before the first call, not after the refusal. If it answers, act on it. If it leaves something
-  open, call again with `decided_override` saying what the note leaves open for each question. Never send the same
-  call again. Measured 2026-11-16 20:00 to 2026-11-17 04:00 UTC (w4495, portal journal): six such refusals, two of
-  them workers' `waiting_on_person` (w4359, w4431) and four orchestrators' `ask_person` (w4334, w4431, w2895 twice). On
-  w4431 the worker and then its orchestrator were refused on the same note of Ben's.
+  Read the note it names first. If it answers, act on it. If it leaves something open, call again with
+  `decided_override` saying what, for each question. (w4495: six such refusals in 8 h,
+  w4359, w4431, w4334, w2895.)
 
 ## Never file or propose what a person decided against (w7316)
 

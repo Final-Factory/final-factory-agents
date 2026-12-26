@@ -336,6 +336,8 @@ One file each under `lessons/`: the rule, why (the incident, dated), how to appl
 - [A ship-count gap is not a garrison change](../lessons/look-early-by-breakdown.md#a-ship-count-gap-is-not-a-garrison-change-w1740): a `BAL-*`
   `enemyShipsMax` gap from a camp-building change can be trajectory; measure both arms' spawner mix, capacity and
   ships by type on a pinned editor timeline first (w1740: 95 against 134 on players, 104 against 100 pinned).
+- [Your orchestrator reviews the card first](../lessons/a-person-wait-is-declared-not-polled.md#your-orchestrator-reviews-the-card-first-most-cards-should-not-exist-w11569-2026-12-26): no card for what is safe,
+  undoable, covered by their words or settled by research; one that needs the person never expires (w11569).
 - [Never ask a person what they already answered](../lessons/a-person-wait-is-declared-not-polled.md#never-ask-a-person-what-they-already-answered-w1812):
   read the request's notes and its worker's other requests before you ask; one question on several requests is asked once
   (w1812: Ben answered c28c5061's questions on w1767 and was asked them again on w1768; w1182 re-asked an answered fog look).
