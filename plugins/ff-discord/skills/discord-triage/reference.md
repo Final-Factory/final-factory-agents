@@ -10,11 +10,15 @@ Companion to `SKILL.md` (the flow). Consult the section the flow points you at.
 - [Issue template](#issue-template)
 - [Escalation messages](#escalation-messages)
 - [Reply-only verdicts](#reply-only-verdicts)
+- [FFBox conversation ids](#conversation-ids)
 
 ## AUTOFIX gates — ALL must hold {#autofix-gates}
 
 If **any** gate fails, the verdict is ESCALATE. No exceptions, no "it's probably fine".
 
+0. **Allowed without review**: the report is a crash, a hang or a desync, or an operator asked for this bug
+   (`SKILL.md`, "What may be fixed or filed without review"). Any other bug or feedback thread is HELD for
+   lothsahn's own review, however small the fix: change nothing and file nothing.
 1. **Root cause identified in source**, path-traced to `file.cs:line` — not inferred from
    the symptom.
 2. **Localized**: roughly ≤3 files, no new public API, no data-format or save-layout change,
@@ -135,6 +139,8 @@ Post the dev-chat note **without** a ping for autofixes — it is an FYI, not an
 
 ## Issue template {#issue-template}
 
+Only for a crash, hang, desync or operator-named bug that failed another gate. A HELD report gets no issue.
+
 ```bash
 gh issue create --repo Final-Factory/FinalFactory \
   --title "<concise symptom>" \
@@ -165,7 +171,8 @@ otherwise note where it is in the thread.
 
 ## Escalation messages {#escalation-messages}
 
-Alert both humans in #dev-chat, and acknowledge the reporter:
+Only for a report whose issue you just filed, never a HELD one. Alert both humans in #dev-chat, and
+acknowledge the reporter:
 
 ```bash
 ffdiscord post dev_chat --text "🐛 @ben @lothsahn new bug needs a look: <title>. <why, one line>. Issue #<n>: <url> | <thread link>"
@@ -182,8 +189,8 @@ joke may point at the game's weirdness, never at the person who misread it.
 - **NEEDS-INFO** — say exactly what would make it actionable (repro steps, whether it
   survives a restart, a save from just before it happens).
 - **NOT-A-BUG** — explain the intended behaviour in a sentence. If it is really a *feature
-  request* worth having, say so and post it in #dev-chat without a ping; only say it reached the
-  devs if that post happened.
+  request*, file and post nothing about it: list it in your summary for lothsahn, who reviews feedback by hand,
+  and never tell the player it reached the devs.
 - **DUPLICATE** — link the existing issue or thread and say it's already tracked.
 - **ALREADY-FIXED** — say which version/build carries the fix.
 
@@ -195,3 +202,10 @@ ffdiscord react <thread_id> <thread_id> 👀             # picked it up
 ffdiscord react <thread_id> <thread_id> 👀 --remove    # done with it
 ffdiscord react <thread_id> <thread_id> ✅             # and it is resolved
 ```
+
+## FFBox conversation ids {#conversation-ids}
+
+FFBox conversation ids are
+shared by every conversation it has (ask-claude, DMs, reports): one per thread (`conversation.thread_id` UNIQUE), but
+they map to threads by position only where a range holds exactly as many threads as ids, so a brief that names
+conversations also gives their thread ids or titles.
