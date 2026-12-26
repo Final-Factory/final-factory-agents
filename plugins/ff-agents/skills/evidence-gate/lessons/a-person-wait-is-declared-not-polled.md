@@ -101,9 +101,8 @@ answered: "i already said it looks good and asked for the fog to be a blueish no
   answer: pass it on.
 - FF Factory also refuses `waiting_on_person` and `ask_person` when the person's own notes on the request, of any date,
   may settle the question (w2756: "lothsahn's notes may settle question 1 of 1", "their note of <time> may settle it").
-  Read the note it names before the first call, not after the refusal. If it answers, act on it. If it leaves something
-  open, call again with `decided_override` saying what the note leaves open for each question. Never send the same
-  call again. (w4495: six such refusals in 8 h,
+  Read the note it names first. If it answers, act on it. If it leaves something open, call again with
+  `decided_override` saying what, for each question. (w4495: six such refusals in 8 h,
   w4359, w4431, w4334, w2895.)
 
 ## Never file or propose what a person decided against (w7316)
