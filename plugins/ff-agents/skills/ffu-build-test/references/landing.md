@@ -61,12 +61,9 @@ Moved whole from ffu-build-test SKILL.md (w8914); the skill's core says when to 
   filtered out: ci.yml pull_request paths-ignore [docs/**] ...` and `next: ff-pr merge (no CI to wait for)`, and
   `ff-pr merge` merges with `--match-head-commit`. A PR that also changes one file outside `docs/` still waits for its
   CI (`CI is expected: ci.yml runs: <file> is outside ...`), and a red run is still red: never merge around those.
-- Merge on green: `gh pr merge <n> -R Final-Factory/ffu --merge --match-head-commit <sha>`. "Not mergeable" means
-  another PR touched the same lines (now mostly code lists: `Kind` arms, op encode/decode, `SECTIONS`): `git merge origin/main`, keep both sides, push, wait for CI
-  again. Never force-push or rebase a pushed branch.
-  - **Several rows landing at once outrun a green PR** (w2895 FP.22, ffu #659): it went "not mergeable" after each of two
-    green runs (about 40 min each) and took three main merges. Merge the moment you are resumed on green; if refused,
-    merge main in and push at once, then read the jobs while the new run goes.
+- "Not mergeable" means another PR touched the same lines (now mostly code lists: `Kind` arms, op encode/decode,
+  `SECTIONS`). It costs a whole new CI run each time (w2895 #659, w3487 #428: two and three times), so merge the moment
+  you are resumed on green, and when told of a conflict, merge main in, check and push in that same turn.
   - **Two open PRs that claim the same row id: the one that reaches main second renumbers its row in the main merge**
     (w6181; w5695's #1177 and #1181). Rename its `docs/rows/<Id>.md` and `docs/oracle/<Id>.md`, change the id in its code
     comments and its PR title, and leave main's files for that id untouched. #1181 landed as M6.11c while #1177 (the Dark
@@ -74,12 +71,6 @@ Moved whole from ffu-build-test SKILL.md (w8914); the skill's core says when to 
   - **Check a "keep both" resolution compiles before you commit it** (w2895, #659): two tests appended at one file's end
     shared their closing braces, git kept them once, and the committed merge did not parse. Run `cargo fmt --all
     --check` before `git commit` on a merge.
-  - **A PR whose CI queues for an hour behind busy runners goes stale while it waits** (w3487, ffu #428). #428 turned
-    CONFLICTING twice after its legs went green: main took snapshot version 13 (#425), then the agent API's new `set`
-    ops (#434). Each conflict cost a whole new CI run. Check `gh pr view <n> --json mergeable` (retry while `UNKNOWN`)
-    as soon as the run's last leg finishes, not only before the merge. When it is `CONFLICTING`, merge
-    `origin/main` straight away, rerun the local checks and push. The push cancels the old run
-    (ci.yml's concurrency group, w7947).
   - When your PR renames or removes a constant (`HOLD_CAP` became `HOLD_MAX`), grep the code main just brought in for
     the old name. Take main's side of the conflict hunk, then substitute the new name.
 - A conflict in a feature-gated list (`mod` lines under `#[cfg(feature = ...)]`, as in `ffu-bake/src/lib.rs`) keeps
