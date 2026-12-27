@@ -119,6 +119,24 @@ works with the bench checklist's "Shortest run that answers the question" and th
 [a speed-up is one build, switched off and on, back to back](#a-speed-up-is-one-build-switched-off-and-on-back-to-back-w1069-2026-10-13):
 it caps how many samples, while those choose how short each is and what is compared.
 
+## Idle at most 60 s before a leg, never wait for a temperature (w100053, 2026-12-27)
+
+**The rule.** Before a timed leg, on every computer, idle at most 60 s, then run whatever the temperature is. Never wait
+for a temperature target.
+
+**Why.** On 2026-12-27 w11386's own timing script on LothLaptop waited for the CPU to drop to 70 C before each leg, inside
+an exclusive turn, with CI paused there. It runs near 95 C under load. lothsahn: "That's unnecessary and it'll never get
+that cool anyway. Please don't do that as it wastes time. Give it 1m max of idle to cool on all computers".
+
+**How to apply.**
+
+1. Alternate the before and after legs, so both sides run equally warm.
+2. Log temperature and clock at each leg's start and end, and name the throttled legs in the report. Compare a throttled
+   leg only with a throttled leg of the other side.
+3. Write no pause of your own. In the game repo, `quiet_gate.sh`'s `bench_lock` idles until 60 s after the last leg ended
+   and prints the `heat` lines; `bench_cool` and `bench_heat` do the same for legs under one outer ticket. `BENCH_COOL_S`
+   shortens the pause; nothing lengthens it. Elsewhere (ffu), a plain `sleep` of 60 or less.
+
 ## Hold the bench lock as briefly as the question allows (w1628, 2026-10-20)
 
 **The rule.** lothsahn, 2026-10-20: "Workers should also consider how they can hold a bench lock as short as possible.
@@ -130,9 +148,8 @@ do not need. Only a run whose numbers are times takes the exclusive lock. Untime
 
 lothsahn, later the same day: "Get them all to shorten their plans a lot" and "And if they have sufficient signal, just
 make a decision". So plan the fewest rounds that can answer the question, and stop and decide as soon as the data shows
-the answer beyond the noise, with the measured numbers and their spread in the report. And: "We should request workers
-subdivide their work to not hold the exclusive lock longer than 1 hour at a time too." Since w1832 (2026-10-23) the
-queue enforces a shorter rule itself: "The harness should let workers run with the exclusive lock for at most 30
+the answer beyond the noise, with the measured numbers and their spread in the report. Since w1832 (2026-10-23) the
+queue enforces a turn's length itself: "The harness should let workers run with the exclusive lock for at most 30
 minutes. They should get a warning at 25 minutes", pre-emption "should not occur if there's no other workers waiting
 in line", and a shared group ends an hour after its newest start once a timed leg waits, always after a 5-minute
 warning. Keep ONE ticket for all of an A/B's legs and give it back when the A/B ends or its turn is used up, never per
@@ -141,20 +158,17 @@ leg (w4924, below); at the warning, commit and push your work.
 **Why.** On 2026-10-20 (00:00 to 15:58 UTC, measured from each machine's transcripts and run logs; the game repo's
 `Documentation/Bench-Lock.md`):
 
-- BEAST's lock was held 15.5 of 16 hours, and requests spent 40 hours waiting in its queue (not counting waits behind
-  their own legs).
-- lothdesktop's lock was held 12.7 hours, with 14.3 hours of waiting.
+- BEAST's lock was held 15.5 of 16 hours with 40 hours of waiting in its queue; lothdesktop's 12.7 hours with 14.3.
 - lothsahn: "Timed runs are killing our throughput... Our workers have become almost serial instead of parallel."
 
 Where the time went:
 
-- **Builds under the exclusive lock.** They held it for 1.7 h on BEAST and 3.7 h on lothdesktop (one release build
-  held it 58 minutes). Determinism pairs and repros held it for another 1.3 h and 1.1 h.
+- **Builds under the exclusive lock.** They held it for 1.7 h on BEAST and 3.7 h on lothdesktop; determinism pairs
+  and repros for another 1.3 h and 1.1 h.
 - **An idle tail in every probe leg.** The player's dwell counts from the end of its command chain, but the probe
-  scripts asked for `SETTLE + 2 x SAMPLE + 15` s more: 120 s of nothing per leg at the defaults. With a 240 s settle
-  and 90 s sample, legs ran 810 to 824 s until the backstop killed them.
+  scripts asked for `SETTLE + 2 x SAMPLE + 15` s more: 120 s of nothing per leg at the defaults.
 - **Rounds past the answer.** w1243's radius A/B queued 20 legs of 746 s each. Its two arms were apart by 0.5 ms
-  against a 0.17 ms spread after two rounds; stopping there would have freed about 3.3 hours of BEAST.
+  against a 0.17 ms spread after two rounds.
 
 **How to apply.**
 
@@ -172,21 +186,16 @@ Where the time went:
    digests outside it.
 6. After the run, `python scripts/bench/bench_queue.py report` shows your holds and whom they kept waiting. Put the
    lock time beside the result in your report.
-7. Plan each exclusive hold to end within an hour: split a long run into holds of an hour or less, each given back
-   (`bench_leg_done` does it between legs; `bench_unlock`, then `bench_lock` again, requeues you). Past an hour `bench_unlock` warns you, `bench_status`
-   shows the hold over the rule, and `report` flags it with your request; nothing kills your leg for it.
+7. Split a run longer than one 30-minute turn into several turns, each given back (`bench_leg_done` does it between
+   legs; `bench_unlock`, then `bench_lock` again, requeues you).
 8. Decide on enough signal. Once every arm's gap is clear of the run-to-run spread (or all are inside the noise), stop
-   and write the decision with the numbers and the spread; more rounds are for a question the data has not answered
-   yet, not for confidence in one it has.
+   and write the decision with the numbers and the spread.
 9. A harness test takes no real ticket (w1894, 2026-10-23). Trying FF Factory's own bench, yield or priority code is
    not a timed run: use its unit tests (ff-factory `server/benchTurn.test.ts`, `server/personPlay.test.ts`, with fake
    procs and editors), a bench queue under your own `$TMPDIR` that nobody else reads, or a throwaway process tree for
-   an OS fact (a lowered priority reads back as Idle and is inherited by children started under it). A worker on BEAST
-   took exclusive ticket t00000849 for a priority A/B; the turn ended another worker's batch build in beast/slot2
-   (w1826's host player build, which a two-machine check waited on). The orchestrator, for lothsahn: "Your work is FF
-   Factory code, not a timed run. Don't take real exclusive tickets on BEAST. Exercise the yield and priority logic
-   with unit tests, or with a lock instance in your own temp folder that doesn't pause other workers." A real
-   before/after the request needs belongs to its live check, on the machine it names, when that machine is free.
+   an OS fact. A worker on BEAST
+   took an exclusive ticket for a priority A/B, and the turn ended another worker's batch build (w1826's host player
+   build, which a two-machine check waited on).
 
 ## Every timing measurement holds an exclusive ticket (w1923, 2026-10-23)
 

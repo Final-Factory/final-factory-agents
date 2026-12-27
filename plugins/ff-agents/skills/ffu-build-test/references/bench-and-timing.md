@@ -9,6 +9,11 @@ Moved whole from ffu-build-test SKILL.md (w8914); the skill's core says when to 
   `noLoadTests` machines or after a refusal — even when the brief names that machine. Measure on a permitted timing
   machine (`mcp__machine__timed_place` or hand back to your orchestrator) and scale the numbers, labeling scaled
   numbers as estimates.
+- **Idle at most 60 s before a leg, then run whatever the temperature is** (w100053, lothsahn: "Give it 1m max of idle to
+  cool on all computers"; [lesson](../../evidence-gate/lessons/settle-your-own-guesses.md#idle-at-most-60-s-before-a-leg-never-wait-for-a-temperature-w100053-2026-12-27)).
+  Never wait for a temperature or a quiet CPU past that. Alternate the sides, log temperature and clock per leg (Windows:
+  `\Thermal Zone Information(*)\Temperature` and `% Passive Limit`; GPU: `nvidia-smi
+  --query-gpu=temperature.gpu,clocks.gr,clocks_throttle_reasons.active --format=csv`) and mark throttled legs.
 - **Time only after `time now`** (w3962, w5170): `bench_queue.py timed` first prints `tNNN: at the head of the queue
   (exclusive)` (before w5179: `tNNN: granted (exclusive)`). It may then wait up to 20 min for CI jobs on the machine
   ("2 CI job(s) run here"), and only `granted <ticket>: time now` starts your turn. A loop on `grep granted` began

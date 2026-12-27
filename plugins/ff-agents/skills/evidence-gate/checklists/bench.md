@@ -89,20 +89,19 @@ Mechanics: the game repo's `Documentation/Bench-Lock.md`.
   compile timed the spawn system at 11.8 ms per heartbeat, against 175 us once Burst had compiled it. Read
   `BurstCompiler.Options` before the ticket, and after every recompile (an A/B arm's code swap too) run one
   discarded warm-up.
+- [ ] **Idle at most 60 s before a leg, on every computer, then run whatever the temperature is** (w100053,
+  [lesson](../lessons/settle-your-own-guesses.md#idle-at-most-60-s-before-a-leg-never-wait-for-a-temperature-w100053-2026-12-27);
+  lothsahn). Alternate the sides, log temperature and clock per leg, mark throttled legs.
 - [ ] **A player A/B's first leg can be a warm-up outlier on a laptop** (w3335/w3638, 2026-11-08, LothLaptop, RTX 4070
-  Laptop, Wittlebase3 roam, ABBAAB). Run 1 (1.0.0.30) read median frame 6.4 ms / 135.8 fps; the five later runs of
-  BOTH builds read 8.9 to 9.2 ms / about 98 fps. Its main-thread p50 matched theirs (6.1 against 6.2 to 6.5 ms) and
-  its GPU p90 did not (2.9 against about 6 ms), so it was the GPU or power state, not the build. Pooled, it made
-  1.0.0.30 look 12 fps faster. Run one discarded warm-up leg first, or check leg 1 against the same side's later legs
+  Laptop, ABBAAB). Run 1 read 135.8 fps; the five later runs of BOTH builds read about 98. Its main-thread p50 matched
+  theirs and its GPU p90 did not (2.9 against about 6 ms), so it was the GPU or power state, not the build. Run one discarded warm-up leg first, or check leg 1 against the same side's later legs
   and set it aside when it is out of line with both sides; say so in the report.
 - [ ] **A before/after: 1 or 2 samples per side, each run 5 to 10 minutes** (w2229, [lesson](../lessons/settle-your-own-guesses.md#decide-a-before-after-on-one-or-two-samples-per-side-w2229-2026-10-25);
       lothsahn: "workers should avoid more than 2 tests on each before/after unless there's a strong reason to suspect
-      it's wrong. And each test should be short: 5-10 minutes at most"). A fix against master (fps, frame times, bench
+      it's wrong"). A fix against master (fps, frame times, bench
       runs) is decided on 1 or 2 timing samples per side; a third needs a stated reason to suspect a result. Plan 1
       build per side, run alternating (A, B, A, B) in one exclusive session with the same leg sequence on both sides.
-      After a move to another computer, time the baseline again there: timings never compare across machines (w2099:
-      about 12 passes in an hour, repeated because the fix's run used another leg sequence and a reboot fell between
-      the sides).
+      After a move to another computer, time the baseline again there: timings never compare across machines (w2099).
 - [ ] **A cost under a few percent is timed from inside, not by a whole-frame A/B** (w1780, lothsahn: "Measure the
       watchdog's own per-frame time first, then decide"). Eight m5 rounds of a whole-frame on/off A/B read the hang
       watchdog at 1.2% to 3.7% and could not settle it; an opt-in flag that timed its own step around the call
