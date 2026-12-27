@@ -474,3 +474,22 @@ Moved whole from ffu-build-test SKILL.md (w8914); the skill's core says when to 
 - **A plant that sets a `Valve`'s limit computes it from the valve's own `passed`, under its lock** (w3567). Computed
   from the progress file, the limit raced the running shard and the chain test once passed through it; from `passed` it fired
   6 of 6 (`hold_b_in_its_barrier` in failover.rs, `FFU_FAILOVER_B_STOP_IN_BARRIER=1`).
+
+## Ports (moved whole from SKILL.md, w100098)
+
+- **A test never picks a port and then drops it for a child process to bind later** (Ben, w3096). The process binds
+  `:0` itself and reports its address (its JSON start line: `listen`, `peer_listen`, `standby_listen`, `control`), or
+  it is handed a listener that is already bound. A port that has been let go can be taken by any `bind(0)` or
+  `connect()` on the machine before the child binds it. `directory.rs`'s `free_port()` failed this way on BEAST
+  (`bind 127.0.0.1:62923 ... (os error 10048)`, then `replica 1 did not start`, CI run 41885835149) and on
+  lothdesktop. Peers whose address is not known yet get `127.0.0.1:0` (never dialled), and the test tells them the
+  address afterwards on stdin (`peer ID ADDR`, `replica ADDR`; ffu #225). A restarted process takes a new port.
+  Proof: a planted holder that binds the port between the pick and the child's bind fails before and passes after
+  (#225 holds every restarted replica's old port), plus the loop of 50 on Windows. A general holder: a hook in the
+  test's spawn that binds every `127.0.0.1:N` (N not 0) in the child's arguments that nothing holds yet. An address a
+  live process holds fails to bind and is skipped, so it takes only a picked-and-dropped port (w3102: it held 5 and
+  failed all 3 of main's failover tests, held none on the port-0 version). A standby reports its held peer port as
+  `peer_listen` in its start line (ffu #233), so `--peer-listen 127.0.0.1:0` works there too.
+- Check before a test PR merges: `grep -rn 'bind("127.0.0.1:0")' crates/*/tests crates/*/src` and read each hit. A
+  listener dropped before its port goes into another process's arguments is the race above. A listener the test
+  keeps, or a dead address that is meant to refuse, is fine.

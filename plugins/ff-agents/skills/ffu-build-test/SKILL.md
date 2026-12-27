@@ -26,8 +26,9 @@ whole into `references/`; the table at the end says which file to read when.
   `mcp__machine__blocked_on` with `ffu_slot: true`, alone (other waits beside it are refused), and end your turn: you
   keep your place while you sleep, where on a timer a freed slot goes to a worker behind you. FF Factory resumes you when
   a slot is set aside for you, for 10 minutes, so your first command then is
-  `eval "$(ffu-slot take --wait 9 --branch <your branch>)"`; on exit 4 again, wait the same way. Meanwhile push no ffu
-  code that was never compiled: a plain error costs a whole CI run. No cargo build in `$TMPDIR` or a clone of your own:
+  `eval "$(ffu-slot take --wait 9 --branch <your branch>)"`; on exit 4 again, wait the same way. Meanwhile write no ffu
+  code and push none that was never compiled (w100098): main moves under it, and a plain error costs a whole CI run. A
+  `rescue/` branch of what you already have is fine. No cargo build in `$TMPDIR` or a clone of your own:
   its target fills the disk. A light clone there to read code or for a clean `git merge` is fine. Only a machine with no
   `ffu-slot` command, or exit 5 ([references/slots.md](references/slots.md)), builds in a clone in `$TMPDIR`.
 - **Work pushed: run `ffu-slot release` as a command of its own, before any clean-up** (w10898): a refused delete beside
@@ -61,6 +62,8 @@ cargo test -p <crate> --all-features --locked <the tests your change is about>
 ```
 
 1. **Push and open the PR at once.** Run rule 2's tests while CI runs, then `ffu-slot release`, as its own command.
+   First list each new test that takes a GPU adapter in `gpu-fast` (`tools/ci-runners/test_suites.txt`, then
+   `python3 tools/ci-runners/test_suites.py check`): unlisted, it passes here and turns the gate red (w9048, w9145).
 2. **A slow or GPU test that covers your code and is not in the gate's `extra_tests` runs once, by name, before the merge**
    ("Slow tests by the code you change", [references/checks.md](references/checks.md)); put its result in the PR body.
 3. **Threading, job order or partitions changed:** crosscheck at 1, 4 and 16 threads here; the gate runs one.
@@ -90,41 +93,30 @@ The lessons of kinds, hash parts, snapshot sections and fixtures: [references/si
 ## 4. Land it: PR, CI with gh, merge your own
 
 - **Merge `origin/main` into your PR branch only when GitHub reports a conflict, or your change needs code that just
-  landed on main; never to refresh CI or before merging** (w7947, lothsahn, 2026-12-03: "merge main only on conflict,
-  no up-to-date rule, the main batch catches the rest"). A pull_request run already tests your branch merged with main
-  as main is when the run starts, and ffu `main` requires no up-to-date branch, so a merge only to stay current buys
-  nothing and restarts your PR's whole CI: 66 of ffu's 85 PR runs in 3 hours were such merges (w7942). `ff-pr push`
-  merges main in only on a conflict (`--merge-base` when you need main's new code). A semantic clash that slips past
-  your PR's run is caught by main's batch and its `culprit` ([lesson](../evidence-gate/lessons/merge-your-own-pr.md#merge-main-into-your-pr-branch-only-on-a-conflict-w7947-2026-12-03)).
+  landed on main; never to refresh CI or before merging** (w7947, lothsahn: "merge main only on conflict,
+  no up-to-date rule, the main batch catches the rest"). A PR run already tests your branch merged with main, and each
+  extra merge restarts the whole CI. `ff-pr push` merges main in only on a conflict (`--merge-base` when you need main's
+  new code). FF Factory merges main in by itself when its CI queue or pre-merge check needs it: a head you did not push
+  is that, so wait on it ([lesson](../evidence-gate/lessons/merge-your-own-pr.md#merge-main-into-your-pr-branch-only-on-a-conflict-w7947-2026-12-03)).
+- **CI red: read the verdict lines first, then fix everything in one push** (w100098). The gate has already rerun each
+  failing test alone, on your head and on main's tip, and says whose it is:
+  `gh run view <run> -R Final-Factory/ffu --log-failed > "$TMPDIR/red.log"; cut -f3- "$TMPDIR/red.log" | cut -c30- | grep -E '^##\[error\]|^error(\[E[0-9]+\])?:|^test .*FAILED' | sort -u | cut -c1-300 | head -40`
+  (a `fp-math ... de13466e` line is a passing test's planted fault).
+  - "this pull request breaks it", or a compile or lint error: yours. Fix every failure listed, and what your own
+    checks found meanwhile, then push once.
+  - Anything else (a timeout, a stall, a test your diff does not touch): before you read any code, look for its fix in
+    one step: `test_history` (query `failures`, the test's name), `search_transcripts` for the name, and
+    `gh pr list --search`. In flight: `blocked_on` that PR. Nobody on it: landing.md, "A red in a test your PR does not touch".
 - Run the row checks by hand when you touch a row (`row_numbers.py check`,
   `check_row_docs.py check --base origin/main --body-file B`).
-- Merge on green: `gh pr merge <n> -R Final-Factory/ffu --merge --match-head-commit <sha>`. "Not mergeable" means
-  another PR touched the same lines (now mostly code lists: `Kind` arms, op encode/decode, `SECTIONS`): `git merge origin/main`, keep both sides, push, wait for CI
-  again. Never force-push or rebase a pushed branch.
-- A flaky test is fixed at its cause, never by a rerun, a retry or a longer timeout (Ben, w2895). In `ffu-server`'s
-  tests a server running free (`--tps 0` to an `--until-tick`) can finish its whole run while the test thread is held
-  up: on BEAST one 2.17 s progress read let the peers run from tick 2490 to the end with events still unsent, so
-  `peers.rs` saw 93 of 100 (measured, ffu #209). Pace such a server from the test (the peers test's `Gate` lets the
-  relays the test owns forward only while it is watching). Prove the fix with a planted stall that fails before and
-  passes after, plus a loop of 50.
-  The mechanisms (pacing, stalls, a full disk, BEAST's freezes) and how each was proven:
-  [references/flaky-tests.md](references/flaky-tests.md) and [references/server-tests.md](references/server-tests.md).
-- **A test never picks a port and then drops it for a child process to bind later** (Ben, w3096). The process binds
-  `:0` itself and reports its address (its JSON start line: `listen`, `peer_listen`, `standby_listen`, `control`), or
-  it is handed a listener that is already bound. A port that has been let go can be taken by any `bind(0)` or
-  `connect()` on the machine before the child binds it. `directory.rs`'s `free_port()` failed this way on BEAST
-  (`bind 127.0.0.1:62923 ... (os error 10048)`, then `replica 1 did not start`, CI run 41885835149) and on
-  lothdesktop. Peers whose address is not known yet get `127.0.0.1:0` (never dialled), and the test tells them the
-  address afterwards on stdin (`peer ID ADDR`, `replica ADDR`; ffu #225). A restarted process takes a new port.
-  Proof: a planted holder that binds the port between the pick and the child's bind fails before and passes after
-  (#225 holds every restarted replica's old port), plus the loop of 50 on Windows. A general holder: a hook in the
-  test's spawn that binds every `127.0.0.1:N` (N not 0) in the child's arguments that nothing holds yet. An address a
-  live process holds fails to bind and is skipped, so it takes only a picked-and-dropped port (w3102: it held 5 and
-  failed all 3 of main's failover tests, held none on the port-0 version). A standby reports its held peer port as
-  `peer_listen` in its start line (ffu #233), so `--peer-listen 127.0.0.1:0` works there too.
-- Check before a test PR merges: `grep -rn 'bind("127.0.0.1:0")' crates/*/tests crates/*/src` and read each hit. A
-  listener dropped before its port goes into another process's arguments is the race above. A listener the test
-  keeps, or a dead address that is meant to refuse, is fine.
+- Merge on green with `ff-pr merge`. "Not mergeable": another PR touched the same lines; `git merge origin/main`, keep
+  both sides, push, wait for CI again (landing.md). Never force-push or rebase a pushed branch.
+- A flaky test is fixed at its cause, never by a rerun, a retry or a longer timeout (Ben, w2895). Prove the fix with a
+  planted stall that fails before and passes after, plus a loop of 50: [references/flaky-tests.md](references/flaky-tests.md)
+  and [references/server-tests.md](references/server-tests.md).
+- **A test never picks a port and then drops it for a child process to bind later** (Ben, w3096): the process binds `:0`
+  itself and reports its address. Before a test PR merges, `grep -rn 'bind("127.0.0.1:0")' crates/*/tests crates/*/src`
+  and read each hit (server-tests.md, "Ports").
 
 ## Checking these skills
 
@@ -150,4 +142,4 @@ row there.
 | [ci-runners.md](references/ci-runners.md) | Reading a CI run with gh (by commit, job logs, `ci:` waits), the merge gate and the batch on main, the seven test suites, runner labels and moving a job, FFBox's watchdog, runner faults (temp leak checks, LNK1171, shutdown signals, artifact uploads, stale build-script `out/`), repeat.yml, art PRs and `pr_evidence.py`; section 4 |
 | [check-in-10-minutes.md](references/check-in-10-minutes.md) | Why `check` runs through `tools/run_tests_parallel.py`, why the oracle tests run in `check-oracle`, and where a slow `check` spends its time (lothsahn: "How do we make check run in 10 minutes?") |
 | [flaky-tests.md](references/flaky-tests.md) | A test that fails now and then: a full disk first, then the cause; native deaths and minidumps, loose shards as clocks, and each flake fixed at its cause with its plant and loop |
-| [server-tests.md](references/server-tests.md) | Writing or debugging an `ffu-server` or other multi-process test: wall-clock waits and stalls, BEAST freezing, pacing (`--paced`, `--tps`, `--sync every`), kept connections and TIME_WAIT, `tempfile`, wire decoders, `ffu-server follow`, loose shards, failover chains, kill-on-close jobs and the `unsafe` files |
+| [server-tests.md](references/server-tests.md) | Writing or debugging an `ffu-server` or other multi-process test: wall-clock waits and stalls, BEAST freezing, pacing (`--paced`, `--tps`, `--sync every`), kept connections and TIME_WAIT, `tempfile`, wire decoders, `ffu-server follow`, loose shards, failover chains, kill-on-close jobs and the `unsafe` files, a port a test picks |
