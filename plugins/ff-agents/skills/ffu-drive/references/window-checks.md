@@ -95,3 +95,6 @@ so split the job over one server:
 Start the script with `expect #route.status text~"In transit to Salt Flat" timeout 60s`, so a before and an after act at
 the same moment. Film while no cargo build runs: takes made during one played unevenly, in flights nobody touched
 too, and the takes after it ended were even (measured; the load as cause is a guess).
+
+A `window_shot.ps1` call takes about 5 s, so a dozen stills need about a minute of window. `--autopilot
+--fly-speed 10` flies world:16's 534-tile tour in about 53 s.

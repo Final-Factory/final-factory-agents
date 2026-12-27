@@ -133,12 +133,12 @@ copy) left out the ship (all measured). What worked was a dxcam full-screen grab
    `--still` leaves out the narrator's subtitle, so a subtitle check needs this live grab
    (all measured).
 
+**A new game from the title screen beside FF1, and every client you start:** [references/new-game-beside-ff1.md](references/new-game-beside-ff1.md).
 **Windowed fps A/B, shadows, own world, bug form, F12, filming on LothDesktop:** [references/window-checks.md](references/window-checks.md).
-A `window_shot.ps1` call takes about 5 s, so a dozen stills need about a minute of window. Copy `ffu.exe` to a name of your own (`ffu-wNNN.exe`) and pass
+Copy `ffu.exe` to a name of your own (`ffu-wNNN.exe`) and pass
 `-ProcessName ffu-wNNN`, so the grab never picks another sandbox's `ffu` window. Stills of `ffu --world --window` need
 a zoomed-out view (`--view x,y,8`): a world:N:2:3 station keeps its buildings in a strip at one corner, so the default
-zoom 24 at a station's centre shows empty floor (w3754: three blank stills). `--autopilot --fly-speed 10` flies
-world:16's 534-tile tour in about 53 s.
+zoom 24 at a station's centre shows empty floor (w3754: three blank stills).
 **Filming a station order (Move, Land, route Go, Ctrl+Z) in the window with a `.ffs` script** (w8786, BEAST, ffu main
 f1baf2d43, measured unless said): a fresh `ffu-server --start world:ride --listen 127.0.0.1:P` per take, then
 `ffu-wNNN --connect 127.0.0.1:P --station 1 --hauler 1 --route --look looks/ffu.look --size 1920x1080 --seconds N
