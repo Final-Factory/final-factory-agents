@@ -62,7 +62,7 @@ Moved whole from ffu-build-test SKILL.md (w8914); the skill's core says when to 
   `ff-pr merge` merges with `--match-head-commit`. A PR that also changes one file outside `docs/` still waits for its
   CI (`CI is expected: ci.yml runs: <file> is outside ...`), and a red run is still red: never merge around those.
 - "Not mergeable" means another PR touched the same lines (now mostly code lists: `Kind` arms, op encode/decode,
-  `SECTIONS`). It costs a whole new CI run each time (w2895 #659, w3487 #428: two and three times), so merge the moment
+  `SECTIONS`). It costs a whole new CI run each time (w2895 #659, w3487 #428 after #425/#434: two and three times), so merge the moment
   you are resumed on green, and when told of a conflict, merge main in, check and push in that same turn.
   - **Two open PRs that claim the same row id: the one that reaches main second renumbers its row in the main merge**
     (w6181; w5695's #1177 and #1181). Rename its `docs/rows/<Id>.md` and `docs/oracle/<Id>.md`, change the id in its code
