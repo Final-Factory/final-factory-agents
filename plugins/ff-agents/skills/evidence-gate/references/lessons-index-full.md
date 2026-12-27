@@ -16,6 +16,8 @@ One file each under `lessons/`: the rule, why (the incident, dated), how to appl
   lothsahn, 2026-11-17 (w4501): read the error, name its cause, change the call; an identical retry only for a transient
   you can name. 8 hours of transcripts held about 49 unintended Bash exits, about 36 Unity calls sent before the bridge
   was up and about 13 `execute_code` compiles failing on a short type name.
+- [Idle at most 60 s before a leg, never wait for a temperature](../lessons/settle-your-own-guesses.md#idle-at-most-60-s-before-a-leg-never-wait-for-a-temperature-w100053-2026-12-27): then run
+  whatever the temperature is; alternate the sides and log heat per leg (lothsahn, w100053).
 - [Hold the bench lock as briefly as the question allows](../lessons/settle-your-own-guesses.md#hold-the-bench-lock-as-briefly-as-the-question-allows-w1628-2026-10-20): lothsahn,
   2026-10-20: "A benchmark with 90% fidelity that runs twice as fast as better one is likely the right choice." The
   shortest run that answers the question, early stop, shared tickets for untimed work (w1628: BEAST held 15.5 of 16 h);
