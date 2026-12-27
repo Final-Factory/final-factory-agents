@@ -8,7 +8,7 @@ All measured in play with the release player at ffu main 99dc4330d2 and FF1 mast
   signs in as the computer's Steam account: one did during a live Steam test on another computer that shares the
   account. `--saves` keeps saves and settings from Steam Cloud, but not blueprints (`crates/ffu-client/src/steam.rs`).
   Check that the log has no "connected to Steam" line. A copied player still needs `steam_api64.dll` beside it.
-- **Run `python scripts/bench/bench_queue.py status` (game repo) first.** `record_clip` refuses beside another worker's
+- **Run `bench_queue.py status` first (ffu-build-test, bench-and-timing.md).** `record_clip` refuses beside another worker's
   timed run, but a copied exe started from your own script is not stopped: w10869's was open 4 minutes inside one.
 - The window takes no input for its first 40 to 50 s. With no saves on the title, New Game sits one row lower than you
   expect: the top row is a grey Continue. Look at a still before you click.
