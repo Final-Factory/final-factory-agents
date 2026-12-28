@@ -54,6 +54,19 @@ the same frame; and check the census's `screen` equals the PNG's size before `co
 census of another size (exit 2, naming both sizes). `manage_camera screenshot` without a camera returns a 256x256 world
 render with no UI overlay: use `ScreenCapture.CaptureScreenshot` into `$TMPDIR` for a UI still.
 
+**A cut name and its tooltip (w100241, FinalFactory #4994).** `TMP_Text.isTextTruncated` only reports a text box too small
+for its text. A label capped by `maxVisibleLines` in a row that grows with its text is cut with `isTextTruncated` false:
+also ask `textInfo.lineCount > maxVisibleLines` (`HaulerStopPanel.RefreshListRowName`), or the "show it whole" tooltip never
+turns on. Checking a hover and two layouts in editor play mode:
+- After an EditMode run in the same session a scripted hover (`ffauto pointer.moveto`) did nothing (a stale
+  `EventSystem.current`): `stop-play`, `reload-and-wait`, then `play`, and hover a tooltip known to work as the control.
+- `StructuredLayout.Forced` is read only in its private static `Refresh()`: invoke that by reflection after setting it.
+  Going docked then undocked in one session leaves the window's content at docked width: take the undocked stills first.
+- For `ui_layout.py moves`, build both arms with one script that asserts the content (here `hauler.stops` = 6) before the
+  first still, and abort otherwise: three before arms were thrown away for an empty or 7-stop route.
+- FF Factory may close the editor mid-run for a timed run elsewhere: a sudden "bridge closed the connection" is answered by
+  `mcp__machine__unity` status before any debugging.
+
 **Editor stills of a world card (w6567, m5).** `SetCustomRenderingResolution` drops the MCP bridge like a domain reload:
 called before the new game started, the game never started. Call it once in game, then `scripts/unity-bridge.py
 wait-ready`; at the Game view's own size (1728x917 on m5) the PNG and census matched. A world hover card shows only after
