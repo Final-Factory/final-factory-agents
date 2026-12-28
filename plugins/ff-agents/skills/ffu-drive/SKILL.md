@@ -5,7 +5,7 @@ description: Run and look at Final Factory Universe (FFU), the Rust engine in Fi
 
 # Driving FFU
 
-Every command here is an ffu binary or a cargo build in an ffu checkout (`/ff-agents:ffu-build-test` sets up the
+Every command runs in an ffu checkout (`/ff-agents:ffu-build-test` sets up the
 toolchain and `$CARGO_TARGET_DIR`). Build the tools once, then call the binaries directly; `cargo run` rebuilds on
 every call:
 
@@ -131,10 +131,11 @@ copy) left out the ship (all measured). What worked was a dxcam full-screen grab
 7. Grab after 30 s, not before (w8362, ffu #1808, lothdesktop): a `--new-game` window's client came back black in every
    dxcam grab for the first 20 to 30 s after launch, then drew; keys sent at 34 s landed and the grabs showed them.
    `--still` leaves out the narrator's subtitle, so a subtitle check needs this live grab
-   (all measured).
+   (measured).
 
-**A new game from the title screen beside FF1, and every client you start:** [references/new-game-beside-ff1.md](references/new-game-beside-ff1.md).
-**Windowed fps A/B, shadows, own world, bug form, F12, filming on LothDesktop:** [references/window-checks.md](references/window-checks.md).
+**A new game from the title screen beside FF1, and every client you start:** [new-game-beside-ff1.md](references/new-game-beside-ff1.md).
+**Windowed fps A/B, shadows, own world, bug form, F12, filming on LothDesktop:** [window-checks.md](references/window-checks.md).
+**Tuning WGSL against FF1:** [tuning-an-effect.md](references/tuning-an-effect.md).
 Copy `ffu.exe` to a name of your own (`ffu-wNNN.exe`) and pass
 `-ProcessName ffu-wNNN`, so the grab never picks another sandbox's `ffu` window. Stills of `ffu --world --window` need
 a zoomed-out view (`--view x,y,8`): a world:N:2:3 station keeps its buildings in a strip at one corner, so the default
@@ -161,7 +162,7 @@ seconds. The client has no `--help`; its flags are in `crates/ffu-client/src/mai
   side-by-side clip (STUTTER, POP_OUT) come from the held last frame, not the game.
 - Other sandboxes' windows covered takes twice though the window was filmed alone: look at a contact sheet of every
   take before you pair it.
-**Riding a mobile station in `ffu --world --window --ship`** (w8772, BEAST, ffu main f6c0897ad, all measured):
+**Riding a mobile station in `ffu --world --window --ship`** (w8772, BEAST, ffu main f6c0897ad, measured):
 `ffu-server --start world:ride`, then the window with `--view 2,1,40 --size 1280x720`. X boards hauler 1 when it is
 within reach of the ship (the exit line's `"ride":{"riding":1,"rides":1,"drives":N}` proves it; the route is on, so the
 hauler leaves the base and comes back: a `rides:0` run is a miss, start again on a fresh server). Riding, WASD or the
@@ -191,7 +192,7 @@ not 0 (`(Get-Process ffu | Where-Object { $_.MainWindowHandle -ne 0 }).Id`, from
 double quotes). The newest one by `StartTime` is the windowless one ("no visible window for pid"). On BEAST `ddagrab`
 gave no frame and the old ffmpeg has no `gfxcapture`, so `FF_CLIP_GRAB=gdigrab` with the window pinned on top gave a
 clean 60 fps 1920x1080 clip (as watch-video's w5282 note says).
-**Fleet ability clips** (w8740, BEAST, 2026-12-06, ffu main f1baf2d43; all measured):
+**Fleet ability clips** (w8740, BEAST, 2026-12-06, ffu main f1baf2d43; measured):
 - A `record_clip.py --pid` clip has no sound track (all ten of w8740's had 0 audio streams): say sound was not judged.
   A speaker loopback on a shared computer mixes in other sandboxes' games.
 - `--start fleet` has one charge per ship kind, and aggressive ships fly off at the Stingers: one fresh launch per
@@ -201,7 +202,7 @@ clean 60 fps 1920x1080 clip (as watch-video's w5282 note says).
   press F (Passive stance) right after launch, or they die at the Stingers before the cast.
 - Real input (`keybd_event`, `mouse_event`) reaches the window only while it is in front: pin it topmost first.
 **Filming a death and its "Where you died" waypoint, or a pause-menu load, with a `.ffs` script** (w8849, BEAST,
-2026-12-07, ffu main 233d2d1a5; all measured):
+2026-12-07, ffu main 233d2d1a5; measured):
 - Die more than 10 tiles from where the ship respawns. A private marker of ours is removed once our ship is within
   `ARRIVAL_TILES` (10) of it (`crates/ffu-client/src/waypoints.rs`, FF1's arrival radius), and the respawn point is the
   sector's middle, where a start puts the ship. Dying there, the waypoint was made at the death and gone before the map
