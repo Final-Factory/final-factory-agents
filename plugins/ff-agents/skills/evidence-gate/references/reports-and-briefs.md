@@ -54,6 +54,9 @@ Moved whole from evidence-gate SKILL.md (w8914); the skill's core says when to r
 - **Port to pre-1.0 only hangs, crashes, desyncs or what was asked** ([lesson](../lessons/whats-in-a-players-build-is-checked-by-running-it.md#port-to-pre-10-only-hangs-crashes-desyncs-or-what-the-request-names-w6507-2026-11-27)):
   is this a hang, crash or desync fix, or did the request name 0.50? If neither, no pre-1.0 port; master only
   (lothsahn, 2026-11-27, w6507: "Stop putting fixes in .50!").
+- **An FF1 game change is reviewed by a person before work starts** ([lesson](../lessons/a-fix-pr-names-its-reports.md#an-ff1-game-change-is-reviewed-by-a-person-before-work-starts-w100240-2026-12-28)):
+  a bug you find is reproduced and handed up as a brief, not fixed, unless it is a crash, hang, stall or desync; tests and
+  tooling need no review (lothsahn, 2026-12-28, w100240).
 - **Every FF1 bugfix checks and fixes FFU too** ([lesson](../lessons/a-fix-pr-names-its-reports.md#every-ff1-bugfix-checks-and-fixes-ffu-too-w9165-2026-12-14)):
   after fixing an FF1 bug, check `Final-Factory/ffu` for the same bug (by play or test where FFU has the feature)
   and fix it there in its own PR, porting missing FF1 systems as needed (or handing up a follow-up when big); report

@@ -6,9 +6,7 @@ date: 2026-10-05
 
 # A fix PR names the reports it fixes
 
-Two kinds of report, two lines, both read by machines from whole lines of the PR description. (Until w1288 these were
-two lessons, `a-fix-pr-names-its-discord-report` and `a-fix-names-its-player-report`; merged to keep the lesson count
-at its cap.)
+Two kinds of report, two lines, both read by machines from whole lines of the PR description.
 
 ## Its Discord report
 
@@ -76,19 +74,17 @@ The checklist lines: [merges](../checklists/merge.md).
 
 **Rule.** A bug sweep covers every thread in its window, not titles someone picked: list every #bug-reports and
 dev_bug_reports thread created or active in the window, open or archived, and give each one a row (the request or PR
-that owns it, a decision that it is not a bug, or the fix you start). And an owner's acknowledgement in a bug thread is a
+that owns it, a decision that it is not a bug, the fix you start for a crash, hang, stall or desync, or the
+[brief you hand up](#an-ff1-game-change-is-reviewed-by-a-person-before-work-starts-w100240-2026-12-28)). And an owner's acknowledgement in a bug thread is a
 filed request: when Ben or Lothsahn answers a report as a real bug, in any words ("Will fix", "yeah that's a bug",
 "good catch", "oops", "on it", "I broke this"), that thread has a request of theirs, approved by that reply, with the
 thread as its subject. A request owns a thread by its subjects or source; a sweep's window or a brief that only
 mentions the thread does not.
 
-**Why.** Ben corrected the same miss twice on 2026-10-22. First: "I asked you to go through the bug reports and look at
-them and make sure you file a report for each of them or spawn a worker or whatever. Clearly you didn't do that" (the
-w1773 sweep was scoped from thread titles an orchestrator picked, so newer and older threads, the multiplayer invisible
-asteroid among them, had no request). Then: "when I respond to a Discord thread and say, we'll fix, that means you're
-fixing it" (the w1779 audit found two threads with his "Will fix" and no request), and "it doesn't have to literally
-say, will fix. Like, any indication that I'm acknowledging it as a bug is sufficient. Like, you're supposed to be
-intelligent."
+**Why.** Ben corrected this twice on 2026-10-22: "I asked you to go through the bug reports and look at them and make
+sure you file a report for each of them" (w1773 swept titles an orchestrator picked and missed threads), then, on two
+threads with their "Will fix" and no request (w1779), "it doesn't have to literally say, will fix. Like, any indication
+that I'm acknowledging it as a bug is sufficient."
 
 **How to apply.**
 
@@ -96,8 +92,6 @@ intelligent."
   owner"): a model judges every owner reply and files the owner's approved request, and an hourly coverage check files
   each thread of the last seven days that no request, no PR `Discord:` line and no FFBox PR owns, for a reviewer. Its
   journal lines (`portal_logs` grep "bug threads") list today's unowned threads: read them instead of sweeping by hand.
-- A sweep you are asked for still starts from the full thread list of its window, never from a list of titles, and
-  its report has one row per thread.
 - A judgement of "is this an acknowledgement" is a model's reading of the whole message, never a phrase list; a
   question back to the reporter, "works as designed", "a feature request" and "already fixed in <build>" are not.
 - When you take a thread's work, make the thread a subject of your request (`request_work` / `update_work` `subjects`),
@@ -122,29 +116,51 @@ Max. Asked whether they should keep doing it, lothsahn answered, 2026-10-31 (w27
   `wNNN: still open:` line; the orchestrator decides whether anyone asks the reporter, and how.
 - FFBox's own turns (its replies to a player who wrote to it, its merge notices) are FFBox's, not a worker's post.
 
+## An FF1 game change is reviewed by a person before work starts (w100240, 2026-12-28)
+
+**Rule.** No worker starts or merges a functional change to FF1 (`Final-Factory/FinalFactory`) before a person has
+reviewed it. Functional: anything that alters what the game does or shows (rules, balance, input, UI, visuals, texts,
+saves).
+
+- **No review needed:** tests; nightly, bench and CI scripts; reference stills; fixes for crashes, hangs and stalls.
+  Desync fixes stay automatic too: that is the orchestrator's reading of an earlier rule of lothsahn's (w11538: "You
+  should only auto-process hangs, crash reports, and desyncs"); their words here do not name desyncs.
+- **Reviewed already:** work lothsahn asked for in their own words, or whose request records their yes.
+- **You find an FF1 bug:** investigate and reproduce it, but do not write the fix. Hand up a short brief
+  (`hand_up_requests`): what players see now, what would change, which players and saves are affected, the evidence,
+  and whether FFU has it too. The orchestrator asks lothsahn; the fix is filed after a yes.
+- **A nightly failure or a regression check:** fix the scenario or the test when that is what is wrong. When the game
+  is wrong, hand up as above.
+- FFU (`Final-Factory/ffu`) is not covered.
+
+**Why.** lothsahn, 2026-12-28: "Please have me review all functional game changes to ff1 before they get filed. I want
+to make sure that if we're changing the game, it gets human review. Test changes are fine, I'm only talking about
+functional changes to the game. Game crashes hangs and stalls can be fixed automatically." And: "I'd really like the
+review to happen before we start work."
+
+**How to apply.** An FF1 pull request that touches game code or assets carries one of these lines, and `pr_evidence.py`
+refuses it without:
+
+- `Game change: approved by <lothsahn or Ben> (w<the request that holds their yes>)`
+- `Game change: fixes a <crash, hang, stall or desync>: <what stopped>`
+
+Never write the first for a yes nobody gave. The check goes by paths, so a refactor, a speed-up or a hand revert of game
+code needs the line too; it cannot read whether the request really holds the yes.
+
 ## Every FF1 bugfix checks and fixes FFU too (w9165, 2026-12-14)
 
-**Rule.** Every agent that fixes a bug in Final Factory (FF1, `Final-Factory/FinalFactory`) — FF Factory workers,
-FFBox fix containers, and intake workers — must also verify the bug does not exist in Final Factory Universe (FFU,
-`Final-Factory/ffu`) and fix it there too:
+**Rule.** Whoever fixes an FF1 bug (a worker, an FFBox fix container, an intake worker; the fix itself needs the yes
+above unless it stops a crash, hang, stall or desync) also checks FFU (`Final-Factory/ffu`) for it, by play or test where
+FFU has the feature, and fixes it there in its own PR, merged on green CI. Port the FF1 systems the fix needs; a big
+port is handed up (`hand_up_requests`), not a reason to hold the FF1 fix. The report's `FFU:` line names one of:
 
-- After the FF1 fix, check `Final-Factory/ffu` for the same bug (by play or test where FFU has the feature) and fix
-  it there in its own PR.
-- If the FF1 systems the fix needs have not yet been ported to FFU, port them as well. When that port is big, hand
-  it up as a follow-up request (`hand_up_requests`) rather than holding the FF1 fix.
-- Every FF1 bugfix report carries an `FFU:` line naming one of:
-  - the FFU PR (`FFU: ffu PR #<n>`),
-  - why FFU does not have the bug (`FFU: not affected: <why, checked by play/test/code>`), or
-  - the follow-up filed to port the missing systems (`FFU: follow-up handed up (<wNNN or title>) to port <systems>`).
+- the FFU PR (`FFU: ffu PR #<n>`),
+- why FFU does not have the bug (`FFU: not affected: <why, checked by play/test/code>`), or
+- the follow-up (`FFU: follow-up handed up (<wNNN or title>) to port <systems>`).
 
 **Why.** lothsahn, 2026-12-14 (w9165): "Every bug that you get to fix on FF1, please verify the bug doesn't exist on FFU and fix it there too.  If the systems needed to make this work haven't yet been ported from FF1 to FFU, please do those as well.  Make this a rule you follow for all future FF1 bugfixes".
 
-**How to apply.**
-
-- Check FFU in an `ffu-slot` (`eval "$(ffu-slot take --branch <branch>)"`), run the matching test or play check
-  where FFU has the feature, and open and merge the FFU PR on green CI.
-- If an FF1 fix container cannot access `Final-Factory/ffu` (for example FFBox's fenced `ffdiagnose` container),
-  state the affected FF1 system and mechanic in an `FFU:` note in `pr_body` and `summary` so the FF Factory worker
-  that validates and merges the FF1 PR performs the FFU check and fix.
-- Checklist lines: [done](../checklists/done.md) (8b), [FFBox crash PRs](../checklists/ffbox-crash-pr.md) (6), and
-  [FFBox desync PRs](../checklists/ffbox-desync-pr.md) (5).
+**How to apply.** Work in an `ffu-slot` (`eval "$(ffu-slot take --branch <branch>)"`). A container that cannot reach
+`Final-Factory/ffu` (FFBox's `ffdiagnose`) names the FF1 system and mechanic in an `FFU:` note in `pr_body` and
+`summary`, and the worker that merges the FF1 PR does the FFU part. Checklist lines: [done](../checklists/done.md) (8b),
+[FFBox crash PRs](../checklists/ffbox-crash-pr.md) (6), [FFBox desync PRs](../checklists/ffbox-desync-pr.md) (5).

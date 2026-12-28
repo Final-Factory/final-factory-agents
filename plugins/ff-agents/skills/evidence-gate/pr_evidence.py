@@ -19,7 +19,9 @@ its 1:1 crop or slowed segment on 'Close-ups:' and, for occlusion, every surface
 w1567), a pick of a design, mock, model or asset named in the brief or the evidence carries its 'Picked:' line (the
 still the person picked, what it shows, their words, how they match, the build beside it; checklists/merge.md, w2669),
 art for FFU (an art/ folder, no Unity Assets/) names a capture of the reference as the built game shows it on 'Reference capture:' and the two main colours and the HDR accent on 'Art language:' (checklists/visual.md 5o, w2895),
-and a Deck-facing change says 'Real Deck: verified ...' or 'not verified on a real Deck' (checklists/deck.md). A change beside a comment quoting Ben's or lothsahn's design, or a description that says it reverses one, says 'Design reversal: asked <person> (<where>)' or 'Design reversal: none' (w5096; --diff-file D --base-dir B offline). It cannot tell whether anyone looked carefully. Standard library only; `gh` for everything that reads GitHub.
+and a Deck-facing change says 'Real Deck: verified ...' or 'not verified on a real Deck' (checklists/deck.md). An FF1 change to
+game code or assets says who approved it, or that it fixes a crash, hang, stall or desync, on 'Game change:' (w100240).
+A change beside a comment quoting Ben's or lothsahn's design, or a description that says it reverses one, says 'Design reversal: asked <person> (<where>)' or 'Design reversal: none' (w5096; --diff-file D --base-dir B offline). It cannot tell whether anyone looked carefully. Standard library only; `gh` for everything that reads GitHub.
 
     pr_evidence.py --repo OWNER/NAME --pr N               check one pull request (exit 1 on FAIL)
     pr_evidence.py --repo OWNER/NAME --pr N --comment     the same, and post the verdict on it
@@ -1895,6 +1897,62 @@ def design_reversal_problems(body: str, files: list[str] | None, diff_text: str 
             f"(lessons/research-the-decision-not-the-topic.md, w5096)"], hits
 
 
+# A change to what FF1 does or shows is reviewed by a person before work starts (lothsahn, w100240, 2026-12-28: "Please
+# have me review all functional game changes to ff1 before they get filed. ... Game crashes hangs and stalls can be fixed
+# automatically."). Decided by paths: what a player's build is made from. FFU has none of these folders.
+FF1_REPO = "Final-Factory/FinalFactory"
+FF1_GAME = re.compile(r"^(Assets|Packages|ProjectSettings|FMODProject|Native|NarrationSource)/")
+# Tests, editor code, and the dev tools that sit in Assets/Scripts but run only behind an automation, bench or probe
+# switch. Diagnostics/ is one except what it puts on a player's screen or does to a player's game. Dev-looking files
+# elsewhere (FogOfWarReveal, HonestPlay, FeatureToggles) are game code.
+FF1_NOT_GAME = re.compile(
+    r"^Assets/(Tests|TestsSlow|Editor)/|^Assets/(.+/)?Editor/|^Assets/Scripts/(PlayModeTests|FFTests)/|"
+    r"^Assets/Resources/(TestRunner|Tests)/|^Assets/Scripts/Behaviours/(Bench|Multiplayer/AgentControl)/|"
+    r"^Assets/Scripts/Behaviours/Cameras/(LightingBench|MapPanBench)[^/]*$|^Assets/Scripts/UI/UiOpenBench\.cs|"
+    r"^Assets/Scripts/Behaviours/Multiplayer/[^/]*(AutomationCommands|HarnessCommands|Probe)\.cs|"
+    r"^Assets/Scripts/Behaviours/Multiplayer/(LocalMultiplayerAutomation(Bootstrap|CommandRunner|SessionConfig)|"
+    r"AutomationChainExecutor|AutomationSessionArgs|CommandTiers)\.cs|"
+    r"^Assets/Scripts/Diagnostics/(?![^/]*(Prompt|Panel|Recovery|Cinematic)[^/]*$)|"
+    r"^Assets/Scripts/FFCore/Version/FFVersion\.cs|\.md$")
+GAME_CHANGE_LINE = re.compile(r"^\s*(?:[-*]\s+)?\**Game change\**\s*:\s*\**\s*(.*)$", re.IGNORECASE | re.MULTILINE)
+# "approved by lothsahn (w100205)", or the Discord message that holds their words (ff-discord's dev agent has no wNNN)
+GAME_CHANGE_APPROVED = re.compile(r"^approved by (lothsahn|ben)\b[^(\n]*\([^)\n]*(\bw\d+\b|https://discord\.com/channels/\d+/\d+)"
+                                  r"[^)\n]*\)", re.IGNORECASE)
+GAME_CHANGE_STOP = re.compile(r"^fixes an? (crash|hang|stall|desync)\s*[:,(]\s*\S+(\s+\S+){2,}", re.IGNORECASE)
+
+
+def ff1_game_files(files: list[str] | None, changes: dict | None = None) -> list[str]:
+    """The changed files an FF1 player's build is made from (w100240). A .meta counts only beside no other change of its
+    asset. ProjectSettings.asset in a version bump (FFVersion.cs beside it, one line each way) is the version, not the game."""
+    files, changes = files or [], changes or {}
+    bump = "Assets/Scripts/FFCore/Version/FFVersion.cs" in files
+    return [f for f in files if FF1_GAME.search(f) and not FF1_NOT_GAME.search(f.removesuffix(".meta"))
+            and not (f.endswith(".meta") and f.removesuffix(".meta") in files)
+            and not (bump and f == "ProjectSettings/ProjectSettings.asset" and 0 < changes.get(f, ("?", 0))[1] <= 2)]
+
+
+def game_change_problems(body: str, files: list[str] | None, changes: dict | None = None,
+                         repo: str | None = None) -> list[str]:
+    """An FF1 pull request that changes the game names who approved the change and in which request, or says it fixes a
+    crash, hang, stall or desync (w100240). It reads the line; it cannot tell whether the request really holds the yes."""
+    if repo and repo.lower() != FF1_REPO.lower():
+        return []
+    game = ff1_game_files(files, changes)
+    if not game:
+        return []
+    text = re.sub(r"<!--.*?-->", "", (body or "").replace("\r\n", "\n"), flags=re.DOTALL)
+    answers = [m.group(1).strip().rstrip("*").strip() for m in GAME_CHANGE_LINE.finditer(text)]
+    if any(GAME_CHANGE_APPROVED.search(a) or GAME_CHANGE_STOP.search(a) for a in answers):
+        return []
+    listed = ", ".join(game[:3]) + (f" and {len(game) - 3} more" if len(game) > 3 else "")
+    return [(f"'Game change: {answers[0]}' names no approval this check can read. " if answers else "")
+            + f"This pull request changes the FF1 game ({listed}), and a person reviews that before work starts. Add one "
+              f"line to the description: 'Game change: approved by <lothsahn or Ben> (w<the request that holds their yes>)', "
+              f"or 'Game change: fixes a <crash, hang, stall or desync>: <what stopped>'. No yes yet: do not write the "
+              f"line for them; hand up a brief and leave this open "
+              f"(lessons/a-fix-pr-names-its-reports.md, w100240)"]
+
+
 def check(body: str, files: list[str] | None = None, brief: str | None = None,
           changes: dict | None = None) -> tuple[list[str], list[str]]:
     """Every reason the evidence is not ready (empty = PASS), and notes that do not fail it."""
@@ -2307,6 +2365,7 @@ def main(argv=None) -> int:
             print("note: no file list (--files-file, or --repo and --pr): the rules that read the changed files "
                   "(Balance, Used by, Deck, UI paths) did not run", file=sys.stderr)
         design, _ = design_reversal_problems(body, files, *design_inputs(args))
+        design += game_change_problems(body, files, changes, args.repo)
         # w4495: with the files known, answer as the merge check does; a docs-only PR (#3765) failed here and passed there.
         if files is not None and not applies(files):
             return no_evidence_verdict(design)
@@ -2316,6 +2375,7 @@ def main(argv=None) -> int:
         body, files = pr.get("body") or "", [f["path"] for f in all_files]
         changes = changes_of(all_files)
         design, _ = design_reversal_problems(body, files, *design_inputs(args))
+        design += game_change_problems(body, files, changes, args.repo)
         if not applies(files):
             return no_evidence_verdict(design)
     else:

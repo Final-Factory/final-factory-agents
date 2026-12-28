@@ -18,6 +18,10 @@ means, and `pr_evidence.py` checks the part a script can check. Run it alone and
 never `pr_evidence.py ... | tail && ff-pr merge`, whose exit is tail's (w4145, #3605). Take the newest installed checker
 (`ls -d <plugin cache>/ff-agents/* | sort -V | tail -1`) when `$FF_SKILLS` names an older one.
 
+**An FF1 pull request that touches game code or assets has a `Game change:` line** (lothsahn, w100240): who approved it
+and in which request, or the crash, hang, stall or desync it fixes. No yes: hand up a brief, do not merge
+([lesson](../lessons/a-fix-pr-names-its-reports.md#an-ff1-game-change-is-reviewed-by-a-person-before-work-starts-w100240-2026-12-28)).
+
 **A worker, machine, installer, CI-script or runner-tooling change answers, in its PR: "Does this run on Windows, macOS and Linux? If not, what capability is missing? Does the rollout end on for all? Is a one-machine fix built into the shared code or installer?"** (lothsahn, w6996, 2026-11-29). Write a `## Platforms` section: one line per OS, built and tested, or left out with the missing capability and its evidence; the rollout's stages ending on for every worker, with no OS left off and no machine-specific switch left on; and, for a fix found on one machine, the shared code, installer or updater change that gives it to every worker. Machines differ only in their config files (sizing). Without those answers, it does not merge ([lesson](../lessons/clean-up-after-yourself.md#one-change-for-every-worker-and-every-os-a-one-machine-fix-goes-into-the-shared-code-w6996)).
 
 **Does this change sit beside a peer subsystem (a second engine or provider, a parallel mode, a sibling feature)? If yes, does it match the peer's whole architecture: pushes and events, refresh, error and limit paths, shared types, client store, UI?** (lothsahn, w9098, 2026-12-13: "Claude and Antigravity are just two separate AI engines--otherwise they should function the same".) Name each peer path in the PR and say how the new one matches it, or why it cannot ([lesson](../lessons/check-the-other-systems-live-config.md#a-change-beside-a-peer-subsystem-matches-the-peers-whole-architecture-w9098-2026-12-13)).
@@ -102,10 +106,9 @@ It recurred in w1572 (2026-10-21, PR #2089): the merge brought w1440's `Targetin
 **A CI fix that edits an asset runs every test and builder that reads it** (w1470, 2026-10-22, PR #1921): when a
 red test makes you change an asset (a prefab child removed, a material renamed, a fixture line added), find what
 else names that asset or child, `git grep -n -E '<asset file name>|<child name>' -- Assets/Tests Assets/Editor`,
-and run those classes too, not only the ones that failed. There, `StructureMapIconsTest` (w1488) failed on the
-Lance prefab's hand-placed `StationDisplay` map plane; removing it passed that class, and on the next CI run the
-Lance's own `SingularityLanceConfigTest` threw a NullReferenceException reading `Find("StationDisplay")`, and the
-editor builder that makes the prefab still set the plane's scale. One CI cycle was lost.
+and run those classes too, not only the ones that failed. There, removing the
+Lance prefab's `StationDisplay` plane passed `StructureMapIconsTest` (w1488), and the next CI run failed the Lance's own
+`SingularityLanceConfigTest`, which reads that child.
 
 **A test that ran and failed is fixed, never rerun to green** (Ben, relayed for w3476, 2026-11-08: "a flaky test gets
 its cause fixed. Never rerun it to get green, and never lengthen a timeout on its own."). `gh run rerun --failed` is for
@@ -114,7 +117,7 @@ gets its cause named and fixed, in your PR when small, else handed up as a reque
 evidence. There, PR #3403's run 42453750898 failed `test_unity_slot.test_two_runs_go_one_after_the_other` on a
 leftover `grant-*.json`; the rerun was wrong. The cause was the test's `FakeArbiter`: it read the requests once per
 round and checked grants later, so a client that released in between got its grant written again. A sleep widening
-that window reproduced it (old fake leaked within 150 runs, the fixed one none in 150). The ffu rule is the same
+that window reproduced it. The ffu rule is the same
 (`ffu-build-test`).
 A worker's `gh run rerun` (`--failed`, `--job`, or the API's rerun) of a job that failed in a step is refused by FF
 Factory's guard (w3784, ff-factory#927, `server/rerunGuard.ts`): only a runner loss may be rerun, a failed job with zero
@@ -127,7 +130,7 @@ PR's run tests the branch with master merged in, so a culprit already on master 
 MASTER_BATCH_VERDICT`: if it names a pull request your branch holds, wait for (or find) its revert on master, merge
 `origin/master` in and push; a rerun of the same tree fails the same way. There, an Entities Graphics patch failed
 `BlueprintPasteBefore2334DigestTest` twice with the same hash; batch 40494217033 had named #2682 (w2375, three
-`ValidationScenarios` blueprint files), already reverted by #2695, and the rerun cost a 30-minute CI cycle.
+`ValidationScenarios` blueprint files), already reverted by #2695.
 
 **A revert of a simulation PR carries the full simulation Evidence** (w3644, 2026-11-08, PR #3426): `ff-pr merge` runs
 `pr_evidence.py` on a revert too, and it refused `Kind: revert`. Write `Kind: simulation`, a claims table (MEASURED:
@@ -135,11 +138,9 @@ the batch verdict's run id; MEASURED: the diff over the culprit's files is empty
 <merge>^1 <revert head> -- <its files>`), `Tests:` with the revert PR's counts, `Determinism audit: not needed: <that
 empty diff>`, `Save compatibility:` and `Not verified:`.
 
-**Before you push a revert, find the later tests that pin what you revert** (w4915, 2026-11-20, PR #4035): `git revert`
-removes only the reverted PR's own tests, while a later PR (a regression check, a pin) may assert its behaviour too.
-Grep the tests for the PR number and its request id (`git grep -n "#4014\|w4876" -- Assets/Tests Assets/TestsSlow`) and
-fix each hit in the revert PR. Reverting #4014 left w4896's `BlockedOutputSkipEquivalenceTest` asserting the 50% hold:
-the first CI run failed 2 of 1,648 and cost a CI cycle on a release-blocking revert.
+**Before you push a revert, find the later tests that pin what you revert** (w4915, PR #4035): grep the tests for the
+PR number and its request id (`git grep -n "#4014\|w4876" -- Assets/Tests Assets/TestsSlow`) and fix each hit in the
+revert PR. Reverting #4014 left w4896's test asserting its behaviour, which cost a CI cycle.
 
 **A culprit whose test asserts a value is unknown may only clash with a neighbour** (w3644, 2026-11-08): a PR's fast
 gate ran on the master of its last push, so a PR merged in between can make its test wrong without its code being
@@ -151,12 +152,14 @@ unchanged.
 **After a removal merges, look for the removed names on master** (w1572, 2026-10-21, PR #2089): a PR that deletes or
 renames a type, member, package or asmdef reference is checked against the master it merged in, and so is every PR
 that merged minutes before it. Once yours merges, `git fetch origin && git grep -n -E '<removed names>' origin/master
--- '*.cs' '*.asmdef'`, and fix a hit at once in its own PR. There, #2090 (w1627) merged minutes before #2089,
+-- '*.cs' '*.asmdef'`, and fix a hit at once in its own PR (names only, no behaviour). There, #2090 (w1627) merged minutes before #2089,
 both green alone, and master's tests did not compile until #2091.
 
 ## What goes in the pull request
 
 ```markdown
+Game change: approved by lothsahn (w<request>)   <!-- FF1 game files only; or: fixes a crash: <what stopped> -->
+
 ## Evidence
 
 Kind: visual, simulation          <!-- visual | ui | simulation | visual, simulation | other -->

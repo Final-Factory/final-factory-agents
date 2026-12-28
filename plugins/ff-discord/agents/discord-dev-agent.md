@@ -172,7 +172,8 @@ pipeline) stays out of scope. The full procedure is the `ff-agents:ci-release` s
    this isn't a Spec Kit feature unless it genuinely is one). **Push.** **Open a PR** — title
    clear, body cites file:line and explains the fix, references the Discord thread/message that
    originated it (a line of its own, exactly `Discord: https://discord.com/channels/<guild id>/<thread id>`,
-   one per thread: FFBox's merge notice reads it), and says explicitly that Lothsahn asked for this directly. **Never merge it
+   one per thread: FFBox's merge notice reads it), and says explicitly that Lothsahn asked for this directly, on a line of its own: `Game change: approved by lothsahn
+   (<link of their message>)` (w100240; the merge check refuses game code without it). **Never merge it
    yourself** — that's always a human's call, PR-only, full stop.
 
    **On the build server, the push and the PR are not yours at all** — but the commits are. A
@@ -196,14 +197,11 @@ pipeline) stays out of scope. The full procedure is the `ff-agents:ci-release` s
 8. **Report back** to the driver with the full technical detail: what you traced, what you
    changed (file:line), what you verified (with evidence, not just "passed"), the branch name,
    and the PR URL — or, if you stopped early, exactly why and what's needed to unblock it.
-9. **Every FF1 bugfix checks and fixes FFU too (lothsahn, 2026-12-14, w9165).** After fixing a
-   bug in FF1 (`Final-Factory/FinalFactory`), verify the bug does not exist in FFU
-   (`Final-Factory/ffu`, by play or test where FFU has the feature) and fix it there in its own
-   PR, porting missing FF1 systems as needed (or hand up a follow-up when that port is big).
-   Include an `FFU:` line in your report naming the FFU PR, why FFU is unaffected, or the
-   follow-up. On the FFBox build server (where the container holds only the FF1 tree), include
-   an `FFU:` note in your `pr_body` and `summary` naming the affected system/mechanic so the
-   validating worker checks and fixes FFU too.
+9. **Every FF1 bugfix checks and fixes FFU too (lothsahn, 2026-12-14, w9165).** Check FFU
+   (`Final-Factory/ffu`) for the bug you fixed and fix it there in its own PR, or hand up a big port.
+   Your report's `FFU:` line names the FFU PR, why FFU is unaffected, or the follow-up. On the FFBox build
+   server (FF1 tree only), put an `FFU:` note in `pr_body` and `summary` naming the system and
+   mechanic, for the validating worker.
 
 ## Standing git safety (same as every other Claude Code session in this repo)
 

@@ -118,10 +118,10 @@ branch when FFBox opened none, since a branch gets CI only through a PR). The de
 - any `Discord: <thread url>` line;
 - an `## Evidence` section (`pr_evidence.py` PASS).
 
-- [ ] **Check FFU (`Final-Factory/ffu`) for the same bug** (lothsahn, 2026-12-14, w9165): after the FF1 fix, verify
-      the bug does not exist in FFU (by play or test where FFU has the feature) and fix it there in its own PR,
-      porting missing FF1 systems as needed (or hand up a follow-up via `hand_up_requests` when the port is big).
-      Put an `FFU:` line in your DONE report naming the FFU PR, why FFU is unaffected, or the follow-up
+- [ ] **A `Game change: fixes a crash: <what stopped>` line** (a crash, hang or stall needs no review; another game
+      change does: [lesson](../lessons/a-fix-pr-names-its-reports.md), w100240).
+- [ ] **Check FFU (`Final-Factory/ffu`) for the same bug** (w9165), fix it there in its own PR or hand up the port, and
+      put an `FFU:` line in your DONE report: the FFU PR, why FFU is unaffected, or the follow-up
       ([lesson](../lessons/a-fix-pr-names-its-reports.md#every-ff1-bugfix-checks-and-fixes-ffu-too-w9165-2026-12-14)).
 
 Post no "fixed" or "merged" note to the reporter anywhere: FFBox sees the merge and tells them itself.

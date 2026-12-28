@@ -167,7 +167,7 @@ blueprint-in-hand trap). Don't re-derive them here. Playtest-specific on top of 
   camera-specified render returns BLANK), so what you get still has overlay UI. Say so when a
   finding leans on it.
 
-## Bug reports (D6 — the journal IS the repro)
+## Bug reports (D6: the journal IS the repro)
 
 For each finding, write `bugs/<n>-<slug>.md` in the session dir
 (`~/Library/Application Support/Never Games/finalfactory/PlaytestSessions/<label>/`):
@@ -182,7 +182,8 @@ For each finding, write `bugs/<n>-<slug>.md` in the session dir
 - **Repro**: same seed/save + paste the command chain into PostReadyCommand (`;`-joined) or a .playtest
 ```
 
-Reproduce it once from the recorded chain before calling it a bug (SC-004). Distinguish
+Reproduce it once before calling it a bug (SC-004). Hand it up; fix only a
+crash, hang, stall or desync (w100240). Distinguish
 "the game did the wrong thing" from "I drove it wrong" — rejection feedback in `alerts` +
 the F7 power ratio + F4 pendingReason are the discriminators the harness gives you.
 
@@ -197,11 +198,11 @@ wait to completion) can be delegated, while goal choice and judgment stay in the
   spawn one native direct child on `gpt-5.6-terra` at `medium` effort, using a fresh bounded
   brief with the complete game-driver instructions: exact
   project and MCP pin, allowed commands, the 600-Step cap, terminal condition, evidence to return,
-  no judgment, no editor recovery outside `editor-ops`, and no grandchildren. Use native bounded
+  no judgment, no editor recovery outside `editor-ops`, no grandchildren. Use bounded
   waits of at most 60 seconds and keep the child active until it returns a terminal result; never
   end a child turn merely to wait for a background action.
 
-Check delegated results against `observe.state` and the journal before using them.
+Check delegated results against `observe.state` first.
 
 ## Cleanup checklist (SC-006 — leave no trace)
 

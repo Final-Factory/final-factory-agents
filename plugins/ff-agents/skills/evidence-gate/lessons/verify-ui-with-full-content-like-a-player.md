@@ -255,13 +255,11 @@ numbers. What w1399 measured:
 
 ## A standing finding is filed with its wNNN or fixed, and the critic's coverage gap is shot (w1546, 2026-10-19)
 
-w1546 was a bubble in the FF Factory portal for messages between people. Round 2 of its critic left one UGLY finding,
-marked STANDING: on the phone, the header's model chip overlapped the title. The report said "handed to the orchestrator
-to file". The orchestrator, for lothsahn, sent it back: "The critic's one UGLY finding still has no answer. ... 'Handed on
-to be filed' doesn't count. Either fix it here (it's a small layout change on a screen you're already shooting), or file
-it and give me the wNNN." The critic had also noted that no still showed many messages. That was exactly lothsahn's case:
-"we're missing chat messages to each other when there's a lot of stuff from you and we haven't checked our messages in a
-while". So the stills came back for a third round. The fix was 20 lines of CSS. Round 3 had 0 broken or ugly (#455).
+w1546 was a chat bubble in the FF Factory portal. Round 2 of its critic left one UGLY finding, marked STANDING: on the
+phone, the model chip overlapped the title. The report said "handed to the orchestrator to file"; it came back: "Either
+fix it here (it's a small layout change on a screen you're already shooting), or file it and give me the wNNN." The
+critic had also noted that no still showed many messages, which was lothsahn's own case, so a third round was shot. The
+fix was 20 lines of CSS; round 3 had 0 broken or ugly (#455).
 
 ### How to apply
 
@@ -270,8 +268,9 @@ while". So the stills came back for a third round. The fix was 20 lines of CSS. 
   handed up by default, and what the setup made (a window the tour forced open or dragged, an inherited place) is
   not a finding at all. lothsahn, w4341: "Are you flagging non-differences as problems?". w1546's chip overlap was a real one
   on the screen being shot, so fixing it here was still right.
-- **Fix it here** when the fix is small and the screen is one your stills already shoot. Filing it costs the person a
-  round as well.
+- **Fix it here** when the fix is small and the screen is one your stills already shoot: filing costs a round too. Not in
+  FF1: a standing defect nobody asked about is handed up, not fixed
+  ([w100240](a-fix-pr-names-its-reports.md#an-ff1-game-change-is-reviewed-by-a-person-before-work-starts-w100240-2026-12-28)).
 - **When the critic names a coverage gap that is the person's own case, shoot that state before anyone sees the
   stills.** For example: many items, long text, the busy day the request is about. Then have a new critic judge it. A
   missing still of the requester's scenario is a gap in the proof, not a minor finding.
@@ -463,7 +462,7 @@ filed or handed up as if the change had made them (the report r<N> of w4341 has 
 - The PR's line: `Critic: ... (S standing, noted) ...`; `pr_evidence.py` accepts `standing, noted` or a wNNN (a wNNN only
   when a person asked for it filed), and never lets `noted` settle an open NEW finding (tests:
   `test_a_standing_finding_is_noted_not_filed`).
-- A small fix on a screen your stills already shoot is still worth making here (w1546); the rule above only stops the
+- A small fix on a screen your stills already shoot is still worth making here (w1546; in FF1 only after a yes, w100240); the rule above only stops the
   default of turning every standing finding into a request.
 
 ## A UI element built in code has a test that it draws, and is looked at in the editor too (w4386, 2026-11-16)
