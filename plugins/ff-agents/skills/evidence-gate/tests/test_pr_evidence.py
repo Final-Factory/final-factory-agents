@@ -1167,6 +1167,28 @@ class FfuArtTest(unittest.TestCase):
                   "crates/ffu-client/src/main.rs", ".github/workflows/ci.yml", "docs/PLAN.md"):
             self.assertFalse(pe.applies([f]), f)
 
+    def test_test_files_under_src_are_not_art(self):
+        # w100267 (ffu #3952): a PR changing only a GPU test under src/ was asked for its art lines.
+        for f in ("crates/ffu-render/src/mesh/tests.rs", "crates/ffu-bake/src/tests.rs",
+                  "crates/ffu-render/src/mesh/tests/gpu.rs", "crates/ffu-bake/src/tests/sky.wgsl"):
+            self.assertFalse(pe.applies([f]), f)
+            self.assertEqual(pe.check("", [f])[0], [], f)
+        for f in ("crates/ffu-render/src/mesh.rs", "crates/ffu-render/src/contests.rs",
+                  "crates/ffu-bake/src/tests_sky.rs"):
+            self.assertTrue(pe.applies([f]), f)
+        problems = pe.check("## Evidence\n", ["crates/ffu-render/src/mesh.rs", "crates/ffu-render/src/mesh/tests.rs"])[0]
+        self.assertEqual(len(problems), 2, problems)
+        self.assertIn("(crates/ffu-render/src/mesh.rs)", problems[0])
+        self.assertIn("no 'Art language:' line", problems[1])
+
+    def test_art_language_na_has_to_say_why(self):
+        body, files = self.case("ffu-177-portal-nebula")
+        capture = "Reference capture: shots/ff1-portal-ingame.png"
+        why = self.with_lines(body, capture, "Art language: n/a, a mesh index fix, no colour or light changes")
+        self.assertEqual(pe.check(why, files)[0], [])
+        short = self.with_lines(body, capture, "Art language: n/a, a mesh fix")
+        self.assertIn("'Art language: n/a' has to say why", " ".join(pe.check(short, files)[0]))
+
 HERO_LINE = ("Hero art: concepts: shots/concept-a-tether.png, shots/concept-b-fold.png, shots/concept-c-lattice.png shown to "
              "Ben, he picked B; detail: compared with the Railgun and the Advanced Assembler in one still "
              "(shots/detail-side-by-side.png); differs: from the Railgun's slug and the Plasma Bolt's orb in "
