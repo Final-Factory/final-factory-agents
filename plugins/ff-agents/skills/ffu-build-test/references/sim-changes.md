@@ -240,3 +240,9 @@ Moved whole from ffu-build-test SKILL.md (w8914); the skill's core says when to 
   the FF1 raid world (`ffu-headless ff1 import tools/world/ff1-trailer-staging-0.50.0.54.zip --world --out
   start.world`, about 53 cells and 5,400 targets) and call `route` every tick. A `#[cfg(test)]` read method on the new
   wrapper broke the build when main merged code that called it (w5649), so leave read methods un-gated.
+- **A test about where a station stands needs one split off the start station, whose grid is 3921 by 3643 tiles**
+  (w10178, ffu #3927). A ship built beside the start station and split off keeps that station's grid. `landed.rs` cut the
+  sides down to `u8` for `landing_tile_at`, so a Landing Zone's outline was drawn about 1,830 tiles away. Every test used
+  a small grid and passed, and the fault showed only in the first new game played in the window. Never narrow a sector's
+  `width()` or `height()` below `u16`; the scene to copy is `a_ship_split_off_the_start_station_shows_before_it_ever_lands`
+  in `crates/ffu-client/src/zone_ghosts/tests.rs`.
