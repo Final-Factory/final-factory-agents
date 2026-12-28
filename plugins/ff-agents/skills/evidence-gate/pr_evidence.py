@@ -63,12 +63,12 @@ FFU_ART = re.compile(r"^art/.+\.(png|jpe?g|webp|ktx2|exr|hdr|tga|gltf|glb|bin|ob
 # FFU art made by code (w3097): ffu #222's dark sky came from ffu-bake's Rust (`ffu-bake darksky`) and passed as "no game
 # code or assets changed". The code that makes the image: ffu-bake's and ffu-render's sources (shaders, sky, meshes,
 # effects and their .ffx), ffu-client's fx.rs, and any .wgsl. Not their tests/, examples/, golden/ images, Cargo.toml
-# or docs, and not the rest of ffu-client (input, network, the window), so a test, CI or docs change does not trip it.
+# or docs, not a tests.rs or tests/ folder inside their src/ (w100267), and not the rest of ffu-client (input, network, the window), so a test, CI or docs change does not trip it.
 # w7589: the client files that pick each kind's look count too. FFU's asteroids were tinted round sprites chosen in
 # terrain_view.rs, outside every file above (lothsahn, w7584: "The asteroids look like blobs.  You were supposed to use
 # the models from FF1"): terrain_view.rs (terrain objects), packs.rs (building and unit models), view.rs (buildings'
 # quads), combat.rs (units' quads).
-FFU_IMAGE_CODE = re.compile(r"^crates/ffu-(bake|render)/src/.+\.(rs|wgsl)$|^crates/ffu-render/effects/.+\.ffx$|"
+FFU_IMAGE_CODE = re.compile(r"^crates/ffu-(bake|render)/src/(?!(.*/)?tests(/|\.rs$)).+\.(rs|wgsl)$|^crates/ffu-render/effects/.+\.ffx$|"
                             r"^crates/ffu-client/src/(fx|terrain_view|packs|view|combat)\.rs$|"
                             r"^(?!.*/(tests|examples|benches|golden)/).+\.wgsl$")
 
@@ -1068,6 +1068,9 @@ def ffu_art_problems(body: str, art_files: list[str]) -> list[str]:
         found.append("no 'Art language:' line: say the two solid main colours and the one bright, bloomy HDR accent, "
                      "and how they read on screen beside the game's own art (checklists/visual.md 5c; Ben, w2895: "
                      "\"they need to match my art style\")")
+    elif art[1].lower().startswith("n/a"):
+        if len(art[1]) < 25:
+            found.append("'Art language: n/a' has to say why (no colour or light on screen changes)")
     elif not (re.search(r"colou?rs?\b", art[1], re.IGNORECASE) and ACCENT.search(art[1])):
         found.append("'Art language' does not name the two main colours and the bright, bloomy HDR accent (w1066, "
                      "w2895): closeness to a reference is not the art language")
