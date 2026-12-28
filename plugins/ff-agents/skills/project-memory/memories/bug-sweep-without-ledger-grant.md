@@ -7,7 +7,8 @@ metadata:
 
 # A bug sweep without a ledger grant (w1907, 2026-10-23)
 
-A sweep worker ("triage the reports since X and fix every clear bug") often has no
+A sweep worker ("triage the reports since X"; it fixes crashes, hangs, stalls and desyncs and hands up a brief for any
+other FF1 bug, evidence-gate w100240) often has no
 ledger-read grant (`read_work all` is refused) and no `list_work` or `ffbox_activity` tool.
 It can still cover the whole window:
 

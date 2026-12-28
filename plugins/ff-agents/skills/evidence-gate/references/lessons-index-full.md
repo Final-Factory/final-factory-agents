@@ -271,6 +271,9 @@ One file each under `lessons/`: the rule, why (the incident, dated), how to appl
   owner ([section](../lessons/a-fix-pr-names-its-reports.md#every-bug-thread-has-an-owner-w1783-2026-10-22), w1783): a
   sweep covers every thread in its window, not titles someone picked, and an owner's acknowledgement in any words is a
   filed request (FF Factory's coverage check and owner watch now do both).
+- [An FF1 game change is reviewed by a person before work starts](../lessons/a-fix-pr-names-its-reports.md#an-ff1-game-change-is-reviewed-by-a-person-before-work-starts-w100240-2026-12-28)
+  (lothsahn, w100240): no worker starts or merges one without a yes, crashes, hangs, stalls and desyncs excepted; a bug you
+  find is a brief you hand up, and the PR carries a `Game change:` line `pr_evidence.py` checks.
 - [Max speaks in a bug thread only when asked](../lessons/a-fix-pr-names-its-reports.md#max-speaks-in-a-bug-thread-only-when-asked-w2711-2026-10-31)
   (lothsahn, w2711: "Stop"): a worker posts as Max in a #bug-reports, dev_bug_reports or feedback thread only when someone
   there mentioned Max or a person asked for that post; a save or a repro step it needs goes in its report as a blocker

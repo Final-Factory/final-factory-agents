@@ -8,7 +8,8 @@ date: 2026-10-02
 
 **Rule.** When the verification is finished and CI is green, merge your pull request yourself.
 Don't stop at an open PR and wait for the person. Hold one only for exceptional risk or a concrete
-timing reason, and say in your report which it is and when it will merge.
+timing reason, and say in your report which it is and when it will merge. An FF1 game change needs its yes before
+the work starts ([w100240](a-fix-pr-names-its-reports.md#an-ff1-game-change-is-reviewed-by-a-person-before-work-starts-w100240-2026-12-28)).
 
 **Why.** Ben, 2026-10-02: "stop holding prs, just merge them remember this... only hold pr's that
 are exceptionally high risk or you need to hold them for timing issues or something".
@@ -16,11 +17,7 @@ are exceptionally high risk or you need to hold them for timing issues or someth
 That day three finished pull requests of this very work (the FF Factory brief text, the memory
 versioning, the pointer in the game repo's `CLAUDE.md`) sat open with green checks for about four
 hours, each waiting for Ben's go. The brief had asked for that hold, and the worker kept it.
-Nothing about them was risky: prompt text with tests, a feature that does nothing until switched
-on, a docs change. Ben's approval added no check the tests had not already made.
-
-A held PR also hides its own state. "Open, green, waiting" reads the same whether it is finished
-or forgotten, so the person has to ask.
+None was risky, and Ben's approval added no check the tests had not already made.
 
 **How to apply.**
 
@@ -54,10 +51,8 @@ or forgotten, so the person has to ask.
 - **Check your branch first.** After any long wait (`wake_me`, a declared person wait, a background
   build) the sandbox's worktree may have been given to another worker. `git branch --show-current`
   must name your branch before the first git write; if it does not, `switch_branch` back (editor
-  stopped). w807 ran `git merge origin/develop` (then the integration branch) on `ffbox-f/w817-supply-bots-cache-drift` at 19:50
-  after slot2 had been moved there at 19:04, and reset it to its own tip (`fd7ae757d`, tree clean,
-  nothing pushed) once `Assets/Scripts/UI/HotbarRadial/` was missing. The reflog shows the move.
-  Say in the report that you touched the other branch and that it is back.
+  stopped). w807 merged into another worker's branch 45 minutes after the slot had moved, and had to reset it. If it
+  happens, say in the report that you touched the other branch and that it is back.
 - **An FF Factory worker never runs `gh pr checks`** (w2015, 2026-10-24): its vault token is fine-grained and cannot read
   checks, and the guard refuses `gh pr checks` and `--json statusCheckRollup` (21 refusals in 20 worker sessions in its
   first 18.5 h, several at a session's 3rd to 5th call). Use `ff-pr status` / `ff-pr merge`, and `blocked_on` with
@@ -65,14 +60,10 @@ or forgotten, so the person has to ask.
 - **Gate the merge on the check's result, not on "no longer pending".** `until ! gh pr checks N | grep
   -q pending; do sleep 10; done; gh pr merge N` merged a harness PR whose `validate` had failed in 6 s
   (a lesson count over the cap). Read `gh pr checks N` for `fail` before `gh pr merge`, in a script too.
-- **Merge in one gated command, pinned to the head you verified** (w864, 2026-10-10: the second slip of
-  this kind). FF Factory resumed the worker with "CI on ff-factory#270 finished: all 13 checks passed",
-  but that was the previous head's CI: the worker had pushed a merge of main since, its CI was still
-  running, and `gh pr checks 270 | grep -c pending; gh pr merge 270` printed 8 and merged anyway.
-  `gh pr checks` exits 0 only when every check passed (1 a failure, 8 pending; `gh pr checks --help`),
-  so let its exit code decide and pin the head:
+- **Merge in one gated command, pinned to the head you verified** (w864, 2026-10-10). A wake-up said CI had passed, but
+  for the previous head; `gh pr checks 270 | grep -c pending; gh pr merge 270` printed 8 and merged anyway.
+  `gh pr checks` exits 0 only when every check passed (1 a failure, 8 pending), so let its exit code decide:
   `sha=$(gh pr view N --json headRefOid -q .headRefOid) && gh pr checks N && gh pr merge N --merge --match-head-commit "$sha"`.
-  A wake-up that says CI is green is a reason to look, not the verdict.
 - **When the token cannot read checks** (`gh pr checks` and the check-runs API answer "Resource not accessible by
   personal access token", w905 2026-10-12 on Lothsahn's vault token), gate on the workflow runs of the PR's head
   instead: every `gh run list --branch <head branch> --json headSha,status,conclusion` entry whose `headSha` is the head
@@ -105,9 +96,8 @@ ready to merge. Finish it, or take the claim it would support out of the title a
 **Why.** On 2026-10-02 the quick-craft fix (#913) merged 37 minutes after it opened. Its own
 description said "The `watch_video` review is pending on BEAST". The day before, the miner
 explosion fix (#886) merged 39 minutes after it opened on editor-rig evidence, with the built
-game never looked at; it shipped in 0.50.0.64, where Ben found the explosion still huge. Workers
-are trusted to integrate verified work on their own, and that trust is the reason "verified" has
-to mean finished.
+game never looked at; it shipped in 0.50.0.64, where Ben found the explosion still huge. "Verified"
+has to mean finished.
 
 **How to apply.**
 
@@ -115,17 +105,13 @@ to mean finished.
   It fails on anything pending in the `## Evidence` section, and `--comment` leaves the verdict
   on the pull request before the merge.
 - Let the verdict gate the merge mechanically: `pr_evidence.py ... --comment && gh pr merge ...`.
-  On 2026-10-09 (w793, #1329) the check and the merge ran as two lines of one command; the check
-  said FAIL (its copy was one ff-agents release old) and the merge went through anyway. The newer
-  copy then said PASS, but the record before the merge was a FAIL.
-  On 2026-10-10 (w888, #1393) the same FAIL (a release-old copy) merged through `pr_evidence.py ... --comment 2>&1 |
-  head -2 && gh pr merge`: the pipe's exit status is `head`'s, always 0. Nothing may stand between the check and the
-  `&&`; redirect to a file to keep the output short.
+  Twice (w793, #1329; w888, #1393) a FAIL merged anyway: the two ran as separate lines, or through `| head -2 &&`, whose
+  exit status is `head`'s, always 0. Nothing may stand between the check and the `&&`; redirect to a file to keep the
+  output short.
 - If the review cannot run where you are (no key on this machine, no built player), move the work
   to where it can, or hold the pull request and say what is missing and when it will merge. Don't
   merge and promise the review afterwards.
-- Speed is not a reason. A merged change that is wrong costs a release and a report from a
-  player.
+- Speed is not a reason: a wrong merge costs a release and a player's report.
 
 ## Before the push: the repo's own pre-push check (ff-factory, w924, 2026-10-10)
 
@@ -149,8 +135,8 @@ git hook on purpose: a sandbox is a worktree, and a hook would land in the hooks
 only on `PASS` from the released ff-agents version. In w978 one command ran
 `python pr_evidence.py ...; gh pr merge ...`: the checker printed
 `evidence-gate: FAIL ... this pr_evidence.py is ff-agents 1.26.24, but 1.26.27 is released: its rules are older than the team's`
-and the merge ran anyway. The newer checker then wanted a `Window overlaps:` line (w981), which the PR lacked (the
-orchestrator had asked for that overlap check before the merge); it was added to the merged PR afterwards. A FAIL that
+and the merge ran anyway. The newer checker then
+wanted a `Window overlaps:` line, added after the merge. A FAIL that
 says a newer version is released is not a pass: update the plugin (`claude plugin marketplace update
 final-factory-agents`), run the checker alone with `--brief`, fix the PR body, then merge in its own call.
 
@@ -161,9 +147,8 @@ w1337 (two prefab lines and a test) took six CI cycles to merge on a Windows wor
 1. **A change that reaches prefabs or configs runs the whole suite on the PR** (`test_select.py`: "FULL SUITE: ... is
    configuration the simulation loads"), so it meets every test master is red on, while other PRs ran only their own
    classes and merged. Download the check's results XML (`gh run download <run> -D dir`, `editmode-results.xml`) and list
-   the `result="Failed"` cases before touching anything. Two failures there were not w1337's: a UI test master's batch
-   had gone red on (#1766, reverted by #1780), then new circuit tooltips that said a bare "Click" (#1735's w1306, fixed
-   by someone else's reword). Wait for that fix with `blocked_on` its PR, merge master in, push; do not edit another
+   the `result="Failed"` cases before touching anything. Two failures there were not w1337's (#1766, reverted by
+   #1780; #1735's tooltips). Wait for that fix with `blocked_on` its PR, merge master in, push; do not edit another
    worker's strings or panels to get green.
 2. **`fatal: remote error: upload-pack: not our ref <sha>` in the checkout step means the PR's temporary merge ref went
    stale** (master moved while the run started). No test ran. `gh run rerun --failed` reuses the dead ref and fails the

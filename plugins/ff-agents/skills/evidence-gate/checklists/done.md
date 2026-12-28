@@ -143,13 +143,11 @@ holds, or the report says what is left instead of DONE.
    <report> --done` checks both ([what is in a player's build is checked by running
    it](../lessons/whats-in-a-players-build-is-checked-by-running-it.md)). Ben, on #1760's tabs called done on master
    and then "in Build 111" from git: "so you're lying to me, or you didn't actually check".
-8b. **Every FF1 bugfix checks and fixes FFU too** (lothsahn, 2026-12-14, w9165). After fixing a bug in FF1
-    (`Final-Factory/FinalFactory`), check FFU (`Final-Factory/ffu`) for the same bug (by play or test where FFU has
-    the feature) and fix it there in its own PR. If the FF1 systems the fix needs are not in FFU yet, port them as
-    well; when that port is big, hand it up as a follow-up (`hand_up_requests`) rather than holding the FF1 fix. The
-    report carries an `FFU:` line naming the FFU PR, explaining why FFU does not have the bug, or naming the follow-up
-    filed to port the missing systems
-    ([every FF1 bugfix checks and fixes FFU too](../lessons/a-fix-pr-names-its-reports.md#every-ff1-bugfix-checks-and-fixes-ffu-too-w9165-2026-12-14)).
+8b. **FF1 game changes and bugfixes.** A functional FF1 change was reviewed by a person before work started, or stops a
+    crash, hang, stall or desync; any other FF1 bug you found is a brief handed up, not a fix
+    ([lesson](../lessons/a-fix-pr-names-its-reports.md#an-ff1-game-change-is-reviewed-by-a-person-before-work-starts-w100240-2026-12-28), w100240).
+    **Every FF1 bugfix checks and fixes FFU too** (w9165): its report has an `FFU:` line with the FFU PR, why FFU is
+    unaffected, or the handed-up port ([lesson](../lessons/a-fix-pr-names-its-reports.md#every-ff1-bugfix-checks-and-fixes-ffu-too-w9165-2026-12-14)).
 9. **Every bug thread.** A request to sweep, triage or cover bug reports has one row per #bug-reports and dev_bug_reports
    thread created or active in its window, read from the full thread list (FF Factory's `bug threads: coverage` journal
    lines, or the channels themselves), never from titles someone picked; and every thread where an owner acknowledged

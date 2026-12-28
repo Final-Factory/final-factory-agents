@@ -398,10 +398,10 @@ control, and a redesign goes out as 2 or 3 clearly different options built from 
     BROKEN (w3111: w3099's critic, 4 BROKEN, then 0 with the ask passed). Write the brief's own descriptions (old UI
     text, new strings) without quote marks, and the person's words under a `Ben's words:` heading or after their name:
     `b/words.md` must list no UI text as the person's (w5744: w5685's critic graded the new hint BROKEN three times as a
-    misquote of the old row's text, 0 once fixed). A style the brief names counts as an ask too: quote its own tokens (title font and tracking, accent, corners) from its source report into `--words`, or the critic grades the style's own type UGLY on every still (w4147: style B, Ben's pick in r197, Khyay caps titles; 11 of 11 mock stills UGLY for the title alone, three passes). A mock's backdrop is a whole game frame with the new window where the game opens the one it replaces, never a cropped panel on black (w4147). Its `critic.md` goes in the review
+    misquote of the old row's text, 0 once fixed). A style the brief names counts as an ask too: quote its own tokens from its source report into `--words`, or the critic grades the style's own type UGLY on every still (w4147: style B, Ben's pick in r197, Khyay caps titles; 11 of 11 mock stills UGLY for the title alone, three passes). A mock's backdrop is a whole game frame with the new window where the game opens the one it replaces, never a cropped panel on black (w4147). Its `critic.md` goes in the review
     folder with the stills. Fix every NEW broken or ugly finding or answer it with the person's words asking for exactly
     that; note the STANDING ones (`S standing, noted`; not filed or handed up by default, w4341; a small fix on a screen
-    you already shoot is made here, w1546); before a finding is fixed, filed or handed up, name its still's setup: which
+    you already shoot is made here, w1546, in FF1 after a yes, w100240); before a finding is fixed, filed or handed up, name its still's setup: which
     windows were open, where each was opened (fresh, or where an earlier language or step left it) and the screen size;
     re-shoot it in a fresh session with a player's steps before you call it setup or a finding: a window short beside
     one the tour opened, dragged or left in an old place is SETUP; beside one the game opened itself it is a finding

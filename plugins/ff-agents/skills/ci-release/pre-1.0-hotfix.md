@@ -13,7 +13,7 @@ beta for development branch we will want to bump the version to 1.0.0.0 too". Th
 
 ## The route
 
-1. **The fix lands on master first**, as any fix, through its own PR. FFBox's own fix runs keep branching from
+1. **The fix lands on master first**, as any fix, through its own PR (a functional one after a person's yes, w100240). FFBox's own fix runs keep branching from
    master too.
 2. **Does it go to `pre-1.0` at all?** lothsahn, 2026-11-27 (w6507): "Stop putting fixes in .50! You should only merge
    things to .50 if I specifically request them! .50 is for hangs, crashes, and desyncs and specifically requested

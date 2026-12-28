@@ -94,8 +94,7 @@ base's parked player meets no camp at all, and its edge is where the Build 108 r
    build, give both arms' built spawner mix, its capacity, and ships alive by type on a pinned editor timeline before
    calling camps weaker or stronger: [the lesson](../lessons/look-early-by-breakdown.md#a-ship-count-gap-is-not-a-garrison-change-w1740).
 4. **A design-level change is the person's call.** Bring the before/after curve as options with a recommendation;
-   fix without asking only what is clearly a bug (a mechanism flag: raids beyond the launch schedule, a raid above
-   the ship limit).
+   a clear bug too (raids beyond the launch schedule or the ship limit) is handed up before you fix it, w100240.
 5. **After it merges**, the next night's `BAL-*` stages are the first check: read them in the night's report, and
    compare with your after table. Far off: stop and find why before anything else changes.
 

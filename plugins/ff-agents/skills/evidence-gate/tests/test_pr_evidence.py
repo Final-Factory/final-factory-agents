@@ -2,6 +2,7 @@
 
     python3 -m unittest discover -s plugins/ff-agents/skills/evidence-gate/tests -p 'test_*.py' -v
 """
+import json
 import os
 import re
 import sys
@@ -1988,3 +1989,91 @@ class DesignReversalTest(unittest.TestCase):
             self.assertEqual(pe.main(args + ["--base-dir", str(self.ROOT)]), 1)
             body.write_text("E keeps the window.\n\nDesign reversal: asked Ben (w5053)\n", encoding="utf-8")
             self.assertEqual(pe.main(args + ["--base-dir", str(self.ROOT)]), 0)
+
+
+class GameChangeTest(unittest.TestCase):
+    """w100240 (lothsahn: "Please have me review all functional game changes to ff1 before they get filed ... Test
+    changes are fine ... Game crashes hangs and stalls can be fixed automatically"): an FF1 pull request that changes the
+    game names who approved it and where, or the crash, hang, stall or desync it fixes, on a 'Game change:' line."""
+
+    GAME = ["Assets/Scripts/UI/UiController.cs", "Assets/Tests/UI/X.cs"]
+
+    def problems(self, body="", files=None, changes=None, repo=pe.FF1_REPO):
+        return pe.game_change_problems(body, self.GAME if files is None else files, changes, repo)
+
+    def test_game_code_and_assets_without_the_line_fail(self):
+        for path in ("Assets/Scripts/UI/UiController.cs", "Assets/Prefabs/Ship.prefab", "Assets/UI/Icons/a.png",
+                     "Packages/com.unity.entities.graphics/Runtime/a.cs", "ProjectSettings/QualitySettings.asset",
+                     "Assets/Scripts/Diagnostics/DiagnosticsConsentPrompt.cs",
+                     "Assets/Scripts/Behaviours/Multiplayer/HonestPlay.cs"):
+            problems = self.problems("**TL;DR:** nicer.", [path])
+            self.assertEqual(len(problems), 1, path)
+            self.assertIn(path, problems[0])
+            self.assertIn("Game change: approved by <lothsahn or Ben>", problems[0])
+            self.assertIn("do not write the line for them", problems[0])
+
+    def test_tests_tooling_and_docs_need_no_line(self):
+        self.assertEqual(self.problems(files=[
+            "Assets/Tests/UI/X.cs", "Assets/TestsSlow/Y.cs", "Assets/Editor/Z.cs", "Assets/Plugins/Foo/Editor/Z.cs",
+            "Assets/Scripts/PlayModeTests/P.cs", "Assets/Resources/TestRunner/a.json",
+            "Assets/Scripts/Behaviours/Multiplayer/CircuitAutomationCommands.cs",
+            "Assets/Scripts/Behaviours/Multiplayer/LocalMultiplayerAutomationCommandRunner.cs",
+            "Assets/Scripts/Behaviours/Multiplayer/CommandTiers.cs", "Assets/Scripts/Diagnostics/FeelProbe.cs",
+            "scripts/nightly/scenarios/a.json", ".github/workflows/ci.yml", "docs/HowToPlay.md", "CLAUDE.md"]), [])
+
+    def test_one_game_file_among_tests_fails(self):
+        self.assertTrue(self.problems(files=["Assets/Tests/A.cs", "docs/a.md", "Assets/Scripts/Systems/A.cs"]))
+
+    def test_an_approval_that_names_who_and_where_passes(self):
+        for line in ("Game change: approved by lothsahn (w100205)", "**Game change:** approved by Ben (w4200)",
+                     "- Game change: approved by lothsahn, 2026-12-28 (request w100205, their words)",
+                     "Game change: approved by lothsahn (https://discord.com/channels/1/2/3)"):
+            self.assertEqual(self.problems("TL;DR\n\n" + line + "\n"), [], line)
+            self.assertEqual(self.problems("TL;DR\r\n" + line + "\r\n"), [], line)
+
+    def test_an_answer_that_names_no_approval_fails(self):
+        for line in ("Game change: approved by the orchestrator (w100205)", "Game change: approved by Claude (w1)",
+                     "Game change: approved by lothsahn", "Game change: none", "Game change: pending lothsahn (w1)",
+                     "Game change: not approved by lothsahn (w1)", "Game change: approved by Benny (w1)",
+                     "Game change: approved by <lothsahn or Ben> (w<the request that holds their yes>)",
+                     "Game change: fixes a bug: the button was in the wrong place", "Game change: fixes a crash",
+                     "<!-- Game change: approved by lothsahn (w1) -->", "Game change:"):
+            self.assertTrue(self.problems(line), line)
+        self.assertIn("names no approval", self.problems("Game change: none")[0])
+
+    def test_a_stop_named_with_what_stopped_passes(self):
+        for kind in ("crash", "hang", "stall", "desync"):
+            self.assertEqual(self.problems(f"Game change: fixes a {kind}: the joiner's load of a dock zone"), [], kind)
+
+    def test_other_repos_are_left_alone_and_offline_runs_go_by_paths(self):
+        self.assertEqual(self.problems(repo="Final-Factory/ffu"), [])
+        self.assertTrue(self.problems(repo=None))
+        self.assertEqual(self.problems(files=["crates/ffu-sim/src/lib.rs", "art/ship.blend"], repo=None), [])
+
+    def test_a_version_bump_passes_and_a_settings_change_does_not(self):
+        settings, version = "ProjectSettings/ProjectSettings.asset", "Assets/Scripts/FFCore/Version/FFVersion.cs"
+        self.assertEqual(self.problems(files=[settings, version], changes={settings: ("MODIFIED", 2)}), [])
+        self.assertTrue(self.problems(files=[settings, version], changes={settings: ("MODIFIED", 9)}))
+        self.assertTrue(self.problems(files=[settings], changes={settings: ("MODIFIED", 2)}))
+
+    def test_a_meta_counts_once_with_its_asset_and_alone(self):
+        self.assertEqual(pe.ff1_game_files(["Assets/a.png", "Assets/a.png.meta"]), ["Assets/a.png"])
+        self.assertEqual(pe.ff1_game_files(["Assets/a.png.meta"]), ["Assets/a.png.meta"])
+        self.assertEqual(pe.ff1_game_files(["Assets/Tests/A.cs.meta"]), [])
+
+    def test_the_named_pull_requests(self):
+        cases = json.loads((HERE / "fixtures" / "game-change-w100240.json").read_text(encoding="utf-8"))
+        for case in cases:
+            self.assertEqual(bool(self.problems(files=case["files"])), case["refused"], case["pr"])
+
+    def test_main_refuses_with_no_evidence_section_and_passes_with_the_line(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            body, files = Path(tmp) / "b.md", Path(tmp) / "f.txt"
+            files.write_text("Packages/com.x/Runtime/a.txt\n", encoding="utf-8")
+            args = ["--body-file", str(body), "--files-file", str(files), "--offline"]
+            body.write_text("**TL;DR:** x.\n", encoding="utf-8")
+            self.assertEqual(pe.main(args), 1)
+            body.write_text("**TL;DR:** x.\n\nGame change: approved by lothsahn (w1)\n", encoding="utf-8")
+            self.assertEqual(pe.main(args), 0)
+            self.assertEqual(pe.main(args + ["--repo", "Final-Factory/ffu"]), 0)

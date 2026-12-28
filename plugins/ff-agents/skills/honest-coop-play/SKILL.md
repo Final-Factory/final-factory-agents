@@ -6,8 +6,7 @@ description: "Use when resuming or continuing Final Factory's HONEST three-playe
 # honest-coop-play
 
 **The goal (Ben, 2026-09-22):** "beat the game WITHOUT cheats … one continuous game", played as a
-real three-player networked game with **a distinct agent on each machine**, coordinating so the
-game goes faster. Binding record: `specs/074-three-peer-full-playthrough/spec.md` FR-010..FR-012 +
+real three-player networked game with **a distinct agent on each machine**. Binding record: `specs/074-three-peer-full-playthrough/spec.md` FR-010..FR-012 +
 SC-007, tasks T144–T150; the current position is the newest dated SESSION HANDOFF in that
 feature's `plan.md` plus the T145 line in `tasks.md`. Cheat-accelerated saves (`074-p1`..`074-p7-*`)
 are determinism test fixtures only — they can never count toward this win.
@@ -30,7 +29,7 @@ are determinism test fixtures only — they can never count toward this win.
 4. **Check honesty per sitting (SC-007):** `python3 <skill>/scripts/save-meta.py <save.zip>` must
    print `AchievementsLocked: False` for every save (the flag is live: one unguarded cheat on the
    same build flips it to True — T149a); zero cheats executed; seed SHA == previous final SHA.
-5. A **recovery** (desync resync) keeps the game continuous — it is a bug to fix, not a restart.
+5. A **recovery** (desync resync) keeps the game continuous — fix it, no restart.
 
 ## Play like a human: automate (Ben, 2026-09-23)
 Winning honestly is not enough — play the way the game is meant to be played. Hand-crafting and hand-carrying
@@ -122,7 +121,7 @@ Windows build on BEAST) at the same source sha.
    previous board's still-valid claims, requests and team goal.
 6. **Agents — three, one per machine** (direct children, general-purpose on `opus`, background):
    fill `references/brief-host.md`, `brief-m3.md`, `brief-beast.md` (`<LEG>`, `<HOURS>`, `$E`) and spawn
-   them together. The driver does not play; it watches, adjudicates findings and owns fixes. Since w7344 the
+   them together. The driver does not play; it watches, judges findings, fixes crash, hang, stall and desync, hands up other game bugs (w100240). Since w7344 the
    M3 and BEAST agents cannot be children here driving their peer through `peer.sh` over ssh: they run as
    workers on their own machine (`request_pair`), call `ahttp.py` locally and talk through `message_pair`.
 7. **Watch.** One Monitor on `$E/host-terminal-<leg>.log` for `divergedSurfaces|DesyncRecovery|kicked|status error|won the game`

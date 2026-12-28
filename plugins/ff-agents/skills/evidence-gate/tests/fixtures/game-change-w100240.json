@@ -1,0 +1,120 @@
+[
+ {
+  "pr": "#4984 Tests: the click after an escaped station box, and one digit per frame while riding (w100209)",
+  "refused": false,
+  "files": [
+   "Assets/Tests/Haulers/StationBoxPreviewTest.cs",
+   "Assets/Tests/Haulers/StationControlGroupTests.cs"
+  ]
+ },
+ {
+  "pr": "#4983 Nightly: ask again for the night's bench ticket after a timeout (w100227)",
+  "refused": false,
+  "files": [
+   "Documentation/Bench-Lock.md",
+   "scripts/nightly/ffnightly.py",
+   "scripts/tests/test_nightly_ticket_retry.py"
+  ]
+ },
+ {
+  "pr": "#4981 w100217: FF1 stills of Defense Platforms with parked ships",
+  "refused": false,
+  "files": [
+   "docs/FF1-Reference-Stills.md",
+   "scripts/nightly/blueprints/w100217-defense-platform-ships.json",
+   "scripts/stills/library.json"
+  ]
+ },
+ {
+  "pr": "#4960 Station groups: Escape in a drag box orders no move; Ctrl+digit saves in Land mode",
+  "refused": true,
+  "files": [
+   "Assets/Scripts/PlayerController/Selection/StationOrderInput.cs",
+   "Assets/Scripts/PlayerController/Selection/StationSelectInput.cs",
+   "Assets/Tests/Haulers/StationBoxPreviewTest.cs",
+   "Assets/Tests/Haulers/StationControlGroupTests.cs",
+   "Documentation/Station-Multi-Select.md"
+  ]
+ },
+ {
+  "pr": "#4930 w11333: enforce crafter connector-slot count for selectable recipes",
+  "refused": true,
+  "files": [
+   "Assets/Localization/LocalizationMasterTable Shared Data.asset",
+   "Assets/Localization/LocalizationMasterTable_de.asset",
+   "Assets/Localization/LocalizationMasterTable_en.asset",
+   "Assets/Localization/LocalizationMasterTable_es.asset",
+   "Assets/Localization/LocalizationMasterTable_fr.asset",
+   "Assets/Localization/LocalizationMasterTable_it.asset",
+   "Assets/Localization/LocalizationMasterTable_ja.asset",
+   "Assets/Localization/LocalizationMasterTable_ko-KR.asset",
+   "Assets/Localization/LocalizationMasterTable_pt-BR.asset",
+   "Assets/Localization/LocalizationMasterTable_ru.asset",
+   "Assets/Localization/LocalizationMasterTable_tr.asset",
+   "Assets/Localization/LocalizationMasterTable_uk.asset",
+   "Assets/Localization/LocalizationMasterTable_zh.asset",
+   "Assets/Scripts/Blueprints/BlueprintTool.cs",
+   "Assets/Scripts/ControllerSystems/BlueprintInstantiatorSystem.cs",
+   "Assets/Scripts/FFCore/Blueprints/Blueprint.cs",
+   "Assets/Scripts/FFCore/Blueprints/BlueprintMetaItemManaged.cs",
+   "Assets/Scripts/FFCore/Crafting/CrafterRecipeRules.cs",
+   "Assets/Scripts/FFCore/Crafting/CrafterRecipeRules.cs.meta",
+   "Assets/Scripts/FFSystems/ConstructionBots/ConstructionBotTaskSystem.cs",
+   "Assets/Scripts/FFSystems/ConstructionBots/SwappedStructureSettings.cs",
+   "Assets/Scripts/Localization/Messages.cs",
+   "Assets/Scripts/NetworkOperations/Blueprints/BlueprintPlacementNetworkOperation.cs",
+   "Assets/Scripts/NetworkOperations/Cheats/SetCrafterRecipeClientRequest.cs",
+   "Assets/Scripts/NetworkOperations/Cheats/SetCrafterRecipeNetworkOperation.cs",
+   "Assets/Scripts/NetworkOperations/Settings/CircuitSetSystem.cs",
+   "Assets/Scripts/UI/Panels/ComponentPanels/AssemblyPanel.cs",
+   "Assets/Scripts/UI/ProductionPlanner/ProductionPlanSolver.cs",
+   "Assets/Scripts/UI/Tooltips/TooltipHelper.cs",
+   "Assets/Tests/ConstructionBots/SwappedStructureSettingsTest.cs",
+   "Assets/Tests/Multiplayer/Inventory/RealCraftTreeConfig.cs",
+   "Assets/Tests/Stations/CrafterRecipeSlotRuleTest.cs",
+   "Assets/Tests/Stations/CrafterRecipeSlotRuleTest.cs.meta"
+  ]
+ },
+ {
+  "pr": "#4870 w10013/w10014: circuit.cores.set replaces the retired circuit.calc.set; W4102 and W1906 nightly scenarios program the module's cores",
+  "refused": false,
+  "files": [
+   "Assets/Scripts/Behaviours/Multiplayer/CircuitModuleAutomationCommands.cs",
+   "Assets/Scripts/Behaviours/Multiplayer/CircuitModuleAutomationCommands.cs.meta",
+   "Assets/Scripts/Behaviours/Multiplayer/CommandTiers.cs",
+   "Assets/Scripts/Behaviours/Multiplayer/LocalMultiplayerAutomationCommandRunner.cs",
+   "Assets/Tests/Circuits/CircuitModuleAutomationCommandTests.cs",
+   "Assets/Tests/Circuits/CircuitModuleAutomationCommandTests.cs.meta",
+   "Assets/Tests/Playtest/CommandTiersTest.cs",
+   "Documentation/Circuits.md",
+   "scripts/nightly/make_w1906_circuit_filter_scenarios.py",
+   "scripts/nightly/make_w4102_block_category_scenarios.py",
+   "scripts/nightly/scenarios/CLIP-W1906-circuit-filter.json",
+   "scripts/nightly/scenarios/CLIP-W4102-block-category.json",
+   "scripts/nightly/scenarios/MP-W1906-circuit-filter-remote-client.json",
+   "scripts/nightly/scenarios/MP-W1906-circuit-filter.json",
+   "scripts/nightly/scenarios/MP-W4102-block-category.json",
+   "scripts/nightly/scenarios/SP-W1906-circuit-filter.json",
+   "scripts/nightly/scenarios/SP-W4102-block-category.json"
+  ]
+ },
+ {
+  "pr": "#4800 Mode-2 nightly: warm shader cache, host waits for a slow client, 4 lanes (w9806)",
+  "refused": false,
+  "files": [
+   ".github/scripts/mode2-ci-run.sh",
+   ".github/scripts/mode2-lanes.sh",
+   ".github/scripts/mode2-merge-summaries.py",
+   ".github/scripts/mode2-warm-shader-cache.sh",
+   "Assets/Resources/TestRunner/gate-manifest.json",
+   "Assets/Scripts/Behaviours/Multiplayer/LocalMultiplayerAutomationBootstrap.cs",
+   "Assets/Scripts/Behaviours/Multiplayer/LocalMultiplayerAutomationSessionConfig.cs",
+   "scripts/audit/run_build_multiplayer_audit.sh",
+   "scripts/audit/run_determinism_testcases.sh",
+   "scripts/audit/run_enemy_audit.sh",
+   "scripts/audit/run_flow_control_audit.sh",
+   "scripts/audit/run_loot_audit.sh",
+   "scripts/audit/run_player_persistence_audit.sh"
+  ]
+ }
+]
