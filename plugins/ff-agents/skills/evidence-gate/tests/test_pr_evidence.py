@@ -6,6 +6,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -1172,7 +1173,11 @@ class FfuArtTest(unittest.TestCase):
         for f in ("crates/ffu-render/src/mesh/tests.rs", "crates/ffu-bake/src/tests.rs",
                   "crates/ffu-render/src/mesh/tests/gpu.rs", "crates/ffu-bake/src/tests/sky.wgsl"):
             self.assertFalse(pe.applies([f]), f)
-            self.assertEqual(pe.check("", [f])[0], [], f)
+            with tempfile.TemporaryDirectory() as d:
+                body, files = Path(d, "body.md"), Path(d, "files.txt")
+                body.write_text("A GPU test.", encoding="utf-8")
+                files.write_text(f, encoding="utf-8")
+                self.assertEqual(pe.main(["--body-file", str(body), "--files-file", str(files), "--offline"]), 0, f)
         for f in ("crates/ffu-render/src/mesh.rs", "crates/ffu-render/src/contests.rs",
                   "crates/ffu-bake/src/tests_sky.rs"):
             self.assertTrue(pe.applies([f]), f)
