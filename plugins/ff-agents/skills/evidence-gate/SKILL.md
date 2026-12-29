@@ -5,7 +5,7 @@ description: "Use before any consequential action or recommendation (spending mo
 
 # Evidence gate: research the decision before acting
 
-**Scripts** (w2012): this skill's scripts are in `$FF_SKILLS/evidence-gate/` (`python "$FF_SKILLS/evidence-gate/pr_evidence.py"`; PowerShell `$env:FF_SKILLS`). `python` is Windows' name; on macOS or Linux use `python3`, or run the script itself (`"$FF_SKILLS/evidence-gate/pr_evidence.py"`, `#!/usr/bin/env python3`). An FF Factory worker on a machine with only python3 also gets a `python` that runs it (w5836: biscuit has no `python`). FF Factory sets `FF_SKILLS` for its workers to the `skills` folder of the ff-agents plugin the session loaded; without it, the folder is the "Base directory for this skill" Claude Code printed above this text. Never search a disk for them: `find / -name ui_look.py` walked all of lothsahn's C: ("Stop messing with my c:"), and FF Factory's guard refuses a search of `/`, a drive or a home folder.
+**Scripts** (w2012): in `$FF_SKILLS/evidence-gate/` (`python3 "$FF_SKILLS/evidence-gate/pr_evidence.py"`, PowerShell `$env:FF_SKILLS`; workers also get `python`, w5836). Without `FF_SKILLS`, use this skill's base directory. Never search a disk for them (w2012).
 
 One rule: **every choice or claim behind a consequential action carries a basis that fits it, and
 you do not act while one that affects the outcome is a guess.**
@@ -123,6 +123,7 @@ the 26 cap, a second correction): [references/adding-a-lesson.md](references/add
 
 | File | Read it when |
 |---|---|
+| [checklists/small-tasks.md](checklists/small-tasks.md) | sizing or routing a Final Factory task (`small:` vs. Opus, w100334) |
 | [checklists/done.md](checklists/done.md) | before `DONE: wNNN` or saying a request is finished |
 | [checklists/delete.md](checklists/delete.md) | before any remove on a machine's disk, a clean-up above all (w896) |
 | [checklists/tool-calls.md](checklists/tool-calls.md) | after a compaction and after a failed call (w7018) |
