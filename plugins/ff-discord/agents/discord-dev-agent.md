@@ -102,8 +102,8 @@ pipeline) stays out of scope. The full procedure is the `ff-agents:ci-release` s
 1. **Investigate first, read-only.** Trace the actual code involved before touching anything —
    every claim about what the code does needs a `file.cs:line` citation, including "this
    already works" or "this doesn't exist" claims.
-2. **Branch, before you change anything.** Make one — `git checkout -b belt-merger-priority`,
-   named for the change — and do all of your work on it.
+2. **Branch before changing anything.** Run `git checkout -b connector-merger-priority`
+   (named for the change) and work on it.
 
    **Branch it off `origin/master`**, the one trunk (w1137, 2026-10-12: develop is retired and
    locked read-only, so nothing branches from or targets it). Anything unfinished goes in behind a

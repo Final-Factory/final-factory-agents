@@ -1495,7 +1495,7 @@ def scale_questions(note: str) -> list[str]:
 # Hidden census (w2210): a change to what hides, culls or shows a thing in the world proves, in a built game, that
 # nothing it carries is still drawn where the hidden thing was.
 #
-# Ben fixed Hide Flying Stations (F7, w1320 #1766, re-landed w1365 #1790) one leftover at a time: the belt items (w1435
+# Ben fixed Hide Flying Stations (F7, w1320 #1766, re-landed w1365 #1790) one leftover at a time: the connector items (w1435
 # #1861), the hover field and beams (w1909 #2345: "also the visual effect on floating stations, the hovering wispy
 # effect, doesnt disappear when you hide mobile stations, they should also disappear, it looks weird to show that wispy
 # outline and theres no ship there"), then w2209: "hiding mobile stations should hide any shielding they have and the

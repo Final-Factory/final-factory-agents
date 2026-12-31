@@ -6,7 +6,7 @@ date: 2026-10-10
 
 # Unfinished content goes behind a feature toggle
 
-**Rule.** New items, recipes, buildings, research nodes, belt models or features that are not ready
+**Rule.** New items, recipes, buildings, research nodes, connector models or features that are not ready
 for players merge into `master` (the one trunk since w1137; develop is retired) behind a toggle and ship turned off for them. Do not keep them on a
 long-lived branch waiting for a review, and do not hide them by removing them from the config list.
 
@@ -22,11 +22,11 @@ every later id: gated content must stay loaded.
 - Declare the toggle in `Assets/Scripts/FFCore/Features/FeatureToggles.cs`: id, kind, owner (a person
   and the request id), created, remove-by, removal plan, description, `DefaultOnInDev`.
 - Pick the kind. **Simulation** if the fixed tick reads it or it changes the entities a fixed-tick
-  system creates (items, recipes, research, belt prefabs): fixed for a game, saved, the host's set wins
+  system creates (items, recipes, research, connector prefabs): fixed for a game, saved, the host's set wins
   on join, folded into the desync fingerprint. **Presentation** only for what one player sees. Unsure:
   Simulation.
 - Gate it: the **Feature Toggle** field on the item or research asset, **Connector Item Prefab
-  Feature Toggle** for a belt model, `FeatureToggles.IsOn(FeatureToggles.X)` in code. Asset gates name
+  Feature Toggle** for a connector model, `FeatureToggles.IsOn(FeatureToggles.X)` in code. Asset gates name
   a Simulation toggle. Gated content stays self-contained: nothing ungated needs or hands out a gated
   item, and a node that unlocks one carries the same toggle.
 - Test it both ways (`using (FeatureToggles.OverrideScope(FeatureToggles.X, true))`); a Simulation

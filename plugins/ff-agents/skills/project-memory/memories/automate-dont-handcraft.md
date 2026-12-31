@@ -16,7 +16,7 @@ idle". That moved objectives but is not how the game is played, and it cannot re
 
 **How to apply**
 - `craft.queue` and carrying items are bootstrap tools: the first miners, a construction bot, one-off
-  structures. Anything consumed continuously comes from a line: mining → printers/assemblers → belts →
+  structures. Anything consumed continuously comes from a line: mining → printers/assemblers → connectors →
   a Ship Assembler with a research-bot (or ship) recipe.
 - Routing is automatic and deterministic: a station-origin craft is routed by
   `ExecuteShipSpawnCommandSystem.FindNetworkedCommander` to the closest commander with a free slot on the

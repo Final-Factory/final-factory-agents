@@ -54,12 +54,12 @@ shaders and materials: [check who uses a shared asset](check-who-uses-a-shared-a
 Flying Stations or Hide Cargo Barges, the fog, a ship stowed or ridden, a ghost hidden over the UI) first lists every
 visual that thing can carry: its children, and the separate entities and GameObjects that follow it without being its
 children (VFX graphs, particles, shields, engine and thruster flames, lights and lamps, trails, beams, outlines,
-selection boxes, labels, icons, health bars, items on its belts and in its hands). Then it proves the hide in a built
+selection boxes, labels, icons, health bars, items on its connectors and in its hands). Then it proves the hide in a built
 game by a census, not by the list: with the thing hidden, count the renderers, particle systems and VFX still drawn
 inside its bounds. The answer is 0, or each one left is named with why it stays.
 
 **Why.** Hide Flying Stations shipped by w1320 (#1766, re-landed as #1790 by w1365) and was then fixed one leftover at a
-time, each PR listing by hand what it hid. Belt items stayed drawn on a hidden station (w1435, #1861). Then the hover
+time, each PR listing by hand what it hid. Connector items stayed drawn on a hidden station (w1435, #1861). Then the hover
 field and beams; Ben, w1909 (#2345, merged 2026-10-23): "also the visual effect on floating stations, the hovering wispy
 effect, doesnt disappear when you hide mobile stations, they should also disappear, it looks weird to show that wispy
 outline and theres no ship there". Then, on 2026-10-25 (w2209): "hiding mobile stations should hide any shielding they
@@ -76,7 +76,7 @@ of. A count of what is still drawn there catches all of them at once.
 2. In a built player (the slot pool), hide it and run the census: every enabled renderer, particle system and VFX
    (entity `MaterialMeshInfo` enabled and `DisableRendering` absent, GameObject `Renderer.enabled`,
    `ParticleSystem.isPlaying` or emitting, `VisualEffect` alive with particles) whose bounds meet the hidden thing's
-   bounds. Do it with every carried visual live: shields up, engines firing, a hover field, beams, items on belts. Save
+   bounds. Do it with every carried visual live: shields up, engines firing, a hover field, beams, items on connectors. Save
    the census (json or log) and film the hide at 60 fps.
 3. Put the `Hidden census:` line in the Evidence ([checklist 5l](../checklists/visual.md), merge.md):
    `Hidden census: <census log, clip>: with <the thing> hidden in a built player, 0 renderers, particle systems and VFX

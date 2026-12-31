@@ -43,3 +43,7 @@ message as plain text, without code blocks or Markdown they'd have to strip out.
 2026-10-02: "in general give me text that i need to paste that isnt code or whatever in non
 formatted text". Code blocks copy with their own line breaks, and Markdown marks end up in the
 post. Give one version, not three, unless they asked for options. Voice: ff-marketing `brand/voice.md` and the `plain-writing` skill.
+
+## Terminology: connectors, not belts (w100526, 2026-12-31)
+
+Final Factory has **connectors**, not belts (lothsahn, w4423 / w100526). Use "connector" / "connectors" in all docs, skills, PRs, reports, and public copy. Keep raw legacy FF1/FFU identifiers (`beltItems`, `SetFlyingBeltItemsRenderingJob`, `ff1_belts_live.rs`, etc.) only when literally matching an existing symbol or file path on disk.

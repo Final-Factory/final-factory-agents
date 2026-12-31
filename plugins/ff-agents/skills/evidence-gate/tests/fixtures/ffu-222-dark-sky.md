@@ -25,7 +25,7 @@ R.S1, the dark-mode nebula skybox. FFU now has its own sky in place of FF1's six
 
   So the default view matches FF1's, and the side views are darker ("darker, more space, less nebula", Ben on R.T5).
 - Bake cost: 36.2 s for 2048 faces on the M5 (release build, MEASURED); the pack is 15.2 MB.
-- Critique: three fresh critics ran. v1 was MINOR and v2 MAJOR (the knot filled the default view). Both were fixed. v3 was MINOR with nothing broken, and its first fix (dim the blue ridges so the sky stays darker than the belts) is in this PR. Its other two (move the violet off the factory's purple; a more saturated accent core) are left for Ben's look.
+- Critique: three fresh critics ran. v1 was MINOR and v2 MAJOR (the knot filled the default view). Both were fixed. v3 was MINOR with nothing broken, and its first fix (dim the blue ridges so the sky stays darker than the connectors) is in this PR. Its other two (move the violet off the factory's purple; a more saturated accent core) are left for Ben's look.
 - Local checks: `cargo fmt --check`, `check_sim_rules.sh`, workspace clippy `-D warnings`, `cargo check -p ffu-bake --no-default-features`, and the tests of ffu-bake, ffu-client and ffu-render all pass. No sim code changed.
 
 ## Not yet

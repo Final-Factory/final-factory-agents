@@ -19,7 +19,7 @@ before anyone read it as the same bug.
 **What to do instead.** `Referrer-Policy: same-origin`. It keeps the privacy intent — nothing
 referring leaves the origin — while a same-origin POST still carries a real `Origin`, and a
 cross-site one is nulled, which is precisely the case the CSRF check wants to refuse.
-`strict-origin-when-cross-origin` (the browser default) works too. Belt and braces: accept
+`strict-origin-when-cross-origin` (the browser default) works too. Defense in depth: accept
 `Sec-Fetch-Site: same-origin` as a second signal. Browsers compute that themselves and page
 script cannot set it, so it survives an Origin that arrived opaque for some unrelated reason.
 

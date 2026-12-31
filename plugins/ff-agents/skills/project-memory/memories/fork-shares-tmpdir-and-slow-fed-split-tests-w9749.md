@@ -12,7 +12,7 @@ it ("no '## Evidence' section") just before the merge.
 ## A round-robin or split test feeds slower than the outputs take
 
 To prove a building shares items between its outputs, add one item every N heartbeats, with N longer than an output
-needs to take another. With one item per heartbeat, a busy belt pushes the item on to the next output and hides the
+needs to take another. With one item per heartbeat, a busy connector pushes the item on to the next output and hides the
 bias.
 
 Why: w9749's first RED test fed one product per heartbeat, and master's code alternated there.

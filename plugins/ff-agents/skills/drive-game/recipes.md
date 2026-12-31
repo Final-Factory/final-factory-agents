@@ -462,7 +462,7 @@ develop and with a merged change reverted, to show whether the change alters any
 - **Pick a small real save.** Sandbox editors run with Burst OFF and the Jobs Debugger ON
   (`BurstCompiler.Options.EnableBurstCompilation` false). `MeltCPU.zip` (80,825 placeables, 676k entities)
   stepped at ~2.5 s per frame: unusable. The golden fixture
-  `Assets/Tests/Serialization/Fixtures/TimTesting-0.50.0.92.save.bytes` (1,864 placeables, 49 crafters, 106 belt
+  `Assets/Tests/Serialization/Fixtures/TimTesting-0.50.0.92.save.bytes` (1,864 placeables, 49 crafters, 106 connector
   groups, 66 obelisks), copied into the saves folder as `ffa-<session>-TimTesting.zip` (your `$TMPDIR` folder's name in front; the session lets you `rm -f` exactly that file with no approval), loads in about a minute and steps
   7-8 heartbeats per second. Remove the copy when done (it is outside the install folder, so no sweep takes it).
 - **Pump, don't wait.** With the editor unfocused an `EditorApplication.update` state machine advanced 13 frames

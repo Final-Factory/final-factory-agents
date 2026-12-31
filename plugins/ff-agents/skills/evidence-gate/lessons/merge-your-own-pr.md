@@ -158,7 +158,7 @@ w1337 (two prefab lines and a test) took six CI cycles to merge on a Windows wor
 
 ## A save version bump that keeps old saves loading needs no person (w1826, 2026-10-23)
 
-**Rule** (Ben, 2026-10-23, on FFBox's Leech belt-target fix that took the belt section from version 2 to 3: "its
+**Rule** (Ben, 2026-10-23, on FFBox's Leech connector-target fix that took the connector section from version 2 to 3: "its
 fine that a later version save doesnt load in an old version of the game lol. just backwards compatibility is
 important"):
 
@@ -177,7 +177,7 @@ important"):
   surfaces, a failing-first test and the two-peer check for a class 2 desync fix. Only the stop to ask a person for the
   bump itself is gone.
 
-**Why.** w1826 stopped at an open, green PR for hours to ask Ben and Lothsahn whether a belt section version bump was
+**Why.** w1826 stopped at an open, green PR for hours to ask Ben and Lothsahn whether a connector section version bump was
 allowed, though old saves loaded.
 
 **How to apply.** Before asking about a save-format change, check that an old-save load test is in the diff and ran

@@ -7,7 +7,7 @@ Grow the fleet from AUTOMATED ship production (Ship Assembler → Ship Yard → 
 Hand-crafting (`craft.queue`) and carrying items are for BOOTSTRAPPING only (first miners, a construction bot,
 one-off structures). Anything consumed continuously — research bots above all, their inputs, fleet ships —
 must come from AUTOMATED production lines, the way a human plays; that is the point of the game. Recipe
-(docs/HowToPlay.md §2b): inputs by belt into a Ship Assembler set to Asteroid/Planetary Research Bot on the
+(docs/HowToPlay.md §2b): inputs by connector into a Ship Assembler set to Asteroid/Planetary Research Bot on the
 SAME logistics network as the station cluster; finished bots auto-route to the closest station with a free
 slot (Ship Yard = buffer). Trap: a PLAYER within ~60 tiles of an assembler steals its output into their own
 fleet — keep clear of running lines. Build one line, prove it refills with nobody nearby, then copy it.

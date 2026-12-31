@@ -34,9 +34,9 @@ OUT="$TMPDIR/pt-$(date +%H%M%S)"; mkdir -p "$OUT"
 - Start from a scenario (`factory:N[:seed]`, `combat:N[:seed[:turrets]]`) or a snapshot. Save the start as the first
   request (`save {path}`) so the run can be replayed: a snapshot taken after a few warm-up `step`s keeps the repro
   short.
-- Call `discover` and `schema` once: `schema` lists the building kinds (belt, miner, crafter, sink, link, hold, solar),
-  the directions (east is x+1, north is y+1), every item and recipe, each kind's fields, and the Cargo Hold's rules
-  (one item, up to `hold_cap`; it pushes onto its belt only while a Solar Panel faces it).
+- Call `discover` and `schema` once: `schema` lists building kinds, directions (east is x+1, north is y+1), every item
+  and recipe, each kind's fields, and Cargo Hold rules (one item, up to `hold_cap`; pushes onto its connector only while
+  a Solar Panel faces it).
 
 ## 2. Play it
 

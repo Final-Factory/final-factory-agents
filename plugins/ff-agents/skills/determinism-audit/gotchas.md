@@ -51,7 +51,7 @@ load-bearing for future runs even where the original defect is fixed.
 - [A save-and-reload pair: checkpoints are rolling windows, the client rejoins by itself](#save-reload-pair) (w2558)
 - [A census diff at heartbeat 8 after every join: an empty saved buffer; the client report holds both halves](#empty-buffer-join) (w2868)
 - [A cross-OS mod desync hunt from a Linux client: cap its fps, script its rejoins, wait out the outlive window](#linux-client-mod-hunt) (w2826)
-- [A 0.50 (pre-1.0) belt and drop-box pair: circuits need their toggle, stacked boxes by a lethal hit, bot pickup needs research](#pre10-belt-dropbox-pair) (w3295)
+- [A 0.50 (pre-1.0) connector and drop-box pair: circuits need their toggle, stacked boxes by a lethal hit, bot pickup needs research](#pre10-connector-dropbox-pair) (w3295)
 - [A pair run of a 0.50 (pre-1.0) player: never on a fenced worker, the cache root as a 4th argument, master's runner](#pre-w5297-player-pair) (w5965; today's head on Linux: w6413)
 - [A Windows built-player client with the audit on: a 3-minute log, the report at exit, a launcher that is not the player](#win-client-audit-log) (w3371)
 - [A kill-and-rebuild pair in a flat-map world: no bot, 20-tile range, a rebuild in 3 seconds, calcs refuse ghosts](#kill-rebuild-pair) (w3562)
@@ -517,7 +517,7 @@ real path: `AudioController.SetAutomationMuted(true)` (`Assets/Scripts/Audio/Aud
 calls FMOD's `RuntimeManager.MuteAllEvents` (`AudioController.cs:73`), called from every automation
 role's `LocalMultiplayerAutomationBootstrap.ApplyGlobalSettings`
 (`Assets/Scripts/Behaviours/Multiplayer/LocalMultiplayerAutomationBootstrap.cs:412`) alongside a
-belt-and-braces `AudioListener` kill. **Rule**: automated runs must stay silent while Ben is at the
+redundant `AudioListener` kill. **Rule**: automated runs must stay silent while Ben is at the
 machine — any new automated-run entry point (built player OR editor) needs to call the FMOD mute
 path, not just the Unity one.
 
@@ -954,7 +954,7 @@ w2133 (2026-10-25, the client of a LothDesktop-host pair for PR #2507) lost abou
   - A link drop from the client: `kill -STOP <pid>; sleep 20; kill -CONT <pid>` was allowed by the harness and gave
     `ProtocolTimeout` → `ReconnectAttempt(1)` → `RejoinWorldApplied` (new epoch) → `ReconnectRestored` in 2.9 s.
   - `connector.items|x|z` and `circuit.dump|x|z` through the agent channel (the POST recipe above) read a headless
-    client's belts and circuits, to match the host's at one heartbeat.
+    client's connectors and circuits, to match the host's at one heartbeat.
 
 ## A Linux host leg on biscuit: console commands and detector counts from a headless host {#linux-host-leg}
 
@@ -1533,13 +1533,13 @@ From w3071 (2026-11-04), the client leg of a LothDesktop host / BEAST client pai
 
 w3278 (2026-11-06, an m5 Mac host and a BEAST Windows client, ret's 1.0.0.40 epoch save e8, PR #3282 against master
 765956344c). The bug forks a peer that has just loaded a save from one that kept running: on its first heartbeat
-after a load, a peer side-loads a restored hand-off into a circuit-stopped belt, and the long-running host does not.
+after a load, a peer side-loads a restored hand-off into a circuit-stopped connector, and the long-running host does not.
 
 - **A broken-build host that loads the save cannot show it.** The host loads the save too, so it makes the same move
   as every joiner and they agree. Master host, 2 joins, 4.5 min: 0 desyncs, though it served epochs e1 and e2. Right
-  after its load, the host's own belt showed the *client* side of ret's report: 1 item on (-73,-225), 2 on (-73,-226).
+  after its load, the host's own connector showed the *client* side of ret's report: 1 item on (-73,-225), 2 on (-73,-226).
 - **The RED run is a fixed host plus a broken-build client.** Dev builds of the same version join each other. The
-  fixed host keeps the long-running peer's state, and the master client forks as ret's clients did: 5 beltItems
+  fixed host keeps the long-running peer's state, and the master client forks as ret's clients did: 5 `beltItems` (legacy FF1 fingerprint key for connector items)
   desyncs, one at heartbeat 8 after every served epoch, with the diff exactly as in ret's report. The GREEN run is
   then fixed on both legs. Before you build, ask whether the bug needs a peer that did *not* just load. If it does,
   plan this mixed leg from the start.
@@ -1589,10 +1589,10 @@ both release it on the same heartbeat. A rehearsal on one machine found six trap
   and it warns so). `scripts/audit/compare_audit_records.py` compares the typed records over the whole window (all
   4,135 heartbeats, 28 fields), together with the DesyncVerdict counts. Run both.
 
-## A 0.50 (pre-1.0) belt and drop-box pair: circuits need their toggle, stacked boxes by a lethal hit, bot pickup needs research {#pre10-belt-dropbox-pair}
+## A 0.50 (pre-1.0) connector and drop-box pair: circuits need their toggle, stacked boxes by a lethal hit, bot pickup needs research {#pre10-connector-dropbox-pair}
 
 w3295 (2026-11-07, an m5 macOS host and a biscuit Linux client, direct IP, PR #3299 head 0646c0d935 on the pre-1.0
-line). The scenario: a side-load into a belt a circuit has stopped, stacked drop boxes, a save and reload, and a
+line). The scenario: a side-load into a connector a circuit has stopped, stacked drop boxes, a save and reload, and a
 client link drop. It passed (11,784 and 8,232 shared heartbeats, no divergence), but four traps cost time.
 
 - **On 0.50 a circuit needs the `circuits` simulation toggle.** With every toggle off, `circuit.set` is refused:
@@ -1600,7 +1600,7 @@ client link drop. It passed (11,784 and 8,232 shared heartbeats, no divergence),
   rejects it while `FeatureToggles` `circuits` is off). Launch the host with `-ffFeatures=circuits`; the host's set wins
   on join, and both logs print "simulation toggles on: circuits". Say in the report that the run departs from
   "every toggle off".
-- **Stack drop boxes with a lethal `structure.damage` on a belt tile that carries items.** Each one leaves an
+- **Stack drop boxes with a lethal `structure.damage` on a connector tile that carries items.** Each one leaves an
   Inventory Box with that tile's items on the tile, and a ghost the bots rebuild, but only once the player holds the
   part (`inventory.add|Connector|30`). Hit the same tile again after the rebuild for a stack. `probe.world`
   lists `inventoryBoxes`. `setting.spawneritem` changes what a spawner chest makes, but the chest first empties the
@@ -1661,7 +1661,7 @@ field shows:
   Rounds item is one shot (`GatlingGun.RoundsPerItem = 1`, `GatlingGun.cs:38`), so `RailgunSystem.cs:684` never takes
   the box branch that counts `GatlingTurret.RoundsFired`; the fingerprint's `gatlingRoundsFired`
   (`DeterminismStateFingerprint.cs:3478`) is the same on two peers whether the turrets fired or not. The turret's ammo
-  count does not show it either when belts refill it faster than it fires (it rose during w3371's run). Show firing
+  count does not show it either when connectors refill it faster than it fires (it rose during w3371's run). Show firing
   from the enemies: sample `ffauto:observe.state|enemies|<x>|<z>|40` around the turrets every ~20 s on a host. Enemies
   that came within range, lost health and were gone by the next sample are the witness (two Stingers at 30 and 45 and
   a Cutter at 3.5 at hb 822, gone by hb 1207). Matching fingerprints on every shared heartbeat then put the same

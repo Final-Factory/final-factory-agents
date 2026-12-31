@@ -929,7 +929,7 @@ def main():
     run(tmp, "thread-create", "ask_claude", "123", "--name", "How do mass drivers aim?", extra_env=fenv)
     run(tmp, "close", "70001", extra_env=fenv)
     # 70002, not a thread in #bug-reports: FF_SESSION_ID marks an agent, and FFBox's threads refuse agents.
-    run(tmp, "rename", "70002", "Belts stop", extra_env=fenv)
+    run(tmp, "rename", "70002", "Connectors stop", extra_env=fenv)
     run(tmp, "edit", "dev_chat", "555", "--text", "fixed wording", extra_env=fenv)
     run(tmp, "post", "dev_chat", "--text", "nope", "--dry-run", extra_env=fenv)
     p = run(tmp, "post", NOPERM, "--text", "0.50.0.46 is live", extra_env=fenv, expect_code=1)
@@ -953,7 +953,7 @@ def main():
           and tc["thread_id"] == "900000000000009999" and tc["text"] == "How do mass drivers aim?", tc)
     check("close names the thread", lines[3]["thread_id"] == "70001" and lines[3]["channel_id"] == "70001", lines[3])
     check("rename: the thread and its new name, done",
-          lines[4]["ok"] is True and lines[4]["thread_id"] == "70002" and lines[4]["text"] == "Belts stop", lines[4])
+          lines[4]["ok"] is True and lines[4]["thread_id"] == "70002" and lines[4]["text"] == "Connectors stop", lines[4])
     bad = lines[-1]
     check("a refused post is recorded with Discord's reason",
           bad["ok"] is False and bad["error"] == "HTTP 403: Missing Permissions"

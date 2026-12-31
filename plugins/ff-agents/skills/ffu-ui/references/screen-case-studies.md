@@ -50,8 +50,8 @@ Measure each of these on the still beside the mock before a critic round; each o
   panel medians (9,27,43 and 15,31,46) count the slot cells and the lit world showing through, and two tokens aimed at
   them were graded UGLY (slate, then a flat navy). Sample thin strips between slots: the mock's glass is 4,10,18 to
   4,11,22, and its empty slots are 6,17,27. Then FFU's old token was already within about 1 dE00. Over FFU's warm
-  belts, a higher alpha (215) keeps the glass from going grey. Measure candidates on the glass between slots, on an
-  empty slot and over lit belts, beside the mock, before the critic sees them. pr_evidence's `Pinned:` and
+  connectors, a higher alpha (215) keeps the glass from going grey. Measure candidates on the glass between slots, on an
+  empty slot and over lit connectors, beside the mock, before the critic sees them. pr_evidence's `Pinned:` and
   `Covered text:` need a Unity census that FFU does not make: say "not measured" and why.
 
 ## The HUD: matching r197's HUD mocks (w4106, three ui-critic rounds)
@@ -206,7 +206,7 @@ Measure each of these on the still beside the mock before a critic round; each o
   (m5's ffmpeg has no `drawtext` and refuses `-vsync`; read frames left to right from the first). watch_video's vfx
   detector anchored on the pointer's move, not on a 6 px ring.
 - **Turn a tile into screen pixels through the tilted look camera** (`Camera::to_screen`): a flat-camera `tile_pixel`
-  picked a Belt beside the Assembler it aimed at.
+  picked a connector beside the Assembler it aimed at.
 - **Tell the critic what each part of a mock is**: the first critic round graded every still BROKEN for a "missing hand
   chip" because it read r197's dashed ghost tile at the cursor as the chip, and for a note "beside the ghost". Quote
   the design's own words in the brief and name the parts (ghost, chip, note, slot); the second round then judged the

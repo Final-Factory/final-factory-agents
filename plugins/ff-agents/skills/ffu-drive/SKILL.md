@@ -93,8 +93,8 @@ $B/ffu --start factory:250000:1 --frames 600 --stats frames.json              # 
 ```
 
 `--warm 480` first runs 480 ticks so smelters have output. In the window: WASD or arrows pan, wheel or +/- zoom, drag,
-space pauses, `[` and `]` slow and speed the clock, F12 saves `ffu-shot-N.png` in the working folder, 1 to 5 pick
-belt, miner, crafter, sink and remove (Tab the next), R rotates, a left click places and a right click removes.
+space pauses, `[` and `]` slow and speed the clock, F12 saves `ffu-shot-N.png` in the working folder, 1-5 pick
+connector, miner, crafter, sink, remove (Tab cycles), R rotates, left-click places, right-click removes.
 `--pack DIR` draws each kind that has a baked model in DIR's `*.ffpack` (`ffu-bake` writes them). Always give a window `--seconds N` so nothing you start outlives your work.
 **A still or clip for a person is drawn as Ben plays** (w4431, Ben on flat stills: "but why is it 2d ugly sprites?"):
 `--look looks/ffu.look` (its 52 degree 3D camera, ffu #698/#723) and `--pack DIR` with models, never the bare flat
@@ -215,7 +215,7 @@ clean 60 fps 1920x1080 clip (as watch-video's w5282 note says).
 - End the clip before `--seconds` closes the window: a clip that outlasts it ends on whatever window was behind.
 A connected clip (`--connect ... --clip`) draws the builder's notice, as the window does: a refusal, or FP.20's
 "2 tiles taken" (ffu #654, w2895). Before that PR a clip drew panels but no notice, so no still could show one.
-`--autodrag N` drags an N-tile belt line east from the free tile nearest the view's centre, then releases it.
+`--autodrag N` drags an N-tile connector line east from the nearest free tile to centre, then releases.
 
 ## A live window for a person on their Mac desktop
 

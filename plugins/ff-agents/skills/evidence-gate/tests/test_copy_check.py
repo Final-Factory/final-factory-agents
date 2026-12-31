@@ -15,7 +15,7 @@ W1825_INTRO = ("Every build since late September 2026, newest first. New builds 
 
 # Feature paragraphs of 34, 35 and 36 words, the shape the w1825 worker noted in its own copy.
 TEMPLATE_PARAGRAPHS = """\
-Build sprawling factories across a solar system, linking mines to smelters with belts and drones. Every planet
+Build sprawling factories across a solar system, linking mines to smelters with connectors and drones. Every planet
 has its own resources, and moving them where they are needed is the heart of the game.
 
 Fight off waves of raiders that grow stronger as your factory grows. Turrets, shields and fleets of warships keep
@@ -33,7 +33,7 @@ BEN_2026_10_02 = "I make Final Factory. Build one space factory with your friend
 CASUAL = """\
 Patch notes for every build. The newest is up top.
 
-Big one this week: belts got a full rework, so old saves will rebuild their lines the first time you load them, which
+Big one this week: connectors got a full rework, so old saves will rebuild their lines the first time you load them, which
 takes a few seconds on a large map. Sorry about that. It only happens once.
 """
 
@@ -42,7 +42,7 @@ PATCH_LIST = """\
 
 - Enemy camps now respawn after a raid is beaten.
 - Fixed a crash when a mass driver lost power mid-shot.
-- Belts show their speed in the hover card.
+- Connectors show their speed in the hover card.
 - Turrets stop firing at wrecks.
 - The minimap remembers its zoom.
 - Mining drones return home when their station is full.
@@ -82,7 +82,7 @@ class CopyCheckTest(unittest.TestCase):
         self.assertEqual(cc.check_text(CASUAL), [])
 
     def test_parallel_openings_close_together(self):
-        text = ("New ships fly faster now. New belts carry twice as much. Turrets got cheaper. "
+        text = ("New ships fly faster now. New connectors carry twice as much. Turrets got cheaper. "
                 "New enemies show up on moons.\n")
         flags = cc.check_text(text)
         self.assertIn('<copy>:1,1,1: parallel openings: 3 close together start with "new ..."', flags)
@@ -101,7 +101,7 @@ class CopyCheckTest(unittest.TestCase):
         self.assertEqual(cc.check_text("Out in space you'll find the ruins of an old civilization.\n"), [])
 
     def test_em_dashes(self):
-        flags = cc.check_text("Belts are faster — much faster — and cheaper too.\n")
+        flags = cc.check_text("Connectors are faster — much faster — and cheaper too.\n")
         self.assertTrue(any("em dashes: 2" in f for f in flags), flags)
 
     def test_html_is_read_as_its_visible_paragraphs(self):
