@@ -16,7 +16,7 @@ should never perceive the simulation rate.
 Feature `specs/057-unified-rate-smooth-presentation/` is the staged program:
 
 1. Smooth the local player and camera.
-2. Smooth world entities, including belts and projectile particles.
+2. Smooth world entities, including connectors and projectile particles.
 3. Smooth UI values that currently step on heartbeats.
 4. Flip single-player from 60 UPS to the shared rate after auditing heartbeat-count-based constants (done: 16 UPS, then 20 UPS in w4404).
 

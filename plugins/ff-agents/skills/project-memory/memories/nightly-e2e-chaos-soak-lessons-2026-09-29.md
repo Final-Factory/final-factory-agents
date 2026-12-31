@@ -37,5 +37,5 @@ players present at start. A late joiner waited for its own grant and threw after
 minutes after the join is probably this. Fixed by GrantLateJoinersAsync (re-authors the idempotent op for new players).
 
 **Chaos plans cannot see deaths or capacity.** An outcome oracle in a pre-generated plan needs a runtime escape: the
-spawner kills a whole fleet (Frenzy on count 0), and a Station Core with a full belt holds at most 8 connectors (a put
+spawner kills a whole fleet (Frenzy on count 0), and a Station Core with full connector slots holds at most 8 connectors (a put
 adds nothing). ffnightly's `value` and `greater` asserts take `unless` for this.

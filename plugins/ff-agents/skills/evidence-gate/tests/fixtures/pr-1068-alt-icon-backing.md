@@ -18,7 +18,7 @@ Kind: visual
 | Claim | Basis | Where |
 |---|---|---|
 | Icons on bright, glowing buildings now stand out (the "hard to see" fix) | MEASURED: built players, same base and view; 3× crops of the map close-up and zoom 120/250, opacity .6/.75/.9 vs develop. At .75 the icon sits on a dark plate where the develop icon washes into the glow | K_zoom.jpg, 1080_map2.5_before_after.jpg |
-| The backing doesn't bury the factory | MEASURED: share of screen pixels Alt view changes (luminance Δ>25, HUD masked): zoom 250 develop 3.6% → 4.4%; zoom 1000 develop 7.8% → 6.1%. Looked at the 1080 and 800 pairs: belts and buildings still read around every plate | 1080_z250_before_after.jpg, 800_z250_before_after.jpg, diff3.png |
+| The backing doesn't bury the factory | MEASURED: share of screen pixels Alt view changes (luminance Δ>25, HUD masked): zoom 250 develop 3.6% → 4.4%; zoom 1000 develop 7.8% → 6.1%. Looked at the 1080 and 800 pairs: connectors and buildings still read around every plate | 1080_z250_before_after.jpg, 800_z250_before_after.jpg, diff3.png |
 | At max zoom icons are clearly smaller | MEASURED: `ScaleFor` unit test (on-screen size at 1000 = 0.5× the default, was 0.75×); looked at the 1080/800 z1000 pairs and clip frames 13–20 s | 1080_z1000_before_after.jpg, clip_frames_before_after.jpg |
 | Default-zoom size unchanged | MEASURED: `ScaleFor(250) == 1` (test); z250 pairs | ActiveItemIconScaleTest |
 | Cargo holds show their contents; an empty hold shows none | MEASURED: built player, holds at tiles (-67,-11),(-63,-11),(-58,-11),(-54,-11) read via `/v1/snapshot/structure`: AI Controller Circuit, Low Density Structure, Solid State Laser icons; the empty one has none | holds_row.png |

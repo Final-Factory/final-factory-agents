@@ -38,7 +38,7 @@ no scroll for in, `-5` notches for mid, `-45` for far (the farthest notch, 9.35 
 
 ## A sun shadow on the ground needs a mesh to fall on (w9145, measured on lothdesktop)
 
-Flat-quad floors (belts) never sample the shadow map, so a ship's shadow over belts shows nothing before or after a
+Flat-quad floors (connectors) never sample the shadow map, so a ship's shadow over connectors shows nothing before or after a
 fix. Lay a Cargo Hold floor with the agent API (`set {op: place, kind: "hold"}`; `cargo_hold` is no kind, `discover`
 lists them), as FF1's holds take its ship's shadow.
 

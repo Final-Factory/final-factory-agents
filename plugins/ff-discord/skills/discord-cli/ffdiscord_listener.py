@@ -477,7 +477,7 @@ class Listener:
             #
             # An operator has two routes that still work: a DM, handled above and unaffected
             # because a DM has no channel to list, and any watched channel. Discord permissions
-            # are the belt to this braces — a bot that cannot see a channel never gets the
+            # are defense-in-depth — a bot that cannot see a channel never gets the
             # message in the first place.
             #
             # Logged rather than dropped silently, and _bot_is_addressed is kept for exactly

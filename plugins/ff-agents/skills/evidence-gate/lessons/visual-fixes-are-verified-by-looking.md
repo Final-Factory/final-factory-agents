@@ -533,7 +533,7 @@ were published that way.
 
 **Rule.** Two legs compared still for still (HEAD against a revert, a flag on against off) are shot at the same game
 heartbeat, not at a wall time after launch, whenever the view changes with game time: fog that drifts, ships and
-belts that move, a day cycle. Read the heartbeat from any `ffauto:` command's answer (its `heartbeat` field), wait in
+connectors that move, a day cycle. Read the heartbeat from any `ffauto:` command's answer (its `heartbeat` field), wait in
 each leg until it reaches a set number, then shoot; write the heartbeat beside each still. Set the noise floor the
 same way: the same build in two legs, at the same heartbeats.
 

@@ -27,7 +27,7 @@ Moved whole from ffu-build-test SKILL.md (w8914); the skill's core says when to 
   - Every stored format bumps its version and remaps old ids as it reads them, before any restore check (snapshot, op
     log, world messages; `content::from_1_0_0_30`). A server WAL refuses an old segment instead, because it appends.
   - Oracle replays keep the recording's build ids. They map puts in through `layout::from_build` and fingerprints out
-    through `layout::in_build`, with `replay::absent_items`; a belt fingerprint is rebuilt from `connector_groups()`.
+    through `layout::in_build`, with `replay::absent_items`; a connector fingerprint is rebuilt from `connector_groups()`.
   - Expect re-pins of the hashes that hold ids: `golden_snapshot.rs`, `golden_world.rs`, `layout_is_pinned`,
     `golden/hashcheck.txt`, and the factory and world crosscheck CSVs (`--write-golden`). Give each a reason line, and
     check that every other scenario still matches.

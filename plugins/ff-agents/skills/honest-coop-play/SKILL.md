@@ -34,7 +34,7 @@ are determinism test fixtures only — they can never count toward this win.
 ## Play like a human: automate (Ben, 2026-09-23)
 Winning honestly is not enough — play the way the game is meant to be played. Hand-crafting and hand-carrying
 are bootstrap tools only; research bots, their inputs and fleet ships come from AUTOMATED lines (HowToPlay
-§2b: Ship Assembler on the stations' logistics network, belts in, bots auto-route; players within ~60 tiles
+§2b: Ship Assembler on stations' logistics network, connectors in, bots auto-route; players <60 tiles
 steal assembler output). The briefs carry this rule; the driver corrects any agent that drifts back into
 mass hand-crafting (h2–h3 hand-crafted several hundred research bots — the mistake this section exists for).
 Agents also SEE the game: every peer runs windowed and screenshots regularly (step 3, briefs).

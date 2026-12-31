@@ -33,7 +33,7 @@ $B/ffu --connect 127.0.0.1:PORT --seconds 30                                  # 
 - A `--dir` that already holds a snapshot is recovered from its log and `--start` is ignored: a crashed server comes
   back where its log ends (`recovered`, `replayed`, `truncated_bytes` on the start line).
 - `follow`'s line is the verdict: `mismatches_unplanted` must be 0 (exit 1 otherwise), `resyncs` counts mends.
-  `--probe-every N` places a belt every N ticks as a click would and adds `click_to_shown_ms` (p50, p95, max);
+  `--probe-every N` places a connector every N ticks like a click, adding `click_to_shown_ms` (p50, p95, max);
   `--probe-log FILE` logs every tick and probe. `--plant-fault-every N` corrupts the follower to show a resync mends
   it (a server built with `--features fault-injection`).
 - `enter`'s line has the join cost: `welcome_bytes`, `wire_bytes_per_building`, `welcome_ms`, `first_tick_ms`.
@@ -111,7 +111,7 @@ on a mismatch, a ledger error, an unbalanced window or a short fleet). Measured 
   - A ui-script cannot take a still, and the window closes when the script ends. Put `log "MARK"` after each step and a
     long `wait` after it, have the shell wait for `ui_script: MARK` in the client's stderr, then grab with ffu-drive's
     `window_shot.ps1 -ProcessName <your copy of ffu.exe, one name per client>`.
-  - The real mouse pointer over a window hovers a belt (an inspector panel and a yellow bracket in the still): end each
+  - A real mouse over a window hovers a connector (inspector panel + yellow bracket in the still): end each
     step with `hover @screen:27%,3%` (the HUD's top bar).
   - One of five runs lost a window to `GPU device lost (... driver implementation is at fault)` right after it joined;
     the same run passed when started again.

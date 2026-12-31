@@ -175,7 +175,7 @@ Columns:
 |---|---|---|---|---|---|---|---|---|
 | PT-01 | PT:12-22 | "An agent-API playtest does not make player-facing work done" | KEEP | Core | w7589, w8338 | OWNER (lothsahn ×2) | s | — |
 | PT-02 | PT:50-54 | "Never pass `--sender 1` in a playtest that judges what a player can do" | D1 (DR:60-66) | SIMPLIFY to 1 line linking DR | w6493 | | m (text) | low |
-| PT-03 | PT:37-39 | "`schema` lists the building kinds (belt, miner, crafter, sink, link, hold, solar)" | L1 | REWRITE as "call `schema`". The FF1 import added many kinds. | — | | g | low |
+| PT-03 | PT:37-39 | "`schema` lists the building kinds (connector, miner, crafter, sink, link, hold, solar)" | L1 | REWRITE as "call `schema`". The FF1 import added many kinds. | — | | g | low |
 | DT-01 | DT:31 | "CI runs `crosscheck --out` on Linux (biscuit), Windows (BEAST) and ARM macOS (the M3)" | L1 | REWRITE. ci.yml:958-961: crosscompare is Linux and Windows since w6836; the traces come from check-oracle's and test's slow suite since w7943. ARM macOS is checked by hand on m5. | w6836, w7943 | | m | low |
 | DT-02 | DT:27 | "A PR that moves the state hash re-runs the crosscheck after every merge of origin/main" | KEEP | Keep. It is consistent with w7947, which makes such merges rare. | w5686 | | s | — |
 | DT-03 | DT:15-25 | "`hashcheck` prints `\"golden_match\":true`" | KEEP | The home for hashcheck and crosscheck. BT §2's copy links here (D1). | — | | s | — |

@@ -184,7 +184,7 @@ One file each under `lessons/`: the rule, why (the incident, dated), how to appl
 - [A hide hides everything the thing carries](../lessons/check-every-kind-of-object-shared-presentation-draws.md#a-hide-hides-everything-the-thing-carries-proven-by-a-census-w2210):
   a hide, cull or visibility change lists every visual the thing carries, its children and the entities that follow it,
   and proves it with a built-game census of what is still drawn inside its bounds, expect 0, on a `Hidden census:` line
-  (Ben, w2209, after F7 left belt items, the hover field, then shields and engines: "and anything else, you keep missing
+  (Ben, w2209, after F7 left connector items, the hover field, then shields and engines: "and anything else, you keep missing
   stuff").
 - [Design and mock player-facing work before code](../lessons/design-and-mock-player-facing-work-before-code.md): a
   short design, mocks beside FF1's equivalent screen (2 or 3 options where the look is a choice), a fresh critic and the

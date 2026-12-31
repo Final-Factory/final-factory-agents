@@ -28,7 +28,7 @@ better, judged by eye beside it.
 **Why.** Two corrections from Ben on one day, 2026-11-12, both on the FFU client (Final Factory Universe, the Rust
 successor):
 
-1. The FFU fan-out (w2895, every unblocked `PLAN.md` row to parallel workers) had rows build and polish belts, turrets
+1. The FFU fan-out (w2895, every unblocked `PLAN.md` row to parallel workers) had rows build and polish connectors, turrets
    and panels on a flat 2D top-down stand-in of coloured squares. Ben: "this is supposed to be a 3d game engine. also i
    would love to be able to iterate more closely with you. you've done a lot. i need to play the game a bit and feel it
    and see it myself before getting into the weeds too much". It became w4008 (the 3D FFU client, built with Ben live on

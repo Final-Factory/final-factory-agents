@@ -6,6 +6,7 @@ Moved whole from evidence-gate SKILL.md (w8914); the skill's core says when to r
 
 - Label each number and recommendation **measured**, **sourced** or **guess**. Say what you saw,
   not what a title, a measurement table or a tool verdict implies.
+- **Terminology: connectors, not belts** ([lesson](../lessons/public-copy-sounds-like-the-person.md#terminology-connectors-not-belts-w100526-2026-12-31), lothsahn, w100526): Final Factory has **connectors**, not belts. Never write "belt" / "belts" in docs, skills, PRs, reports, or public copy (except when quoting a literal legacy on-disk symbol or path).
 - A brief for consequential work lists the decisions the work must settle, and says the worker
   settles its own guesses.
 - **A crash-repro brief states its budget: stop after one crash** of a person's machine ([checklist](../checklists/crash-repro.md), w3740).

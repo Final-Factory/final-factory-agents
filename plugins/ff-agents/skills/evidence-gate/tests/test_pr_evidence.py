@@ -1407,11 +1407,11 @@ class ScaleTest(unittest.TestCase):
 
 CENSUS_LINE = ("Hidden census: shots/f7-census.json, clips/f7-hidden.mp4: with a flying station hidden (F7) in the built "
                "player, 0 renderers, particle systems and VFX still drawn inside its bounds; it carries its children, the "
-               "hover field VFX, beams, shields, engine flames, lamp lights, belt items and its outline")
+               "hover field VFX, beams, shields, engine flames, lamp lights, connector items and its outline")
 
 
 class HiddenCensusTest(unittest.TestCase):
-    """w2210: Hide Flying Stations was fixed one leftover at a time (belt items, then the hover field, then shields and
+    """w2210: Hide Flying Stations was fixed one leftover at a time (connector items, then the hover field, then shields and
     engines; Ben: "and anything else, you keep missing stuff"). A hide change counts what is still drawn, in a built game."""
 
     def fixture(self, name):
@@ -1446,7 +1446,7 @@ class HiddenCensusTest(unittest.TestCase):
                 (" inside its bounds", "where it counted", ""),
                 ("0 renderers, particle systems and VFX still drawn", "no count", "it all looks hidden"),
                 ("0 renderers", "counts 2 still drawn", "2 renderers"),
-                ("; it carries its children, the hover field VFX, beams, shields, engine flames, lamp lights, belt items "
+                ("; it carries its children, the hover field VFX, beams, shields, engine flames, lamp lights, connector items "
                  "and its outline", "what the thing carries", "")):
             problems = self.run_check(CENSUS_LINE.replace(cut, new))[0]
             self.assertTrue(any(expect in p for p in problems), (cut, problems))
