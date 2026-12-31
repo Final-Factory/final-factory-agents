@@ -131,8 +131,7 @@ One file each under `lessons/`: the rule, why (the incident, dated), how to appl
   every line earning its place, and a fresh critic before anyone sees it; a clean word lint passed w1825's "LLM speak"
   (2026-10-02, w1825, w1926; [checklist](../checklists/public-copy.md)). Text to paste goes in the chat as plain text, no
   code block or formatting ([section](../lessons/public-copy-sounds-like-the-person.md#text-for-the-person-to-paste-is-plain-2026-10-02)).
-- [Review media goes inline](../lessons/visual-fixes-are-verified-by-looking.md#review-media-goes-inline-never-as-a-bare-path-w1384): every still and clip as `![name](<absolute path>)`,
-  a folder as its files, never a bare path (w1384).
+- [Review media goes inline](../lessons/visual-fixes-are-verified-by-looking.md#review-media-goes-inline-never-as-a-bare-path-w1384): publish preview images, screenshots, visual comparisons, and clips via `publish_review` (`/srv/fff/review/<topic>/<file>.png`), never `publish_attachment` (`att_` links, reserved for non-visual downloads like logs/saves/CSVs/zips); matching paired frames (same camera/view/crop) with clear labels for scrollable `stills` (`{path, look_at, sides}`) in decision cards; every still and clip inline as `![name](<absolute path>)`, a folder as its files, never a bare path (w1384; lothsahn, 2026-12-31, w100443 / w100450).
 - [Say what an id is, every time](../lessons/say-what-an-id-is.md): w293, #972, a sha or a sandbox
   name means nothing to a person; put what it is beside it, every time.
 - [Lessons belong in the harness repo, written before DONE](../lessons/lessons-belong-in-the-harness-repo.md):

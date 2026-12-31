@@ -88,7 +88,7 @@ One file each under `lessons/`: the rule, why (the incident, dated), how to appl
 - [lessons/settle-your-own-guesses.md](lessons/settle-your-own-guesses.md): Ben wants agents mostly autonomous; he confirms money, reserved actions and real forks, and is not a way out of research.
 - [lessons/research-the-decision-not-the-topic.md](lessons/research-the-decision-not-the-topic.md): Research the decision, not the topic; label every basis.
 - [lessons/look-early-by-breakdown.md](lessons/look-early-by-breakdown.md): Look early, by breakdown, against a written expectation.
-- [lessons/visual-fixes-are-verified-by-looking.md](lessons/visual-fixes-are-verified-by-looking.md): A built player, a clip that contains the event, the intended look in the person's words.
+- [lessons/visual-fixes-are-verified-by-looking.md](lessons/visual-fixes-are-verified-by-looking.md): A built player, a clip that contains the event, the intended look in the person's words; preview/comparison images inline via `publish_review`, never `publish_attachment` (w1384, w100450).
 - [lessons/merge-your-own-pr.md](lessons/merge-your-own-pr.md): Verified and green means merge.
 - [lessons/whats-in-a-players-build-is-checked-by-running-it.md](lessons/whats-in-a-players-build-is-checked-by-running-it.md): "X is (not) in Build N" rests on running that build, never a grep or git ancestry (w1770).
 - [lessons/ask-before-content-goes-live.md](lessons/ask-before-content-goes-live.md): Major new content on any Steam branch waits for the person's go for that moment (w1453); so do a machine's OS settings (w9529).

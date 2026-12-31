@@ -514,12 +514,21 @@ rule without the tool's prompt. Measured on the game repo's 600 pull requests me
 
 ## Review media goes inline, never as a bare path (w1384)
 
-**Rule.** When a person has to look at a still or a clip (a look to OK, a before/after, a preview video), each file
-goes into the message they read as its own `![name](<absolute path>)` line. FF Factory's page shows a PNG, JPG, GIF or WebP
-inline and an MP4, WebM or MOV as a player (`/api/image`; review files are under the review folder, `/srv/fff/review/<topic>/`
-on the portal). That holds for a worker's report, an orchestrator's relay, a `[needs you]` answer, a PR description the
-person reads in chat, and a dispatcher question.
+**Rule.** When a person has to look at a still, preview image, screenshot, visual comparison, or clip (a look to OK, a
+before/after, A vs B, quality/format/UI options, a preview video):
 
+- **Always publish with `publish_review`, NEVER `publish_attachment` (w100450).** Publish preview images, screenshots,
+  and visual comparisons with `publish_review` (under `/srv/fff/review/<topic>/<file>.png`), never with
+  `publish_attachment` (`att_` downloadable links). Reserve `publish_attachment` for non-visual downloads (logs, saves,
+  CSVs, zips) that a person needs to download rather than view inline.
+- **Paired frames for visual comparisons (w100450).** For before/after, A vs B, or quality/format/UI option comparisons,
+  publish matching paired frames (same camera/view/crop) via `publish_review` with clear filenames and labels so the
+  orchestrator can embed them inline (`![caption](/srv/fff/review/...)`) and attach them as scrollable `stills`
+  (`{path, look_at, sides}`) in decision cards.
+- **Inline markdown per file.** Each file goes into the message the person reads as its own `![name](<absolute path>)`
+  line. FF Factory's page shows a PNG, JPG, GIF or WebP inline and an MP4, WebM or MOV as a player (`/api/image`; review
+  files are under the review folder, `/srv/fff/review/<topic>/` on the portal). That holds for a worker's report, an
+  orchestrator's relay, a `[needs you]` answer, a PR description the person reads in chat, and a dispatcher question.
 - **A folder is its files.** `/srv/fff/review/w1182-fog-look-v4/` is one `![..](<..>)` line per clip and still in it,
   newest version first, never the `.preview/` encodes beside them.
 - **A bare name is a path.** `clip.mp4` or `![clip](<clip.mp4>)` is its absolute path under the review folder.
@@ -527,32 +536,41 @@ person reads in chat, and a dispatcher question.
 - **Never a path in backticks or plain text as the way to see it.** A path may appear as well (to find the file), but
   only beside the inline line.
 
-**Why** (w1384). Ben, 2026-10-13 (w1058 and w1061, preview 2): "you have to inline preview videos in this chat for me
-to verify them". Ben, 2026-10-15, after his orchestrator relayed a `[needs you]` question for w1182 whose only pointer was
-`/srv/fff/review/w1182-fog-look-v4/`: "I need to see the preview video for the fog. Stop giving me paths to videos and
-inline the videos like you should be doing and I've reminded you as such like 100 times".
-
-The same miss happened twice in one day, two ways:
-
-- w1182: the dispatcher's question named only the folder. w1378's `[needs you]` builder passed the folder through as
-  code, and the orchestrator relayed it.
-- w1241: the digest built its files from a kept report that FF Factory clips in the middle. `glow_800_closeup.jpg`
-  became `glow_800_closeup.jp`.
-
-The rule had been in the orchestrator's brief all along, and it did not hold. So FF Factory now resolves review paths on
-its disk (`server/reviewMedia.ts`): folders become files, bare names become absolute paths, cut-off names become their
-folder's files. It also puts inline what a person's orchestrator names bare (ff-factory PR for w1384, docs/orchestrators.md
-"Review media inline"). That is a backstop: write it inline yourself.
+**Why** (w1384, w100443 / w100450).
+- Ben, 2026-10-13 (w1058 and w1061, preview 2): "you have to inline preview videos in this chat for me to verify them".
+  Ben, 2026-10-15, after his orchestrator relayed a `[needs you]` question for w1182 whose only pointer was
+  `/srv/fff/review/w1182-fog-look-v4/`: "I need to see the preview video for the fog. Stop giving me paths to videos and
+  inline the videos like you should be doing and I've reminded you as such like 100 times".
+  The same miss happened twice in one day, two ways:
+  - w1182: the dispatcher's question named only the folder. w1378's `[needs you]` builder passed the folder through as
+    code, and the orchestrator relayed it.
+  - w1241: the digest built its files from a kept report that FF Factory clips in the middle. `glow_800_closeup.jpg`
+    became `glow_800_closeup.jp`.
+  The rule had been in the orchestrator's brief all along, and it did not hold. So FF Factory now resolves review paths
+  on its disk (`server/reviewMedia.ts`): folders become files, bare names become absolute paths, cut-off names become
+  their folder's files. It also puts inline what a person's orchestrator names bare (ff-factory PR for w1384,
+  docs/orchestrators.md "Review media inline"). That is a backstop: write it inline yourself.
+- lothsahn, 2026-12-31 (`w100443`, 1440p HDR format comparison, `Rg11b10Ufloat` vs `Rgba16Float`): the worker published
+  6 comparison PNGs via `publish_attachment` (`att_` download chips) instead of `publish_review`, so lothsahn got
+  downloadable links instead of inline images.
+  - lothsahn (2026-12-31, `w100443`): "Can you represent these as inline images instead of downloadable images?"
+  - lothsahn (2026-12-31): "Please make sure that in the future for preview images (especially comparisons) they're built inline and with comparisons I can scroll between and not downloadable links"
 
 **How to apply.**
 
-- Writing a report: publish with `publish_review`. Its answer gives the absolute paths. Put each file in as `![what it
-  shows](<path>)`, not the folder.
-- Relaying (an orchestrator, the dispatcher): copy each `![..](<..>)` line from what you relay. If you were given a
-  folder or a bare name, turn it into the file lines before you send. FF Factory's `[needs you]` already lists them that
-  way.
-- Before you send, run the check in [done.md](../checklists/done.md) item "Review media inline": any review path, folder,
-  wildcard or `.mp4`/`.png`/`.jpg` name in the message that is not inside `![..](<..>)` is a miss.
+- Writing a report: publish every preview image, screenshot, visual comparison, or clip with `publish_review` (never
+  `publish_attachment`; keep `publish_attachment` for non-visual downloads like logs, saves, CSVs, and zips). Its answer
+  gives the `/srv/fff/review/<topic>/<file>` paths. Put each file in as `![what it shows](<path>)`, not the folder.
+- Visual comparisons (before/after, A vs B, quality/format/UI options): capture matching paired frames (same
+  camera/view/crop) and publish them via `publish_review` with clear filenames and labels so the orchestrator can embed
+  them inline (`![caption](/srv/fff/review/...)`) and attach them as scrollable `stills` (`{path, look_at, sides}`) in
+  decision cards.
+- Relaying (an orchestrator, the dispatcher): copy each `![..](<..>)` line from what you relay, and attach comparison
+  pairs as scrollable `stills` (`{path, look_at, sides}`) in decision cards. If you were given a folder or a bare name,
+  turn it into the file lines before you send. FF Factory's `[needs you]` already lists them that way.
+- Before you send, run the check in [done.md](../checklists/done.md) item "Review media inline": any preview/comparison
+  image sent as `publish_attachment` (`att_`), or any review path, folder, wildcard or `.mp4`/`.png`/`.jpg` name in the
+  message that is not inside `![..](<..>)`, is a miss.
 
 ## A clip with a system dialog over the game is void (w1742)
 

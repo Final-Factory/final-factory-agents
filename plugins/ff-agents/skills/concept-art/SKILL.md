@@ -125,7 +125,8 @@ named (evidence-gate lesson `research-the-decision-not-the-topic`, "Name the par
 
 ## Bring them to the person
 
-- `publish_review` topic `<request>-concept-art` with every png and its json; put each image inline
+- `publish_review` topic `<request>-concept-art` with every png and its json (never `publish_attachment`, which is
+  reserved for non-visual downloads, w100450); put each image inline
   (`![look A: ...](<path it answers>)`) with its name, mode, prompt and cost, and the set's total, today's tally and
   the balance left.
 - For a pick, `waiting_on_person` with the images as previews, one answer per look.

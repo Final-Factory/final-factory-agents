@@ -66,11 +66,19 @@ holds, or the report says what is left instead of DONE.
    every quoted piece that is not word for word in its source (the brief, the person's words, the reports you cite). Copy
    the source's words or drop the quote marks. w1399's draft proof had Ben asking for "making the add stop button look
    nicer", which he never wrote (his words: "stand out just a little more"), and four critic quotes retyped from memory.
-   **Review media inline** (w1384): every still and clip the person must look at is its own `![name](<absolute path>)`
-   line. Scan the report for review paths (`/srv/fff/review/…`), folders, wildcards and `.mp4`/`.png`/`.jpg` names: one
-   not inside `![..](<..>)` is a miss, and a folder is each of its files, newest first, never `.preview/`
-   ([review media goes inline](../lessons/visual-fixes-are-verified-by-looking.md#review-media-goes-inline-never-as-a-bare-path-w1384)). Ben, 2026-10-15: "Stop giving me paths to
-   videos and inline the videos like you should be doing and I've reminded you as such like 100 times".
+   **Review media inline via `publish_review`** (w1384, w100450): every preview image, screenshot, visual comparison,
+   or clip the person must look at is published with `publish_review` (`/srv/fff/review/<topic>/<file>.png`), NEVER
+   `publish_attachment` (`att_` downloadable links; reserve `publish_attachment` for non-visual downloads like logs,
+   saves, CSVs, zips), and goes in as its own `![name](<absolute path>)` line. For visual comparisons (before/after, A
+   vs B, quality/format/UI options), publish matching paired frames (same camera/view/crop) with clear filenames and
+   labels so the orchestrator can embed them inline and attach them as scrollable `stills` (`{path, look_at, sides}`) in
+   decision cards. Scan the report for `att_` image links, review paths (`/srv/fff/review/…`), folders, wildcards and
+   `.mp4`/`.png`/`.jpg` names: one not inside `![..](<..>)` is a miss, and a folder is each of its files, newest first,
+   never `.preview/`
+   ([review media goes inline](../lessons/visual-fixes-are-verified-by-looking.md#review-media-goes-inline-never-as-a-bare-path-w1384)).
+   Ben, 2026-10-15: "Stop giving me paths to videos and inline the videos like you should be doing and I've reminded you
+   as such like 100 times". lothsahn, 2026-12-31 (`w100443`): "Please make sure that in the future for preview images
+   (especially comparisons) they're built inline and with comparisons I can scroll between and not downloadable links".
 6. **Open waits.** Every `wNNN: still open:` line that names a person (a reboot, a login, a decision, an
    approval) was declared with `waiting_on_person` before the turn ended, and no `wake_me` stands in
    for it ([a wait on a person is declared, not polled](../lessons/a-person-wait-is-declared-not-polled.md)).
