@@ -1,27 +1,12 @@
 # Done: before you report a request finished
 
-For a worker about to end a report with `DONE: wNNN`, or to say a request is finished. Every line
-holds, or the report says what is left instead of DONE.
+For a worker about to report `DONE: wNNN` or say a request is finished. Every line holds, or state what is left instead.
 
-1. **Merged.** Every PR of the request merged (verified and CI green, the game repo's `Test in editmode`, which on a PR runs only the touched tests;
-   a master batch that names your PR afterwards reopens the work as an urgent revert request, w1180;
-   [merge your own pull request](../lessons/merge-your-own-pr.md)), its `## Evidence` checked
-   ([merges](merge.md)).
-2. **The brief's Done, item by item.** Every check the brief's "Done" or "Done when" names ran and
-   passed (a live SP or MP run, a built-player still, a paired audit); one that did not is "still
-   open", whatever the PR's "Not verified" says. A failed run is explained with evidence (`git
-   merge-base --is-ancestor <fix> <build>`, the fixture fixed and rerun), never waved off (w704:
-   DONE on unit tests, reopened when the live run read 0 of 100).
-   A timed A/B is a Done item only when the request's goal is a performance number (lothsahn, w4924: "Timed tests
-   gate only perf-goal requests; others merge and time after"); for any other change, the after-merge timing is a
-   follow-up you hand up (`hand_up_requests`, reverting the change if it regresses), and it does not hold DONE
-   ([bench](bench.md)).
-   A built-player run counts only from the player you launched: its pid from your `launch --detach`, its session
-   file from `player_slots.py mine` ([w1856](../lessons/research-the-route-before-you-say-cant.md#drive-only-the-player-you-launched-w1856-2026-10-23):
-   the newest session file was another worker's player).
-3. **Steps after the merge.** Each step the brief asks for after the merge (a paired audit, a
-   release's first-hour check, the patch notes posted) ran, and the report says how it went
-   ([say DONE per request](../lessons/say-done-per-request.md)).
+1. **Merged.** Every PR of the request merged (verified and CI green, game repo's `Test in editmode`, which runs touched tests; a master batch naming your PR later reopens as an urgent revert, w1180; [merge your own PR](../lessons/merge-your-own-pr.md)), `## Evidence` checked ([merges](merge.md)).
+2. **The brief's Done, item by item.** Every check the brief's "Done" or "Done when" names ran and passed (live SP/MP run, built-player still, paired audit); any missed item is "still open", whatever the PR's "Not verified" says. Explain failed runs with evidence (`git merge-base --is-ancestor <fix> <build>`, fixture fixed and rerun), never wave them off (w704: DONE on unit tests, reopened when live run read 0 of 100).
+   Timed A/B gates Done only for a performance-number goal (lothsahn, w4924: "Timed tests gate only perf-goal requests; others merge and time after"); otherwise hand up after-merge timing (`hand_up_requests`, reverting on regression) without holding DONE ([bench](bench.md)).
+   A built-player run counts only from the player you launched: its pid from `launch --detach`, session file from `player_slots.py mine` ([w1856](../lessons/research-the-route-before-you-say-cant.md#drive-only-the-player-you-launched-w1856-2026-10-23): newest session file was another worker's player).
+3. **Steps after the merge.** Each post-merge step the brief asks for (paired audit, first-hour check, patch notes posted) ran, and the report says how it went ([say DONE per request](../lessons/say-done-per-request.md)).
 4. **Your temp files are cleaned up (w3686).** Before DONE, and before ending a long turn, you deleted the temp files, test
    data, build outputs and repeat-run artefacts you created, and left no GBs in tmp. Each one went with a plain
    `rm -rf "$TMPDIR/<name>"` with every path written out, so nobody was asked. `du -sh "$TMPDIR"` reads a few hundred MB at
@@ -60,25 +45,9 @@ holds, or the report says what is left instead of DONE.
    a request with several workers names the workers the block is about in `session_ids`. Biscuit, 2026-10-13: two headless players of closed requests (w1072,
    w1025) ran 27 h and 34 h on about 6 cores at 100% fans, and nobody's report had said they were still up
    ([processes you started end before DONE](../lessons/clean-up-after-yourself.md#processes-you-started-end-before-done-w1196-w1197)).
-5. **Labels and ids.** Each number and recommendation is labelled measured, sourced or guess, and
-   every id has its plain words beside it ([say what an id is](../lessons/say-what-an-id-is.md)).
-   **Quotes are copied, not recalled** (w1399): `python "$FF_SKILLS/evidence-gate/quote_check.py" <report or PR body> <the files it quotes>...` lists
-   every quoted piece that is not word for word in its source (the brief, the person's words, the reports you cite). Copy
-   the source's words or drop the quote marks. w1399's draft proof had Ben asking for "making the add stop button look
-   nicer", which he never wrote (his words: "stand out just a little more"), and four critic quotes retyped from memory.
-   **Review media inline via `publish_review`** (w1384, w100450): every preview image, screenshot, visual comparison,
-   or clip the person must look at is published with `publish_review` (`/srv/fff/review/<topic>/<file>.png`), NEVER
-   `publish_attachment` (`att_` downloadable links; reserve `publish_attachment` for non-visual downloads like logs,
-   saves, CSVs, zips), and goes in as its own `![name](<absolute path>)` line. For visual comparisons (before/after, A
-   vs B, quality/format/UI options), publish matching paired frames (same camera/view/crop) with clear filenames and
-   labels so the orchestrator can embed them inline and attach them as scrollable `stills` (`{path, look_at, sides}`) in
-   decision cards. Scan the report for `att_` image links, review paths (`/srv/fff/review/…`), folders, wildcards and
-   `.mp4`/`.png`/`.jpg` names: one not inside `![..](<..>)` is a miss, and a folder is each of its files, newest first,
-   never `.preview/`
-   ([review media goes inline](../lessons/visual-fixes-are-verified-by-looking.md#review-media-goes-inline-never-as-a-bare-path-w1384)).
-   Ben, 2026-10-15: "Stop giving me paths to videos and inline the videos like you should be doing and I've reminded you
-   as such like 100 times". lothsahn, 2026-12-31 (`w100443`): "Please make sure that in the future for preview images
-   (especially comparisons) they're built inline and with comparisons I can scroll between and not downloadable links".
+5. **Labels and ids.** Label each number/recommendation measured, sourced or guess; put plain words beside every id ([say what an id is](../lessons/say-what-an-id-is.md)).
+   **Quotes copied, not recalled** (w1399): `python "$FF_SKILLS/evidence-gate/quote_check.py" <report or PR body> <sources>...` flags quotes not verbatim in their source (copy verbatim or drop quotes; w1399 misquoted Ben's "stand out just a little more" as "making the add stop button look nicer" and retyped four critic quotes).
+   **Review media inline via `publish_review`** (w1384, w100443, w100450): publish every preview image, screenshot, visual comparison, or clip with `publish_review` (`/srv/fff/review/<topic>/<file>.png`), NEVER `publish_attachment` (`att_` links are for non-visual downloads: logs, saves, CSVs, zips). Comparisons use matching paired frames (same camera/view/crop, clear labels) for inline `![name](<path>)` and scrollable `stills` (`{path, look_at, sides}`). Scan for `att_` image links, bare `/srv/fff/review/…` paths, folders (expand newest first, no `.preview/`), wildcards, or `.mp4`/`.png`/`.jpg` outside `![..](<..>)` ([lesson](../lessons/visual-fixes-are-verified-by-looking.md#review-media-goes-inline-never-as-a-bare-path-w1384)). Ben, 2026-10-15: "Stop giving me paths to videos and inline the videos like you should be doing and I've reminded you as such like 100 times". lothsahn, 2026-12-31 (`w100443`): "Please make sure that in the future for preview images (especially comparisons) they're built inline and with comparisons I can scroll between and not downloadable links".
 6. **Open waits.** Every `wNNN: still open:` line that names a person (a reboot, a login, a decision, an
    approval) was declared with `waiting_on_person` before the turn ended, and no `wake_me` stands in
    for it ([a wait on a person is declared, not polled](../lessons/a-person-wait-is-declared-not-polled.md)).

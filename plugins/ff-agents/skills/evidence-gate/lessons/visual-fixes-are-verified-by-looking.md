@@ -6,72 +6,44 @@ date: 2026-10-11
 
 # A visual fix is verified by looking
 
-**Rule.** A change a player sees is verified in a built player, with before and after clips that
-contain the event, checked frame by frame against the intended look as the person described it.
-`watch_video` and its blind model review are a second opinion. A measurement, a pull request
-title or a tool verdict is not a look.
+**Rule.** Verify player-visible changes in a built player, with before/after clips containing the event, checked frame by
+frame against the intended look in the person's words. `watch_video` and its blind review are a second opinion; a
+measurement, PR title, or tool verdict is not a look.
 
-**Why.** Three fixes merged on 2026-10-01 and 02 on evidence for a different claim.
+**Why.** Three fixes merged 2026-10-01/02 on evidence for a different claim:
+- **Two players on one mobile station (#884):** verified by position numbers (0.0 units from seat); in 0.50.0.64 Ben saw
+  the rider still drawn with engine exhaust.
+- **Miner bot death explosions (#886):** proved from an editor rig ("No real station was deconstructed"), merged in 39 min;
+  in the same build Ben found the explosion still huge.
+- **Quick craft asking for an item a bot is carrying (#913):** merged in 37 min with `watch_video` pending; ~12 fps
+  editor frames missed the event.
 
-- **Two players on one mobile station (#884).** Verified by position numbers: the other rider's
-  ship was 0.0 units from its seat. In the 0.50.0.64 build Ben found the rider still drawn with
-  engine exhaust. The numbers measured where the ship was, not how it looked.
-- **Miner bot death explosions (#886).** The proof was frame sequences from an editor rig; the
-  pull request says "No real station was deconstructed". It merged 39 minutes after it opened. In
-  the same build Ben found the explosion still huge.
-- **Quick craft asking for an item a bot is carrying (#913).** Merged 37 minutes after it opened
-  with "The `watch_video` review is pending". Its clips were editor frames at about 12 fps, and
-  by the orchestrator's account they did not contain the moment the report was about.
+Ben: "did you even visually verify this", "VISUALLY VERIFY STUFF WITH VIDEO". The blind model review passed clips missing
+the event and approved a mistake the brief described as intended.
 
-The orchestrator had reported the first two to Ben as fixed. Ben: "did you even visually verify
-this", "VISUALLY VERIFY STUFF WITH VIDEO". Its record of that week also says the blind model
-review passed clips that did not contain the event, and approved a mistake because the brief
-described the mistake as the intended look.
-
-**How to apply.** [The visual checklist](../checklists/visual.md), in short:
-
-- Quote the person's description of what is wrong or what they want. Don't review against your
-  own description alone.
-- A built player from the slot pool, and the real event reached the way a player reaches it.
-- Name the frames where the event is. Step through them yourself, at a zoom where the detail
-  shows.
-- Report what you looked at. "Fixed" is for what was seen; otherwise say "changed, not yet seen
-  in a built game".
-- An orchestrator does not report a visual fix as done from a title, a table or a verdict. It
-  says what evidence the worker named.
+**How to apply.** [The visual checklist](../checklists/visual.md): quote the person's words; use a built player from the
+slot pool on the real event; name the event frames and step through zoomed in; say "changed, not yet seen in a built
+game" until seen; orchestrators report the evidence named, not a title or verdict.
 
 ## Hunt for what should not be there (w895, w1015)
 
-**Rule.** A visual check has two questions, asked separately: (1) is each thing the brief asked for
-there, and (2) what is on screen that the brief did not ask for? Answer (2) for every still and every
-frame of every sheet, as a written list: duplicate or leftover objects, ghost copies, dark or unlit
-silhouettes, stale UI, things overlapping or drawn on the wrong layer, flicker, clipped text. Each
-item is explained (and the person would call it intended) or fixed before the word "matches".
+**Rule.** Ask two separate questions per still/frame: (1) is each asked-for thing there, and (2) what is on screen that
+was not asked for? List duplicates, leftovers, ghosts, dark silhouettes, stale UI, wrong-layer overlaps, flicker, clipped
+text; explain or fix each before writing "matches".
 
-**Why.** Ben corrected the same miss twice.
-
-- **w895, PR #1406 v2 (2026-10-10).** The worker verified a hover card by a measurement (census
-  depth) instead of looking at the still. The card still read on top of the Defense Platform panel.
-  Ben: "the hover panel is clearly showing over the defense platform and then also intersecting with,
-  like, those sliders and stuff, which is bad, but it should just be behind the panels altogether."
-- **w1015, victory cinematic, PR #1487 (2026-10-11).** The worker checked sixteen labelled frames and
-  said they "match" Ben's six steps. The clip shows a dark ghost copy of the vessel left behind during
-  the pan. Ben: "why is there a black ghost vessel that stays behind, it looks weird".
-
-In both, the evidence was read against the request ("is X there?"), so anything extra was invisible
-to the check: nobody was looking for it.
+**Why.** Ben caught the miss twice:
+- **w895, PR #1406 v2 (2026-10-10):** hover card verified by census depth instead of looking; Ben: "the hover panel is
+  clearly showing over the defense platform and then also intersecting with, like, those sliders and stuff, which is bad,
+  but it should just be behind the panels altogether."
+- **w1015, victory cinematic, PR #1487 (2026-10-11):** 16 frames "matched" six steps while leaving a dark ghost vessel;
+  Ben: "why is there a black ghost vessel that stays behind, it looks weird".
 
 **How to apply.**
-
-1. After the "matches the brief" pass, do a second pass with the brief closed. Per frame write one
-   line: what is visible that was not asked for, or "looked for ghosts, leftovers, silhouettes,
-   stale UI, overlaps, z-order, flicker, clipped text: none".
-2. Zoom on the moving thing's start position, the area behind a camera pan, and every edge where two
-   panels or objects meet. Ghosts live where the object was a moment ago.
-3. `watch_video --mode vfx` has an "Out of place" section answered without the brief. It is a second
-   opinion: read it, then look yourself; its silence clears nothing.
-4. Put the list in the report under "Looked for, not asked for". The checklist line is
-   [visual.md](../checklists/visual.md) item 5b (Artifact hunt).
+1. Do a second pass with the brief closed; write what is unasked-for or "looked for ghosts, leftovers, silhouettes, stale
+   UI, overlaps, z-order, flicker, clipped text: none".
+2. Zoom on start positions, behind camera pans, and panel/object edges.
+3. Read `watch_video --mode vfx` "Out of place" as a second opinion, then look yourself.
+4. Put the list under "Looked for, not asked for" ([visual.md](../checklists/visual.md) item 5b).
 
 ## Every "it's gone" is shown close up, against every surface (w1567)
 
@@ -514,63 +486,38 @@ rule without the tool's prompt. Measured on the game repo's 600 pull requests me
 
 ## Review media goes inline, never as a bare path (w1384)
 
-**Rule.** When a person has to look at a still, preview image, screenshot, visual comparison, or clip (a look to OK, a
-before/after, A vs B, quality/format/UI options, a preview video):
-
-- **Always publish with `publish_review`, NEVER `publish_attachment` (w100450).** Publish preview images, screenshots,
-  and visual comparisons with `publish_review` (under `/srv/fff/review/<topic>/<file>.png`), never with
-  `publish_attachment` (`att_` downloadable links). Reserve `publish_attachment` for non-visual downloads (logs, saves,
-  CSVs, zips) that a person needs to download rather than view inline.
-- **Paired frames for visual comparisons (w100450).** For before/after, A vs B, or quality/format/UI option comparisons,
-  publish matching paired frames (same camera/view/crop) via `publish_review` with clear filenames and labels so the
-  orchestrator can embed them inline (`![caption](/srv/fff/review/...)`) and attach them as scrollable `stills`
-  (`{path, look_at, sides}`) in decision cards.
-- **Inline markdown per file.** Each file goes into the message the person reads as its own `![name](<absolute path>)`
-  line. FF Factory's page shows a PNG, JPG, GIF or WebP inline and an MP4, WebM or MOV as a player (`/api/image`; review
-  files are under the review folder, `/srv/fff/review/<topic>/` on the portal). That holds for a worker's report, an
-  orchestrator's relay, a `[needs you]` answer, a PR description the person reads in chat, and a dispatcher question.
-- **A folder is its files.** `/srv/fff/review/w1182-fog-look-v4/` is one `![..](<..>)` line per clip and still in it,
-  newest version first, never the `.preview/` encodes beside them.
-- **A bare name is a path.** `clip.mp4` or `![clip](<clip.mp4>)` is its absolute path under the review folder.
-- **A wildcard is its matches**, each its own line.
-- **Never a path in backticks or plain text as the way to see it.** A path may appear as well (to find the file), but
-  only beside the inline line.
+**Rule.** For any still, preview image, screenshot, visual comparison, or clip a person reviews (look OK, before/after,
+A vs B, quality/format/UI options, preview video):
+- **Always `publish_review`, NEVER `publish_attachment` (w100450).** Publish visual media via `publish_review`
+  (`/srv/fff/review/<topic>/<file>.png`), never `publish_attachment` (`att_` downloadable links). Reserve
+  `publish_attachment` for non-visual downloads (logs, saves, CSVs, zips).
+- **Paired frames for comparisons (w100450).** Publish matching paired frames (same camera/view/crop) via
+  `publish_review` with clear filenames and labels so the orchestrator can embed them inline
+  (`![caption](</srv/fff/review/...>)`) and attach them as scrollable `stills` (`{path, look_at, sides}`) in decision
+  cards.
+- **Inline markdown per file.** Put each file on its own `![name](<absolute path>)` line in reports, relays, `[needs you]`
+  answers, PR descriptions, and dispatcher questions (portal renders PNG/JPG/GIF/WebP inline and MP4/WebM/MOV via
+  `/api/image`). Expand folders (newest first, no `.preview/`), bare names, and wildcards to per-file inline lines; never
+  a bare path alone.
 
 **Why** (w1384, w100443 / w100450).
-- Ben, 2026-10-13 (w1058 and w1061, preview 2): "you have to inline preview videos in this chat for me to verify them".
-  Ben, 2026-10-15, after his orchestrator relayed a `[needs you]` question for w1182 whose only pointer was
-  `/srv/fff/review/w1182-fog-look-v4/`: "I need to see the preview video for the fog. Stop giving me paths to videos and
-  inline the videos like you should be doing and I've reminded you as such like 100 times".
-  The same miss happened twice in one day, two ways:
-  - w1182: the dispatcher's question named only the folder. w1378's `[needs you]` builder passed the folder through as
-    code, and the orchestrator relayed it.
-  - w1241: the digest built its files from a kept report that FF Factory clips in the middle. `glow_800_closeup.jpg`
-    became `glow_800_closeup.jp`.
-  The rule had been in the orchestrator's brief all along, and it did not hold. So FF Factory now resolves review paths
-  on its disk (`server/reviewMedia.ts`): folders become files, bare names become absolute paths, cut-off names become
-  their folder's files. It also puts inline what a person's orchestrator names bare (ff-factory PR for w1384,
-  docs/orchestrators.md "Review media inline"). That is a backstop: write it inline yourself.
-- lothsahn, 2026-12-31 (`w100443`, 1440p HDR format comparison, `Rg11b10Ufloat` vs `Rgba16Float`): the worker published
-  6 comparison PNGs via `publish_attachment` (`att_` download chips) instead of `publish_review`, so lothsahn got
-  downloadable links instead of inline images.
+- Ben, 2026-10-13 (w1058, w1061): "you have to inline preview videos in this chat for me to verify them". Ben, 2026-10-15
+  (w1182 folder `/srv/fff/review/w1182-fog-look-v4/` relayed via w1378; w1241 clipped `glow_800_closeup.jp`): "I need to
+  see the preview video for the fog. Stop giving me paths to videos and inline the videos like you should be doing and
+  I've reminded you as such like 100 times". FF Factory backstops this (`server/reviewMedia.ts`, docs/orchestrators.md),
+  but write inline lines yourself.
+- lothsahn, 2026-12-31 (`w100443`, 1440p HDR format comparison, `Rg11b10Ufloat` vs `Rgba16Float`): 6 comparison PNGs were
+  published via `publish_attachment` (`att_` download chips) instead of `publish_review`.
   - lothsahn (2026-12-31, `w100443`): "Can you represent these as inline images instead of downloadable images?"
   - lothsahn (2026-12-31): "Please make sure that in the future for preview images (especially comparisons) they're built inline and with comparisons I can scroll between and not downloadable links"
 
 **How to apply.**
-
-- Writing a report: publish every preview image, screenshot, visual comparison, or clip with `publish_review` (never
-  `publish_attachment`; keep `publish_attachment` for non-visual downloads like logs, saves, CSVs, and zips). Its answer
-  gives the `/srv/fff/review/<topic>/<file>` paths. Put each file in as `![what it shows](<path>)`, not the folder.
-- Visual comparisons (before/after, A vs B, quality/format/UI options): capture matching paired frames (same
-  camera/view/crop) and publish them via `publish_review` with clear filenames and labels so the orchestrator can embed
-  them inline (`![caption](/srv/fff/review/...)`) and attach them as scrollable `stills` (`{path, look_at, sides}`) in
-  decision cards.
-- Relaying (an orchestrator, the dispatcher): copy each `![..](<..>)` line from what you relay, and attach comparison
-  pairs as scrollable `stills` (`{path, look_at, sides}`) in decision cards. If you were given a folder or a bare name,
-  turn it into the file lines before you send. FF Factory's `[needs you]` already lists them that way.
-- Before you send, run the check in [done.md](../checklists/done.md) item "Review media inline": any preview/comparison
-  image sent as `publish_attachment` (`att_`), or any review path, folder, wildcard or `.mp4`/`.png`/`.jpg` name in the
-  message that is not inside `![..](<..>)`, is a miss.
+- Workers: publish preview/comparison images and clips via `publish_review` (never `publish_attachment`), using matching
+  paired frames with clear filenames/labels for comparisons; inline each returned path as `![what it shows](<path>)`.
+- Orchestrators/dispatcher: copy every `![..](<..>)` line, expand any folder/bare name, and attach comparison pairs as
+  scrollable `stills` (`{path, look_at, sides}`) in decision cards.
+- Before sending, run [done.md](../checklists/done.md) item "Review media inline via `publish_review`": any `att_` image
+  link or non-inlined review path/folder/wildcard/`.mp4`/`.png`/`.jpg` is a miss.
 
 ## A clip with a system dialog over the game is void (w1742)
 

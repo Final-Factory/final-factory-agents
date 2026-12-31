@@ -73,17 +73,13 @@ python scripts/deck_audit/ui_check.py shots <tour> --words words.txt     # write
   full size: what it shows, whole or not, classic look or not, which of the requester's words it
   meets or breaks. That sheet is "Looked: yes".
 
-Then the evidence-gate's [UI checklist](../evidence-gate/checklists/ui.md) and, in the PR, the
-`Content:`, `Full content:`, `Style:`, `Shots:` lines and a flicker result (`pr_evidence.py`
-fails a UI change without them). Publish the stills, clips and the sheet with `publish_review`
-(never `publish_attachment`, which is reserved for non-visual downloads; use matching paired frames with the same
-camera/view/crop and clear labels for scrollable comparisons, w100450), and
-put the stills of every screen in front of the person who asked for the look, unless they already decided its content:
-their wording or behaviour as plain text in an existing component, nothing else moved, merges on green with their words
-quoted (evidence-gate checklists/ui.md, w2084). The ask that goes with them explains every change in its own section
-(Before step by step, After, Fixes, Code with file, method and old -> new value, Unchanged) with a before/after pair
-cropped to what differs and ringed: make the pairs with `python "$FF_SKILLS/evidence-gate/approval_ask.py" mark` and
-run its `check <ask.md>` before the `waiting_on_person` card (evidence-gate checklists/ui.md item 35).
+Then the evidence-gate [UI checklist](../evidence-gate/checklists/ui.md) and PR `Content:`, `Full content:`, `Style:`,
+`Shots:` lines + flicker result (`pr_evidence.py` fails without them). Publish stills, clips and sheet via
+`publish_review` (never `publish_attachment`, for non-visual downloads only; paired frames same camera/view/crop for
+scrollable comparisons, w100450), and show every screen to the requester unless they decided its content (plain text in
+an existing component, nothing else moved, merges on green with their words quoted; `checklists/ui.md`, w2084). Explain
+each change (Before, After, Fixes, Code file/method/old->new, Unchanged) with a cropped, ringed pair via
+`python "$FF_SKILLS/evidence-gate/approval_ask.py" mark` and pass `check <ask.md>` before `waiting_on_person` (item 35).
 
 ## 5a. Judge the design before anyone sees it (w1399)
 

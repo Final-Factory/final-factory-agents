@@ -16,14 +16,13 @@ You enforce this on yourself, and then you proceed. It is not a form for the per
 
 Both must hold.
 
-- **Consequential.** It spends money, publishes or sends something outside, changes a live
-  setting, releases a build, merges a simulation, save, netcode or player-visible change, or
-  deletes something you cannot restore. Reporting a fix as done counts too: someone will act on it.
-- **Uncertain.** At least one choice that affects the outcome is not already measured for this
-  same setup.
+- **Consequential.** Spends money, publishes or sends outside, changes a live setting, releases a build, merges a
+  simulation, save, netcode or player-visible change, or deletes something unrecoverable. Reporting a fix as done counts:
+  someone will act on it.
+- **Uncertain.** At least one choice affecting the outcome is not measured for this setup.
 
-A repeat of a setup that has measured results cites them in one line and goes. Reading, drafting,
-local edits, tests and ordinary pull requests need none of this.
+A repeat of a measured setup cites it in one line and goes. Reading, drafting, local edits, tests and ordinary PRs need
+none of this.
 
 ## The record: a few lines, written before the action
 
@@ -88,7 +87,7 @@ One file each under `lessons/`: the rule, why (the incident, dated), how to appl
 - [lessons/settle-your-own-guesses.md](lessons/settle-your-own-guesses.md): Ben wants agents mostly autonomous; he confirms money, reserved actions and real forks, and is not a way out of research.
 - [lessons/research-the-decision-not-the-topic.md](lessons/research-the-decision-not-the-topic.md): Research the decision, not the topic; label every basis.
 - [lessons/look-early-by-breakdown.md](lessons/look-early-by-breakdown.md): Look early, by breakdown, against a written expectation.
-- [lessons/visual-fixes-are-verified-by-looking.md](lessons/visual-fixes-are-verified-by-looking.md): A built player, a clip that contains the event, the intended look in the person's words; preview/comparison images inline via `publish_review`, never `publish_attachment` (w1384, w100450).
+- [lessons/visual-fixes-are-verified-by-looking.md](lessons/visual-fixes-are-verified-by-looking.md): Built player, clip with event, person's words; previews inline via `publish_review`, never `publish_attachment` (w1384, w100450).
 - [lessons/merge-your-own-pr.md](lessons/merge-your-own-pr.md): Verified and green means merge.
 - [lessons/whats-in-a-players-build-is-checked-by-running-it.md](lessons/whats-in-a-players-build-is-checked-by-running-it.md): "X is (not) in Build N" rests on running that build, never a grep or git ancestry (w1770).
 - [lessons/ask-before-content-goes-live.md](lessons/ask-before-content-goes-live.md): Major new content on any Steam branch waits for the person's go for that moment (w1453); so do a machine's OS settings (w9529).

@@ -125,13 +125,12 @@ named (evidence-gate lesson `research-the-decision-not-the-topic`, "Name the par
 
 ## Bring them to the person
 
-- `publish_review` topic `<request>-concept-art` with every png and its json (never `publish_attachment`, which is
-  reserved for non-visual downloads, w100450); put each image inline
-  (`![look A: ...](<path it answers>)`) with its name, mode, prompt and cost, and the set's total, today's tally and
-  the balance left.
+- `publish_review` topic `<request>-concept-art` with every png and json (never `publish_attachment`, for non-visual
+  downloads only, w100450); inline each (`![look A: ...](<path>)`) with name, mode, prompt, cost, total, today's tally
+  and balance.
 - For a pick, `waiting_on_person` with the images as previews, one answer per look.
-- The pick you carry into the build names its image, not only its letter: `Picked (<who>): still: <path>; shows: <what is
-  in it>; words: "<their words>"; matches: <how they fit>`, checked with `pr_evidence.py --pick` before you model it
-  (w1323, w2580; evidence-gate `checklists/merge.md`). Words that point at another look: ask once, with both images.
-- Rights: "we assign to you all of our right, title, and interest (if any) in the Outputs" (sourced, Stability's terms,
-  https://stability.ai/2025-terms-of-service); a concept is still a reference for our own model, not a shipped asset.
+- Name the pick by image, not letter alone: `Picked (<who>): still: <path>; shows: <what>; words: "<their words>";
+  matches: <how>`, checked via `pr_evidence.py --pick` before modelling (w1323, w2580; `checklists/merge.md`). Words
+  pointing at another look: ask once with both images.
+- Rights: "we assign to you all of our right, title, and interest (if any) in the Outputs" (sourced,
+  https://stability.ai/2025-terms-of-service); a concept is a reference for our model, not a shipped asset.
