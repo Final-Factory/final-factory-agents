@@ -4,6 +4,10 @@ description: A Steam pair run's client leg on a Windows built player - topmost c
 
 # Steam pair run, client leg: menu clicks, Steam, and reconnect rounds
 
+> **Refused since w100558 (2026-12-31).** Agent-started FF1 games run with `-ffNoSteam`, and `player_slots.py` refuses a run
+> that needs Steam: its exit would sync the signed-in person's cloud. Do not work around it; report the run as needing
+> Steam, for lothsahn's decision (game repo `Documentation/Agent-Players-Steam-Off.md`). Below is how it was done.
+
 From w2056 (pair run for w1958's PR #2400, a rejoin reclaiming its own character by Steam account; client leg on
 lothdesktop, host on BEAST, 2026-10-24).
 
