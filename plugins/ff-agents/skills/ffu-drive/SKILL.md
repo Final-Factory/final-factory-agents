@@ -85,6 +85,12 @@ it dies mid-call, that call answers `isError: true` with the exit status and the
 
 ## Looking at it: window, stills, clips, frame stats
 
+**Steam stays off** (w100559). A client that exits with a Steam session open makes Steam sync the signed-in person's real
+cloud saves. Worker shells and CI set `FFU_NO_STEAM=1`, which every build that knows Steam obeys, and a newer client is off
+by itself in an agent's shell. A start that loses the shell's variables (another computer, a scheduled task, a cleared
+environment) passes `--no-steam`. Steam on takes a request approved for it and the account holder's yes: put
+`FFU_NO_STEAM=0` on that one command (ffu `docs/steam-workshop.md`, "Testing against the real Steam"), never export it.
+
 ```sh
 $B/ffu --start factory:20000:1 --seconds 30                                    # a window; ends by itself
 $B/ffu --start factory:20000:1 --warm 480 --still out.png [--view x,y,zoom]   # offscreen PNG, no window
