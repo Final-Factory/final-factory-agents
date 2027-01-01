@@ -85,6 +85,12 @@ it dies mid-call, that call answers `isError: true` with the exit status and the
 
 ## Looking at it: window, stills, clips, frame stats
 
+**Steam stays off; no opt-in** (w100559; lothsahn: "stop agents syncing to the steam cloud entirely"). Exiting with a
+Steam session open triggers Steam's cloud sync over the signed-in person's saves. The client refuses Steam in an agent's
+shell, ssh, CI, an agents' folder, or any agent-built binary (ffu `docs/steam-workshop.md`). Older builds (A/B runs) lack
+this gate: always pass `--no-steam`. `FFU_NO_STEAM_CLOUD=1` and `--saves` only stop the game's own cloud calls, not
+Steam's exit sync. Never clear vars or move a build to get Steam; real-Steam tests are the account holder's to run.
+
 ```sh
 $B/ffu --start factory:20000:1 --seconds 30                                    # a window; ends by itself
 $B/ffu --start factory:20000:1 --warm 480 --still out.png [--view x,y,zoom]   # offscreen PNG, no window
@@ -385,17 +391,4 @@ and writes `rounds.csv`; it needs a display.
 
 ## When it crashes
 
-Every ffu binary writes a crash report on a panic, and a monitor process writes a minidump on a native fault, to
-`FFU_CRASH_DIR` when set, else the platform's folder (`%LOCALAPPDATA%\FinalFactoryUniverse\crashes` on Windows,
-`~/Library/Logs/FinalFactoryUniverse/crashes` on macOS, `$XDG_STATE_HOME/ffu/crashes` on Linux), named
-`crash-<app>-<ms>-<pid>.txt` or `.dmp`. Set `FFU_CRASH_DIR="$OUT/crashes"` for a run you start, so its reports stay
-in your folder.
-
-```sh
-cargo build --release -p ffu-crash --features symbolicate --bin ffu-minidump
-$B/ffu-minidump "$OUT/crashes/crash-ffu-<ms>-<pid>.dmp" $B/ffu        # the crashing stack with file:line
-./tools/check_crash_report.sh $B/ffu-headless "$OUT/crash-check" $B/ffu-minidump   # plants a panic, segv and abort
-```
-
-The symbols come from the binary's own debug info (the release profile keeps it), so symbolicate with the exact
-binary that crashed.
+Set `FFU_CRASH_DIR="$OUT/crashes"` so crash reports and minidumps stay in your folder; see `references/crashes.md` for default paths, `ffu-minidump` symbolication and `tools/check_crash_report.sh`.
