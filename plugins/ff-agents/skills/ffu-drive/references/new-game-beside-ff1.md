@@ -6,7 +6,8 @@ All measured in play with the release player at ffu main 99dc4330d2 and FF1 mast
 
 - **Always `--no-steam`, a private `--saves` folder and a private `FFU_BLUEPRINT_DIR`.** Without `--no-steam` the client
   signs in as the computer's Steam account: one did during a live Steam test on another computer that shares the
-  account. `--saves` keeps saves and settings from Steam Cloud, but not blueprints (`crates/ffu-client/src/steam.rs`).
+  account. `--saves` keeps saves and settings from the game's own cloud calls only, not blueprints
+  (`crates/ffu-client/src/steam.rs`), and never stops Steam's own sync on exit.
   Check that the log has no "connected to Steam" line (why: ffu-drive's SKILL.md, "Steam stays off"). A copied player still needs `steam_api64.dll` beside it.
 - **Run `bench_queue.py status` first (ffu-build-test, bench-and-timing.md).** `record_clip` refuses beside another worker's
   timed run, but a copied exe started from your own script is not stopped: w10869's was open 4 minutes inside one.

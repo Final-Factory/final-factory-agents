@@ -89,7 +89,8 @@ it dies mid-call, that call answers `isError: true` with the exit status and the
 client that exits with a Steam session open makes Steam sync the signed-in person's real cloud saves. The client refuses
 Steam by itself in an agent's shell, over ssh, in CI, in an agents' folder, and in any build an agent made (ffu
 `docs/steam-workshop.md`, "Testing against the real Steam"). A build from before that gate (an old commit in an A/B run)
-does not: always pass `--no-steam` to it. Never clear the variables or move a build to get Steam; a test that needs a real
+does not: always pass `--no-steam` to it. `FFU_NO_STEAM_CLOUD=1` and a `--saves` folder of your own are no
+protection: they stop only the game's own cloud calls, not Steam's sync on exit. Never clear the variables or move a build to get Steam; a test that needs a real
 session is the account holder's to run.
 
 ```sh
