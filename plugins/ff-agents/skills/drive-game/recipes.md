@@ -91,8 +91,8 @@ the players you start use it too; for a person's own game it is `persistentDataP
 `%USERPROFILE%\AppData\LocalLow\Never Games\finalfactory`). Copy a person's save in from their folder, never into it
 (`read_rules saves`). **Steam stays off in every game you start** (w100558;
 lothsahn: "stop agents syncing to the steam cloud entirely"): the launchers pass `-ffNoSteam` and refuse a run that asks
-for Steam, with no switch (game repo `Documentation/Agent-Players-Steam-Off.md`). `FF_GAME_DATA_DIR` is no protection by
-itself: Steam syncs the signed-in person's real FF1 folder when a game with a Steam session exits. Never clear it, never
+for Steam, with no switch (game repo `Documentation/Agent-Players-Steam-Off.md`). `FF_GAME_DATA_DIR` stops only
+the game's own cloud calls (game PR #4338): Steam syncs the signed-in person's real FF1 folder when a game with a Steam session exits. Never clear it, never
 start a player exe by hand without the flag, and never launch through Steam (`steam://`, `-applaunch`). The older `<data root>/saves/`
 still holds copies from before the move, but the game no longer reads it: a save copied there loads as "not found"
 (w1065, lothdesktop, 2026-10-12).
