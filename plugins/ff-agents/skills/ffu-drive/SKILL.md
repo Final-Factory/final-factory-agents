@@ -85,11 +85,12 @@ it dies mid-call, that call answers `isError: true` with the exit status and the
 
 ## Looking at it: window, stills, clips, frame stats
 
-**Steam stays off** (w100559). A client that exits with a Steam session open makes Steam sync the signed-in person's real
-cloud saves. Worker shells and CI set `FFU_NO_STEAM=1`, which every build that knows Steam obeys, and a newer client is off
-by itself in an agent's shell. A start that loses the shell's variables (another computer, a scheduled task, a cleared
-environment) passes `--no-steam`. Steam on takes a request approved for it and the account holder's yes: put
-`FFU_NO_STEAM=0` on that one command (ffu `docs/steam-workshop.md`, "Testing against the real Steam"), never export it.
+**Steam stays off, and you cannot turn it on** (w100559; lothsahn: "stop agents syncing to the steam cloud entirely"). A
+client that exits with a Steam session open makes Steam sync the signed-in person's real cloud saves. The client refuses
+Steam by itself in an agent's shell, over ssh, in CI, in an agents' folder, and in any build an agent made (ffu
+`docs/steam-workshop.md`, "Testing against the real Steam"). A build from before that gate (an old commit in an A/B run)
+does not: always pass `--no-steam` to it. Never clear the variables or move a build to get Steam; a test that needs a real
+session is the account holder's to run.
 
 ```sh
 $B/ffu --start factory:20000:1 --seconds 30                                    # a window; ends by itself
