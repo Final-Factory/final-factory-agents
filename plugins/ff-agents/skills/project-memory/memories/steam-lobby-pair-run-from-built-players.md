@@ -1,5 +1,9 @@
 # A real Steam-lobby pair run from built players (w2056, 2026-10-24)
 
+> **Refused since w100558 (2026-12-31).** Agent-started FF1 games run with `-ffNoSteam`, and `player_slots.py` refuses a run
+> that needs Steam: its exit would sync the signed-in person's cloud. Do not work around it; report the run as needing
+> Steam, for lothsahn's decision (game repo `Documentation/Agent-Players-Steam-Off.md`). Below is how it was done.
+
 A fix that depends on Steam identity (the host matches a joiner by its Steam-verified account, e.g.
 `ReclaimSupersession.TryFindAccountGhost`, PR #2400) needs a real Steam lobby on two machines under two
 different Steam accounts. The `-ffAutomation*` harness can't give you one.
